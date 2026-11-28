@@ -69,7 +69,7 @@ Add `"params": {"expect_commit": "<git sha>"}` to also require the log to name t
   are in `claim_price`. Without it: `422 provider-not-allowed`, nothing charged.
 - `models` is one of two shapes. `{"count": n}` (1 to 5) asks the top n models of the ranked list
   (`claim_price`), rank 1 first. `{"ids": ["vendor/model", ...]}` (1 to 5, no repeats) asks exactly those
-  models: listed ones, or any plain OpenRouter model id, with `max_credits_per_run` (1 to 1,000, default 50)
+  models: listed ones, or any plain OpenRouter model id, with `max_credits_per_run` (12 to 1,000, default 50)
   capping each unlisted run. `require` (default: all) is how many must agree. A decision model answers with
   probabilities and no quotes; a chat model quotes the evidence and the witness checks each quote.
   `claim_price` lists the models.

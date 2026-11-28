@@ -205,8 +205,8 @@ A refusal is not a record and charges nothing.
 | --- | --- | --- |
 | `401 unauthorized` | No key, or not a valid one | See [Set up](/claim-witness-setup#4-connect-your-agent) |
 | `402 insufficient_credits` (`available`, `needed`) | Credits cannot cover the check | Add credits. To get credits, email michal@onedroid.ai. |
-| `402 key_spend_limit` | This key is over its own spend limit | Raise it or use another key |
-| `403 scope` | The key has no claim scope | Change the key's scope |
+| `402 key_spend_limit` | This key is over its own spend limit for the day, week or month | Wait for the window to end, or make another key with a higher limit |
+| `403 scope` | The key was made for a retired service | Press **Switch** next to it on the API keys page, or make a new key |
 | `409 idempotency-conflict` | Same idempotency key, different check | Use a new key for a new check |
 | `422 provider-not-allowed` | Judged private check without `allow_provider` | Add `"allow_provider": true` if the evidence may go to model providers |
 | `422 invalid-evidence` | A file is missing a field, for example `sha256` over HTTP | Read `detail` |

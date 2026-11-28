@@ -7,6 +7,8 @@ order: 45
 ---
 
 > These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/main/docs/PRODUCT.md) in the OneDroid Indie repository (commit `b5ae7f9`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+>
+> **Not released yet (28 Nov 2026).** The repository is private until the first release, so its links do not open yet. Indie has gained a remote claim check since this commit (the claim witness, with optional agent keys: [Agent keys](/claim-witness-agent-keys)); these pages describe it after the release.
 
 OneDroid Indie is one binary, `onedroid`, free under Apache-2.0.
 
@@ -14,7 +16,7 @@ OneDroid Indie is one binary, `onedroid`, free under Apache-2.0.
 - It reads what an agent said it did and compares it with what the record shows.
 - It writes the AI token cost of each ticket into your commit messages, if a repository opts in.
 - It watches prompts, tool calls and tool results for credentials, and can refuse them or pause a session.
-- It runs on your machine and sends nothing anywhere unless you run a command that sends it.
+- It runs on your machine and sends nothing anywhere unless you run a command that sends it, or turn on the optional claim witness check.
 
 **Who it is for:** developers and small teams who use Claude Code and want to know what their
 agents did, what it cost, and whether the work they claimed holds up.

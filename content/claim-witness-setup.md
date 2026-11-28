@@ -10,8 +10,8 @@ Five steps. At the end your agent has run one check and you have seen its signed
 
 ## 1. Create an account
 
-Open https://evidence.onedroid.ai and sign up. The account is where your credits, keys and kept
-records live.
+Open https://evidence.onedroid.ai/account in a browser and sign up. The account is where your
+credits, keys and kept records live.
 
 ## 2. Get credits
 
@@ -31,8 +31,11 @@ judged checks with one model.
 Open **Account → API keys** (https://evidence.onedroid.ai/account/api-keys) and fill in **Create a key**:
 
 - **Name**: anything that tells you where it is used, for example `laptop agent`.
-- **Scope**: **Claim witness only** is enough. (The wider choices add the older witness and audit services.)
 - **Expires in days**: optional, at most 365.
+- **Spend limit in credits**: optional, per day, week or month. A check that would take the key
+  over it is refused with `402 key_spend_limit`, and nothing is charged.
+
+There is nothing else to pick: every key can make every claim witness call.
 
 The key is shown **once**. It starts with `odk_`. Copy it into your password manager or your
 agent's secret store. The page also shows a ready-made MCP configuration with the key in it.
@@ -75,12 +78,15 @@ Start Claude Code in that folder and approve the `onedroid-claims` server when i
 | Header | `Authorization: Bearer odk_…` |
 
 Without a key the server still answers, but lists only the four open tools: `claim_price`,
-`claim_methods`, `claim_search` and `claim_record`. With a valid claim key it lists eleven more,
-including `claim_check` and `claim_keep`.
+`claim_methods`, `claim_search` and `claim_record`. With a valid claim key it lists twelve more,
+including `claim_check`, `claim_keep` and `claim_agent_keys`.
 
-**Claude Desktop and claude.ai custom connectors** sign in with OAuth and cannot send a header. The
-claim witness takes only an API key, so they cannot connect to it directly yet. Use Claude Code or
-another client that can send a header.
+### Claude Desktop and claude.ai custom connectors
+
+These sign in with OAuth and cannot send a header. Add a custom connector with the address
+`https://evidence.onedroid.ai/connect/mcp` and no header. The first time, a browser page asks you
+to sign in to your OneDroid account and allow the connector; it then works with the account's
+credits, like a key. You can revoke it on the API keys page.
 
 ### Plain HTTP
 
@@ -115,7 +121,7 @@ If instead you see:
 | Answer | Fix |
 | --- | --- |
 | `401 unauthorized: this tool needs a OneDroid API key` | The header is missing or the variable is empty: `echo ${#ONEDROID_CLAIM_KEY}` must print a number above 0 in the shell that started your agent. |
-| Only four tools listed, no `claim_check` | The key did not reach the server, or it has no claim scope. Change its scope on the API keys page. (Over plain HTTP the second case is `403 {"error":"scope","needs":"claim"}`.) |
+| Only four tools listed, no `claim_check` | The key did not reach the server, or it is an older key made for a retired service: press **Switch** next to it on the API keys page, or make a new key. (Over plain HTTP the second case is `403 {"error":"scope","needs":"claim"}`.) |
 | `402 insufficient_credits` | Step 2. |
 
 Next: [Daily use](/claim-witness-daily-use).

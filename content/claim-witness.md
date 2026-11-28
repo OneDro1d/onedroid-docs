@@ -17,8 +17,9 @@ HTTP API.
 - [Agent keys](/claim-witness-agent-keys): optional. Your agent signs what it sends, so each record
   and action names the agent, not just the account.
 
-> **Preview.** The claim witness is new. Records are signed by the witness `witness:onedroid`
-> with the key `witness:onedroid:2026a`. Public records are listed at
+> **Preview.** The claim witness is new. Records are signed by the witness `witness:onedroid`.
+> Its keys change when they are rotated: the current key list, signed by the witness, is at
+> https://evidence.onedroid.ai/api/witness/keys. Public records are listed at
 > https://onedroid.ai/evidence/records.
 
 ## The three answers
@@ -42,7 +43,8 @@ will be read like a real one. Each record says this in its `limits` field.
 
 ## The checks
 
-Nine of the ten methods are plain code. One, `judge.supports`, asks language models.
+Nine of the eleven methods are plain code. Two use language models: `judge.supports` asks them
+to judge, and `match.image-text` asks them only to transcribe an image, then compares by rule.
 
 | Method | Checks | Evidence |
 | --- | --- | --- |
@@ -53,6 +55,7 @@ Nine of the ten methods are plain code. One, `judge.supports`, asks language mod
 | `page.live` | a web page answers | its address |
 | `match.text` | a file's text is on a web page | a file and the page |
 | `match.screenshot` | a screenshot is consistent with a web page (private checks only) | an image and the page |
+| `match.image-text` | an image shows a given text: a vision model transcribes it, the witness compares (private checks only) | an image and the text |
 | `post.by-author` | a Bluesky post was published by a handle | the post's address |
 | `record.valid` | an earlier record is validly signed and sealed | its id and the key list |
 | `record.disclose` | publishes an earlier private record unchanged | its id and disclosure |
@@ -76,13 +79,17 @@ every method with its slots, parameters and limits.
 
 ## Price
 
-Credits pay for checks. 1 credit is US$0.001. To get credits, email michal@onedroid.ai.
+Credits pay for checks. 1 credit is US$0.001. To get credits, email michal@onedroid.ai. You can
+also save your own OpenRouter key on the account's Model key page
+(https://evidence.onedroid.ai/account/model-key): when your credits cannot cover a judged check,
+the models run on your key and are not charged in credits.
 
 | What | Credits |
 | --- | --- |
 | A check with no model over files you send (`match.exact`, `quote.in-source`, `tests.pass`, …) | 1 |
 | A check with no model over a page or an observation (`page.live`, `match.text` on a url or an observation id) | only its fresh observations: 0 when it reuses an observation |
 | `judge.supports` | 1, plus each model's credits per run: 10 for each model on today's list (11 with one model, 51 with five); a model not on the list costs what OpenRouter charges for the run plus 2, never more than `max_credits_per_run` |
+| `match.image-text` | 1 (the transcription is not billed apart) |
 | A page observation | 5, and the first 50 fresh observations a day are free |
 | Stored evidence files | 1 per MB per month |
 

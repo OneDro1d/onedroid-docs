@@ -8,8 +8,8 @@ order: 1
 
 ## What these docs are
 
-These are the working manuals for OneDroid's five products: **OneDroid Argus**, **Dark
-Factory**, **OneDroid Synapse**, **OneDroid Engram** and **OneDroid Indie**. Each section says what the product
+These are the working manuals for OneDroid's products: **OneDroid Indie**, the **Claim witness**,
+**OneDroid Argus**, **Dark Factory**, **OneDroid Synapse** and **OneDroid Engram**. Each section says what the product
 is for, takes you through setting it up step by step, gives the exact commands, fields and
 tool names, and lists the failures people actually hit, with the check that tells them apart.
 
@@ -77,15 +77,30 @@ there for the next, including the one you have not chosen yet.
 
 ## OneDroid Indie — see what your Claude Code agent did, and what it cost
 
-OneDroid Indie is one free, open-source binary, `onedroid`, that records every Claude Code
-session on your machine in a signed record, turns an agent's claims into evidence a person can
-check, writes the token cost of each ticket into your commit messages, and watches for leaked
-credentials. Nothing leaves your machine unless you run a command that sends it. Every claim on
-these pages comes with the command to run and the output that proves it.
+OneDroid Indie is one free binary, `onedroid`, under the Apache-2.0 licence, that records every
+Claude Code session on your machine in a signed record, turns an agent's claims into evidence a
+person can check, writes the token cost of each ticket into your commit messages, and watches for
+leaked credentials. Nothing leaves your machine unless you send it: by running a command, or by
+turning on the optional claim witness check, which then sends each turn's claims and their
+evidence to the claim witness. Every claim on these pages comes with the command to run and the
+output that proves it.
+
+> **Not released yet.** The Indie repository is private until its first release, so the links to
+> it on these pages do not open yet, and there is no install command that works without access.
+> These pages are regenerated from the repository on that release.
 
 [What Indie is](/indie) · [Dashboard](/indie-dashboard) · [Agent claims](/indie-claims) ·
 [Token cost](/indie-cost) · [Credentials](/indie-credentials) · [Privacy](/indie-privacy) ·
 [Known limits](/indie-limits)
+
+## Claim witness — check an agent's claim against its evidence, and get a signed record
+
+The claim witness takes one claim and its evidence, runs a fixed method, and answers a signed,
+sealed record that anyone can check offline. Agents call it over MCP or a REST API with an API key
+and credits; Indie can call it at the end of every turn.
+
+[Overview](/claim-witness) · [Setup](/claim-witness-setup) · [Daily use](/claim-witness-daily-use) ·
+[Agent keys](/claim-witness-agent-keys)
 
 ## Something broken?
 

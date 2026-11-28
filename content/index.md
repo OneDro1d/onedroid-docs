@@ -85,9 +85,15 @@ turning on the optional claim witness check, which then sends each turn's claims
 evidence to the claim witness. Every claim on these pages comes with the command to run and the
 output that proves it.
 
-> **Not released yet.** The Indie repository is private until its first release, so the links to
-> it on these pages do not open yet, and there is no install command that works without access.
-> These pages are regenerated from the repository on that release.
+**v0.1.0, 28 Nov 2026, for Linux and macOS** (on Windows, use WSL and the Linux build):
+
+```sh
+brew install --cask OneDro1d/tap/onedroid
+# or, with Go 1.24 or newer:
+go install github.com/OneDro1d/onedroid-indie/cmd/onedroid@v0.1.0
+```
+
+Source and releases: [github.com/OneDro1d/onedroid-indie](https://github.com/OneDro1d/onedroid-indie).
 
 [What Indie is](/indie) · [Dashboard](/indie-dashboard) · [Agent claims](/indie-claims) ·
 [Token cost](/indie-cost) · [Credentials](/indie-credentials) · [Privacy](/indie-privacy) ·

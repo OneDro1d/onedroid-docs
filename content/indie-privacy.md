@@ -6,7 +6,7 @@ section: Indie
 order: 49
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/main/docs/PRODUCT.md) in the OneDroid Indie repository (commit `b5ae7f9`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/v0.1.0/docs/PRODUCT.md) in the OneDroid Indie repository (release v0.1.0, commit `2dd3c80`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 5. What stays on your machine
 
@@ -22,8 +22,11 @@ The kit opened no connections. It reaches only GitHub, for `onedroid post` and `
 The agent's connections: none named in its recorded tool calls.
 ```
 
-Only three places in the source import `net/http`: the plane client (`internal/plane`, used by `connect`, `sync`,
-`evidence push`, `runner`), GitHub (`internal/post`) and the local page (`internal/ui`, `internal/cli/uicmd.go`).
+Only four places in the source import `net/http`: the plane client (`internal/plane`, used by `connect`, `sync`,
+`evidence push`, `runner`), GitHub (`internal/post`), the claim witness client (`internal/claimcheck`, used only after
+you turn on `onedroid claims remote show|fix`, B9) and the local page (`internal/ui`, `internal/cli/uicmd.go`).
+Nothing leaves the machine on its own: the claim witness is something you turn on (off by default, with a key you
+store and a consent you give), and while it is on `onedroid egress` names it and lists each call.
 The module has no dependencies (`go.mod` has a `module` and a `go` line and no `require`). There is no daemon and no proxy; Claude Code runs the hook once per event.
 
 ```sh
@@ -59,8 +62,11 @@ and every file `-rw-------`.
 
 `short` (default) keeps the first 200 characters of prompts, messages, errors and the main field of each tool input,
 secrets redacted; `full` keeps all of it, **so whole prompts sit on disk**; `hash` keeps only a SHA-256. A tool
-result is kept as a hash and size. The full list of files is in the README, "What stays on your machine".
-Source: `internal/recorder/guard.go:84-97` (`TextMode`, `SetTextMode`), `internal/cli/textcmd.go`.
+result is kept as a hash and size. When Claude Code's `settings.json` (in `CLAUDE_CONFIG_DIR`, else `~/.claude`) existed before `init --claude`, init also keeps
+a full, unredacted copy of it, secrets included, as `claude-settings.backup-<time>.json` in this folder (`-rw-------`),
+for uninstall to restore from; `onedroid uninstall --purge` (or `--claude --purge`) deletes it.
+The full list of files is in the README, "What stays on your machine".
+Source: `internal/recorder/guard.go:95-114` (`TextMode`, `SetTextMode`), `internal/cli/textcmd.go`.
 Tests: `TestTextModeFullRedactsAtAnyPosition`, `TestTextModeFullHidesOwnKeyPast200` (`internal/recorder`),
 `internal/cli/textmode_test.go`.
 
@@ -76,15 +82,17 @@ Skill removed: <scratch>/claude/skills/onedroid-witness/SKILL.md
 Removed 11 recording hook(s) from <scratch>/claude/settings.json:
   ConfigChange: '<scratch>/onedroid' hook claude ConfigChange
   ... (one line per hook)
-The record already written stays in <scratch>/valor: onedroid uninstall --purge deletes it.
+The record already written stays in <scratch>/valor: onedroid uninstall --claude --purge deletes it (and leaves the git hooks).
 ```
 
+When `init --claude` saved a backup of an existing settings file (`claude-settings.backup-<time>.json`, P2), the
+last line instead says the backup stays there too and that `onedroid uninstall --claude --purge` deletes both.
 `--purge` was not run on this page. Tests: `internal/cli/uninstallcmd_test.go`, `internal/cli/uninstall_kitfiles_test.go`, `internal/install`.
 Left behind on purpose: the binary, a repository's `.git/valor/` and `refs/valor/checkpoints`, committed
-`.github/valor.yml` and the `Valor:` lines ([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/main/docs/INSTALL-CODER.md), "Uninstall").
+`.github/valor.yml` and the `Valor:` lines ([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.1.0/docs/INSTALL-CODER.md), "Uninstall").
 
 ### P4. Connecting to a OneDroid Enterprise plane is optional, off until you run `onedroid connect`, and then sends the session record there only. (not yet shown)
 
 Not shown here: it needs a plane. Tests: `internal/cli/connectcmd_test.go`, `internal/plane`. What is sent and
-when: [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/main/docs/INSTALL-CODER.md), "Connecting to OneDroid Enterprise". `onedroid runner` runs what that
+when: [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.1.0/docs/INSTALL-CODER.md), "Connecting to OneDroid Enterprise". `onedroid runner` runs what that
 plane sends, as you (SECURITY.md, boundary 2).

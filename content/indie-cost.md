@@ -6,7 +6,7 @@ section: Indie
 order: 48
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/main/docs/PRODUCT.md) in the OneDroid Indie repository (commit `b5ae7f9`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/v0.1.0/docs/PRODUCT.md) in the OneDroid Indie repository (release v0.1.0, commit `2dd3c80`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 3. Token burn and cost
 
@@ -36,7 +36,7 @@ Source: `internal/valorline/valorline.go:63` (the line format), `internal/accoun
 `internal/transcript/scan.go:37` (`Scan`), hooks in `internal/hook`.
 Tests: `internal/cli/scenario_test.go` (`TestScenarioAmend` `:79`, `TestScenarioOptInCommitWritesNothing` `:418`,
 `TestScenarioTicketFromFirstPromptAndExtraPattern` `:514`). How a commit is counted:
-[COST-LINES.md](https://github.com/OneDro1d/onedroid-indie/blob/main/docs/COST-LINES.md).
+[COST-LINES.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.1.0/docs/COST-LINES.md).
 
 **Limit:** opting in shows spend per author in `git log` to anyone who can read the repository.
 
@@ -55,7 +55,7 @@ ABC-7                                 4,000          500         20,000         
 model                                    in          out     cache read    cache wr 5m    cache wr 1h   list price
 claude-sonnet-5-5                     4,000          500         20,000          3,000              0        $0.02
 
-Total: 27,500 tokens, $0.02 at list price (prices of 2026-10-15; not a bill).
+Total: 27,500 tokens, $0.02 at list price (prices of 2026-11-23; not a bill).
 ```
 
 `onedroid report --json` gives the same with `usd_list_price: 0.0225` and `price_effective_from: "2026-10-15"`;
@@ -100,7 +100,7 @@ day                                        in          out     cache read    cac
 2026-11-02                          2,500,000      180,000      3,000,000              0              0        $9.20
 2026-11-03                              1,000        1,000              0              0              0 $0.00 +unpriced
 
-Total: 8,732,000 tokens, $14.60 +unpriced at list price (ESTIMATE) (prices of 2026-10-15; not a bill).
+Total: 8,732,000 tokens, $14.60 +unpriced at list price (ESTIMATE) (prices of 2026-11-23; not a bill).
 Days are UTC.
 1 recorded session(s) have no transcript on this machine and are not counted: cccccccc-1111-2222-3333-444444444444.
 Not in the price list: some-future-model.
@@ -109,7 +109,7 @@ repo                                       in          out     cache read    cac
 <scratch>/alpha                     1,000,000      200,000      5,000,000              0              0        $9.00
 <scratch>/beta                      2,000,000      100,000              0              0              0        $5.00
 
-Total: 8,300,000 tokens, $14.00 at list price (prices of 2026-10-15; not a bill).
+Total: 8,300,000 tokens, $14.00 at list price (prices of 2026-11-23; not a bill).
 
 commit                                     in          out     cache read    cache wr 5m    cache wr 1h   list price
 211cc61f1ee3                                0      200,000      5,000,000              0              0        $5.00  alpha: fix <b>edge</b> case

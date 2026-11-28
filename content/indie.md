@@ -6,9 +6,7 @@ section: Indie
 order: 45
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/main/docs/PRODUCT.md) in the OneDroid Indie repository (commit `b5ae7f9`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
->
-> **Not released yet (28 Nov 2026).** The repository is private until the first release, so its links do not open yet. Indie has gained a remote claim check since this commit (the claim witness, with optional agent keys: [Agent keys](/claim-witness-agent-keys)); these pages describe it after the release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/v0.1.0/docs/PRODUCT.md) in the OneDroid Indie repository (release v0.1.0, commit `2dd3c80`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 OneDroid Indie is one binary, `onedroid`, free under Apache-2.0.
 
@@ -16,7 +14,9 @@ OneDroid Indie is one binary, `onedroid`, free under Apache-2.0.
 - It reads what an agent said it did and compares it with what the record shows.
 - It writes the AI token cost of each ticket into your commit messages, if a repository opts in.
 - It watches prompts, tool calls and tool results for credentials, and can refuse them or pause a session.
-- It runs on your machine and sends nothing anywhere unless you run a command that sends it, or turn on the optional claim witness check.
+- It runs on your machine and sends nothing anywhere unless you run a command that sends it, or turn on the
+  optional claim witness check (B9), which sends each claim of the claims block, with the files and command outputs
+  it cites, to the witness.
 
 **Who it is for:** developers and small teams who use Claude Code and want to know what their
 agents did, what it cost, and whether the work they claimed holds up.
@@ -28,9 +28,10 @@ you can check yourself: the command to run, the output that proves it, and where
 implemented (`file:line`) or tested (test name). A claim we cannot show you yet is marked
 **not yet shown**, with the reason.
 
-The outputs were produced on 18 Nov 2026 with a binary built from this tree
+The outputs were produced on 18 Nov 2026 with a binary built from this tree as it was that day
 (`go build -o onedroid ./cmd/onedroid`, `onedroid 0.1.0-dev`, Go 1.23.4, Linux), in an isolated
-home so nothing of a real setup was touched:
+home so nothing of a real setup was touched. The tree has since come to need Go 1.24 or newer
+(go.mod `go 1.24.0`, for `os.Root`), so Go 1.23.4 no longer builds it:
 
 ```sh
 export HOME=$PWD/home VALOR_HOME=$PWD/valor CLAUDE_CONFIG_DIR=$PWD/claude
@@ -76,7 +77,7 @@ Source: `internal/recorder/claude.go:121` (the list and why), `:173` (`cmd["onFa
 Tests: `internal/cli/initclaims_test.go`, `internal/install` package tests.
 
 The other side: with the binary gone, Claude Code refuses every prompt and tool call until you
-run `onedroid uninstall --claude` ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/main/SECURITY.md), boundary 1).
+run `onedroid uninstall --claude` ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.1.0/SECURITY.md), boundary 1).
 `onedroid doctor` reports the missing binary. Not run here (it needs Claude Code to hit the
 missing hook): `TestScenarioMissingBinary`, `internal/cli/scenario_test.go:266`.
 

@@ -6,7 +6,7 @@ section: Indie
 order: 48.5
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/main/docs/PRODUCT.md) in the OneDroid Indie repository (commit `b5ae7f9`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/v0.1.0/docs/PRODUCT.md) in the OneDroid Indie repository (release v0.1.0, commit `2dd3c80`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 4. Leaked-credentials monitor
 
@@ -14,7 +14,7 @@ order: 48.5
 
 ```sh
 printf 'zq9-demo-own-key-7f3a91c2d8e4b605\n' | onedroid keys add work-token
-# Registered "work-token". Only a salted hash and the length are kept; the key itself is not written anywhere.
+# Registered "work-token". Only salted hashes (of the key and of its first 12 characters) and the length are kept; the key itself is not written anywhere.
 printf '%s' '{"session_id":"cccccccc-3333-4333-8333-000000000003","hook_event_name":"UserPromptSubmit","cwd":"/tmp","prompt":"deploy with zq9-demo-own-key-7f3a91c2d8e4b605"}' | onedroid hook claude UserPromptSubmit
 ```
 
@@ -26,13 +26,122 @@ printf '%s' '{"session_id":"cccccccc-3333-4333-8333-000000000003","hook_event_na
 grep -rlE "zq9-demo-own-key|AKIAIOSFODNN7EXAMPLE" "$VALOR_HOME"    # no output, exit 1
 ```
 
+This holds however large the prompt or the tool input is: your registered keys are looked for in all of it (by the
+bounded search below, main's search past its budget), so a key after megabytes of other text is refused and alerted on
+too. The generic credential patterns read only the first 1 MiB (and 4 KiB past it); past that, a `collection_gap` says
+"only the first 1048576 bytes were checked for credential patterns; your registered keys were looked for in all of
+it", and an alert for a key found there carries no excerpt, since the text around it was not checked for other
+credentials. (Before 27 Nov 2026 the refusal read only that first 1 MiB too: Argus finding I-5, a prompt with the key
+after 1.1 to 4.1 MB of filler went to the model with no alert, though the record redacted it.)
 The reason names the label, never the value. A refused prompt is still in Claude Code's own transcript
 on disk: refusing keeps it from the model, not off the disk. The same refusal applies to a tool call's
 input (`PreToolUse` answers `permissionDecision: deny`). Real Claude Code behaviour on a block answer is
 Claude Code's, not shown here.
-Source: `internal/recorder/guard.go:186` (`AddKey`), `:289` (`own`), `:712` (`refuseReason`).
-Tests: `TestOwnKeyBlocksPrompt` (`internal/recorder/guard_test.go:64`), `TestOwnKeyDeniesToolCall` (`:92`),
-`TestOwnKeyHiddenInEverySummary` (`:281`).
+
+The same holds when the key sits inside a larger credential, such as `Authorization: Bearer <your
+key>.<more>` or `API_KEY=<your key>.<more>`: the prompt is refused, the alert names your key, and the
+whole credential reads `[REDACTED:own-key]` in the record. Two of your keys in one credential read as
+one marker, and the refusal and the alerts name both. Your keys and the generic patterns are redacted
+from one merged set of spans per pass (the pass repeats until the text stops changing), so a credential beside your key (`AWS_ACCESS_KEY_ID=<key id> <your key>`) keeps its own
+marker. One that shares a single credential with your key is part of it and reads `[REDACTED:own-key]`:
+`AWS_ACCESS_KEY_ID=<key id>,<your key>` is one assignment value. `guard.own` finds your key wherever it
+sits in a run of the characters keys are made of: whole, as one part of a path even when the key itself holds
+`/` or `.`, after `=` or an escape, or glued into a longer token (`<your key>~…`, `AKIA…<your key>`,
+`mcp__<your key>__tool`). `keys.json` holds, per key, two salted HMACs and the length, never the value: the
+HMAC of the whole key, and a prefix tag, the first 16 bits of the HMAC of its first 12 characters (12 is the shortest
+key `onedroid keys add` takes, so every key has one). `guard.own` computes one tag per offset of a run and, where a
+tag matches, one full HMAC per distinct length of the keys that have that tag. So a check costs one short HMAC per
+byte of the text's key-character runs, plus the full HMACs of the tag hits: few for keys that start differently, but
+keys that share their first 12 characters (`sk-ant-api03`) share a tag, and a text that repeats those characters is a
+hit for each of their lengths every 12 bytes. The result is kept for the last 4 texts of 1 KB or more, so one hook's
+repeated redactions of a large text pay once. This work is bounded per hook, not per text: it is added up over every
+text one hook checks or redacts (`guard.fastTake`), and done while the hook's total stays at most `ownFastBudget`
+(4,000,000 HMACs: about 2 s when they are tag HMACs, at most about 7 s if every one were a full HMAC of a
+512-character key). Before the bound, 100 keys starting `sk-ant-api03` and a Stop with two Bash commands of 4 MB of
+`sk-ant-api03` repeated took 64 s where main took 7.5 s, and 12 commands of 4 MB of base64 with one key 52 s where
+main took 22 s. Once a text would take the hook past the budget, your keys are searched the way main searched them
+(`ownLegacy`, below) on the rest of that text and on every later text of the hook: found wherever main found them,
+no longer when glued inside a longer token, and the hook says so: a `systemMessage` ("this hook read more text than
+it can search in time: in the rest of it, N registered key(s) were looked for as whole tokens, path segments and
+after '=', not inside longer tokens.") and a `collection_gap` with the same text. What the tag gives away: whoever
+has `keys.json` has the salt, so could always test guesses of a whole key against its HMAC. The tag also lets them guess the first 12 characters
+apart from the rest: against the tag alone first, then the rest against the full HMAC for each guess that fits.
+With b1 random bits in the first 12 characters and b2 in the rest, that takes 2^b1 + 2^(max(0, b1−16) + b2)
+guesses instead of 2^(b1+b2), so `keys.json` gives away at most 17 bits about a key (at most min(16, b1, b2) + 1). A
+key with fewer than about 64 random bits in all is guessable from `keys.json` alone, as it always was from the full
+HMAC. For an AWS key id's shape (`AKIA` and 16 random base-32 characters, 80 bits), the guessing falls from 2^80 to
+2^64; the 32-bit tag an earlier build kept made it 2^48, about 39 GPU-hours. The cost side: with 16 bits a tag
+matches by chance once per key per 65,536 offsets, and each such false hit costs one full HMAC that matches nothing
+(with 100 keys about 1,500 full HMACs per million tag HMACs, well under 1%). A key registered
+by an older onedroid has no tag, or a tag of another size: it is still found, by hashing every
+stretch of its length at every offset of the key-character runs, which costs (bytes of those runs) x (the distinct
+lengths of such keys) full HMACs. The bound is per hook, not per text: the work is added up over every text one
+hook checks or redacts (one hook uses one guard, `guard.slowTake`), because a hook redacts many texts apart (the
+Stop's verdict each Bash command of the session, PreToolUse each key name of a tool input), and a bound per text let
+a Stop with 50 commands of 9,900 bytes and 100 such keys, each command just under it, run 70 s where main took
+0.4 s. The search is done while the hook's total stays at most `ownSlowBudget` (1,000,000: about 1.4 s in the worst
+case measured, one 512-character key and 1 MB of base64; main took 0.06 s for 1 MB and 20 such keys, the unbounded
+search 11 s). Once a text would take it past that, for those keys only, that text and every later text of the hook
+fall back to main's search (`ownLegacy`): the whole run, each part of it between `/` and `.`, the parts either side
+of each `=`, the run without a trailing `.`, and each of these again after an escape's letters. So such a key is
+found wherever main found it (a whole token, a path segment, after `=`, before a trailing `.`), no longer when it is
+glued inside a longer token, and a hook spends at most about the budget on the slow search beside what main's
+search costs it (through the binary that Stop took 1.8 s, and 2.0 s with 100 commands; a PreToolUse with 100 key
+names of 9,900 bytes 2.0 s, main 0.8 s). Keys with a current tag are bounded apart, by `ownFastBudget`
+(above). When the fallback is taken the hook says so where you see it: a `systemMessage` on its output ("N
+key(s) registered by an older onedroid: add them again (`onedroid keys list` shows how) to have them found inside
+longer tokens on large texts."; Claude Code shows it to you, not to the agent), after the Stop audit's report on a
+line of its own when there is one (it never replaces it), and a `collection_gap` in the session's record with the
+same text, never a label's value or a key. `onedroid keys list` and `onedroid doctor` name the keys to add again;
+adding each one again, with the same label, gives it a tag: it is then searched the fast way, under `ownFastBudget`,
+like every other key.
+The dashboard (`guard.hide`) hides a key you registered after a text was recorded,
+and leaves the markers the kit wrote as they are (a rule's id, or `own-key` bare or with a label you
+registered); anything else in brackets is redacted like any text. `guard.hide` changes only a text that holds
+one of your keys; a text without one was already redacted when it was recorded. `redact.Redact` (the generic rules
+alone, for a caller that does not read your keys) and `guard.redacted` (the record,
+the verdict and its strings, with your keys; `guard.hide` and `guard.rehide` end in it) both repeat their pass
+until the text stops changing (`redact.Settle`) and give the same answer on every call, so redacting a text
+twice gives what redacting it once gives. So a marker keeps its name (`AWS_ACCESS_KEY_ID=[REDACTED:aws-access-key-id]`
+no longer turns into `[REDACTED:secret-assignment]` when the verdict redacts its strings again).
+`redact.BesideMarkers` is the one rule, for both, for what sits beside a marker the kit wrote inside a match:
+text with no letter or digit (space, `, ; : = - _ . / \ " '`, or closing punctuation such as `).`, `!`, `|`,
+`` ` ``, `?`) stays while the pieces of that match hold at most 7 characters in all, per match (one value), one
+less than the shortest value any rule calls a credential; anything else there, or anything past 7 characters,
+is redacted, and the redacted pieces of one match become one marker (from the first to the last, over the
+markers between them), so a long value of markers and joiners never grows. `redact.Redact` keeps `own-key`
+only bare; `guard.redacted`, `guard.hide` and `guard.rehide` also keep `own-key:<a label you registered>`. The
+verdict's cuts (600 characters for the final message, 240 for a claim, `verdict.cutLine`) and the record's
+(`recorder` `cutLine`, `summaryMax`) never split a marker: `redact.Cut` ends the text before one it would cut,
+so the marker is dropped whole and a later pass does not rename its open half. A private key cut off before its
+END line is redacted from its BEGIN line to the end of the last following line that holds a run of 16 or more
+base64 characters, prose on those lines included (rule `private-key` v4); an AWS key id is found also when
+glued after a word character (`mcp__AKIA…`, v2), and a Slack token after an escaped line break (`\nxoxb-…`,
+v2). A pause reason is redacted the same way (`guard.redacted`, in `Pause`) before it is stored, and again, with
+the keys known then (`guard.rehide`, in `pauseReason`), when a paused session's tool call is refused.
+Source: `redact/redact.go:457` (`Redact`), `:463` (`Settle`), `:523` (`BesideMarkers`), `:510`
+(`keptJoiners`), `:590` (`Cut`), `:63` (`private-key` v4), `:81` (`aws-access-key-id` v2), `:85`
+(`slack-token` v2); `internal/recorder/guard.go:227` (`AddKey`), `:301` (`KeysToAddAgain`), `:508` (`own`),
+`:776` (`withOwn`), `:858` (`redacted`), `:897` (`hide`), `:913` (`rehide`), `:917` (`kept`), `:1243` (`Pause`),
+`:1324` (`refuseReason`), `:1343` (`pauseReason`); `internal/cli/guardcmd.go` (`keys list`);
+`internal/verdict/verdict.go:1169` (`cutLine`).
+Tests: `TestOwnKeyInsideGenericIsRefusedAndNamed`, `TestGenericCredentialAroundOwnKeyRedactedWhole`,
+`TestGenericMarkerUnchangedBesideOwnKey` (`internal/recorder/ownspan_test.go`), `TestWithOwnRuns`,
+`TestWithOwnIsLinear` (`c19r2_quad_test.go`), `TestC19r2*` (`c19r2_*_test.go`) and `TestZzR3*`
+(`c19r3_test.go`), from the independent checks, `TestPauseReasonHidesKeysKnownNow`,
+`TestToolInputKeyNamesRedactedOneByOne` (`r3followups_test.go`),
+`TestOwnKeyBlocksPrompt` (`internal/recorder/guard_test.go:64`), `TestOwnKeyDeniesToolCall` (`:92`),
+`TestOwnKeyHiddenInEverySummary` (`:287`), `TestGuardKeepsBesideMarkersExactlyAsRedactDoes`,
+`TestRedactedWithOwnKeysIsIdempotent`, `TestOwnFindsKeysGluedOrHoldingASlashOrDot`,
+`TestStopPEMWithNoENDLineLeaksNothing` (`internal/recorder/followups26_test.go`), `TestRedactKeepsClosingPunctuationBesideAMarker`,
+`TestRedactPiecesOfOneMatchAreOneMarker`, `TestRedactMarkerJoinerValueAt4MB`, `TestRedactPEMWithNoENDLineAndProse`,
+`TestScanFindsGluedAWSAndSlackTokens` (`redact/followups26_test.go`), `TestCutDropsASplitMarkerWhole`
+(`redact/cut26_test.go`), `TestCutKeepsMarkerNames` (`internal/verdict/followups26_test.go`); from #31's check,
+`TestOwnHashesAtMostOnePerByteAndPrefixHit`, `TestOwnComputesASameTextOnce`, `TestOwnFindsExactlyWhatTheOldSearchFound`,
+`TestAddKeyStoresAPrefixTagNotTheValue`, `TestOwnKeyWithoutPrefixIsFoundAndReported` (`internal/recorder/ownfast_test.go`),
+`TestRecorderCutsNeverSplitAMarker`, `TestRehideIsRedactedToTheFixpoint` (`internal/recorder/cuts31_test.go`),
+`TestCutNeverSplitsALaterMarker` (`redact/cut31_test.go`), `TestKeysListSaysToAddAnOldKeyAgain`
+(`internal/cli/keyslist31_test.go`).
 
 ### D2. Any other credential raises an alert and the call goes ahead, unless `block --all on` is set; a credential in a tool result only alerts, because the command already ran.
 
@@ -41,10 +150,10 @@ onedroid alerts
 ```
 
 ```
-ALERT     TIME         SESSION   SEQ  WHERE               RULE                STATUS  BLOCKED  EXCERPT
-86b35234  11-18 10:30  cccccccc  1    prompt              own-key:work-token  open    true     deploy with [REDACTED:own-key:work-token]
-bf5bce8b  11-18 10:30  cccccccc  2    tool_input (Bash)   aws-access-key-id   open    false    {"command": "export AWS_ACCESS_KEY_ID=[REDACTED:secret-assignment]"}
-4d8bb30a  11-18 10:30  cccccccc  3    tool_result (Bash)  aws-access-key-id   open    false    {"stdout": "key=[REDACTED:aws-access-key-id]"}
+ALERT     TIME         SESSION   SEQ  SEEN  WHERE               RULE                STATUS  BLOCKED  EXCERPT
+86b35234  11-18 10:30  cccccccc  1    1     prompt              own-key:work-token  open    true     deploy with [REDACTED:own-key:work-token]
+bf5bce8b  11-18 10:30  cccccccc  2    1     tool_input (Bash)   aws-access-key-id   open    false    {"command": "export AWS_ACCESS_KEY_ID=[REDACTED:secret-assignment]"}
+4d8bb30a  11-18 10:30  cccccccc  3    1     tool_result (Bash)  aws-access-key-id   open    false    {"stdout": "key=[REDACTED:aws-access-key-id]"}
 ```
 
 (the tool input and result carried AWS's published example key `AKIAIOSFODNN7EXAMPLE`). Then:
@@ -59,11 +168,104 @@ onedroid hook claude PreToolUse   # with the same export AWS_ACCESS_KEY_ID=... i
 {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"onedroid: This Bash call was refused: it carries what looks like a credential (rule aws-access-key-id), and blocking of every credential pattern is on (`onedroid block --all off` turns it off). Pass the key through an environment variable, not its value. ..."}}
 ```
 
-`onedroid alerts ack|fp|reopen <id>` changes a status (a new line, never an edit). The excerpt shows a few
-characters around the match with the match redacted; the value itself is not kept. The patterns are the
-ones in the `redact` package: a credential shape it does not know is not seen.
-Source: `internal/recorder/guard.go:45-51` (`OwnKeyRule`, `BlockAll`), `:359` (`findings`), `:487` (`appendAlerts`),
-`:550` (`SetAlertStatus`); patterns in `redact/`.
+`onedroid alerts ack|fp|reopen <id>...` changes the status of one or more alerts (a new line, never an
+edit); `onedroid alerts --open` lists only the open ones. The excerpt shows a few characters around the
+match with the match redacted; the value itself is not kept. The patterns are the ones in the `redact`
+package: a credential shape it does not know is not seen.
+
+**One alert per credential and text.** The same credential in the same text, seen again in the same
+session (a file read again, a command's output shown again), is one alert, not a new one each time: SEEN
+counts the times, TIME is the first, SEQ and the page's link name the latest event. A status set on it
+covers every time it was seen, and the times it is seen after (alerts.jsonl keeps every occurrence and
+gets a status line for each). Two alerts are the same when their session, rule (and own key) and redacted
+excerpt are; the value is never kept, not even as a hash (a hash of a weak password can be guessed), so two
+different values in exactly the same text of one session count as one. In the hash text mode an alert keeps
+no excerpt, so alerts are not grouped. On a copy of a real record, 20,096 alerts are 7,867 (61% fewer).
+Source: `internal/recorder/guard.go` (`GroupAlerts`, `SetAlertStatus`), `internal/cli/guardcmd.go`
+(`alertsCmd`). Tests: `internal/recorder/alertgroup_test.go`, `internal/ui/alertgroup_test.go`,
+`internal/cli/alertscmd_test.go`.
+
+Two shapes that are not credentials are not reported:
+- **`sk-` continuing a word.** Right after a letter, `sk-…` is not reported when every hyphen-separated
+  part after it reads as the end of a file name or slug does: `task-and-the-next…`,
+  `Whisk-Q3-2024-planning-notes`, `Task-Plan2-v2-…`. A part may be:
+  - a pronounceable word of up to 20 letters, or snake_case words, in lower case, capitals or Title Case
+    (random letter case such as `AaaA` is a key);
+  - an acronym, or a number, id or date of up to 13 digits (a Unix time in milliseconds);
+  - a timestamp, a short tag of up to 4 characters (`k8s`, `Q3`, `v2`, `utf8`), a tag with a number
+    (`Plan2`), or a short hash of up to 10 hex.
+
+  Any other shape is a key, whatever its alphabet:
+  - base62 and base64url keys;
+  - lower case hex (DeepSeek `sk-<32 hex>`, OpenRouter `sk-or-v1-…`);
+  - 21 or more letters in one part (SiliconFlow), or 14 or more digits;
+  - a UUID body (Langfuse `sk-lf-…`).
+
+  Shorter random lower case letters are caught about 96% of the time (`sk-` + 20 random lower case
+  letters glued to a letter: 3.2% missed in the round-8 check). Groups of 6-10 hex read as short hashes,
+  so an invented `sk-<8 hex>-<8 hex>-<8 hex>` glued to a letter is missed. No real provider format is
+  missed more than 1 in 1,000,000 (the closest, LiteLLM `sk-` + 22 base64url, about 4 in 10,000,000).
+  A key after a digit, `_`, punctuation, a JSON escape (`\n`, a `\u` escape), a URL
+  encoding (`%3D`) or glued to its key word (`OPENAI_API_KEYsk-…`, `Bearersk-…`) is reported the same way.
+- **A value that is code.** An assigned value that names a secret without holding one is not a secret:
+  - a chain with `?.` or from a known root (`opts?.auth?.secretRef`, `process.env.PORT`, `config.db.host`,
+    `os.environ.get(`);
+  - a chain or call with a camelCase part or a capitals constant (`sub.subStrategy.token`,
+    `getKey(name)`, `settings.API_KEY`), or a call with a lower case `_` (`read_secret(path)`);
+  - a call or index on a member chain (`row[i].trim()`, `sys.argv[1]`);
+  - a variable read: `${NAME}`, `$(command` in lower case, or `$NAME` in capitals with an `_`
+    (`${DB_PASSWORD}`, `$(gh_auth_token)`, `$GITHUB_TOKEN`, `$TOKEN_V2`). A `${` or `$(` name with no
+    `_` or `.` must be at most 16 characters and pronounceable (`${PASSWORD}`, `$(kubectl`). So `$(` or
+    `${` followed by random characters (as a password manager may produce) is mostly reported: 17 or
+    more random letters always, 12 random letters of one case about 87% of the time (the rest happen
+    to be pronounceable), and any name with a digit between letters always.
+
+Always reported, whatever its shape:
+- a value with a part mixing a digit with both cases of letter (`Zq3.Xw9.Lp2`, `Zq3Xw9Lp2Mn8[0]`,
+  `SG.<random>.<random>`, `${Xk9mZ2vQw7Lp`), a digit between lower case letters (`this.is.mypass1word`),
+  or a digit between capitals (`K7QZ2.M4XP9`, `QX7MZ2KP4WRT(493821)`). A constant keeps its digits
+  at an end or next to an `_` (`SHA256`, `HTTP2_URL`, `AWS_S3_BUCKET`) and is code;
+- `$Up3r…`, `$SUPERSECRETPASS99`, `$UPERSECRETPASSWORD`, a bcrypt hash `$2b$…`, and `$OPENAIAPIKEY`
+  (capitals with no `_`: an accepted false alert);
+- a part of 8 or more characters whose case flips at most letters (`aBcDeFgHiJkLmNo`);
+- words joined by dots or lower case `_` (`correct.horse.battery.staple`, `hunter_two.three`), and one
+  word called like a function (`hunter(twothree)`);
+- code that looks random (`isHip3Coin(t)`), and `user.api_key`: a false alert is cheaper than a missed key.
+
+Known gaps, taken for code and not seen:
+- a password of words after a known root (`config.hunter.two`, `env.hunterTwoPass`,
+  `this.is.my.long.pass`, `secrets.sauce.recipe`, `args.parse.me.later`). `process`, `import` and
+  `os` are roots only with their real member (`process.env`, `import.meta`, `os.environ`), so
+  `process.improvement.plan` is seen;
+- a password written like code: camelCase (`correctHorse.staple`, `Hunter.twoThree`), a constant
+  (`SUPER_SECRET.PASSWORD`), `?.` (`Really?.Yes.Really`), a call or an index (`pass_word_one(1)`,
+  `sunshine.state(1)`, `CorrectHorse(1234)`, `word.word[1234]`, `CorrectHorse[1234]`), or a template or
+  command of up to 16 pronounceable letters (`${correcthorse}`), any `${` name with a `.` or `_`
+  (`${abc.def}`, `${Xx_Yy}`), or capitals joined by `_` after a `$` (`$CORRECT_HORSE_BATTERY`,
+  `$MY_SECRET_PASSPHRASE`: read as an environment variable, about 85% missed, main 0). Title Case words
+  (`Welcome.To.The.Jungle`) are not camelCase and are seen;
+- a random token of letters only, no digit, cut into short dotted parts of mixed case
+  (`aBcDeF.gHiJkL.mNoPqR`): a random 6-letter part often reads as camelCase humps, so most of these
+  (about 80% in the round-7 check, main about 12%) are missed.
+
+A token with a digit is seen when a part mixes a digit with both cases of letter, or has a digit
+between two letters of the same case. Tokens of capitals and digits came back to main's rate in
+round 7 of the #15 check. Random base62 or base32 cut into dotted parts is missed when one part
+happens to read as camelCase: 4-5 points more often than on main for parts of 3-7 characters, and
+0.07-0.45% more often for a password manager's 24-character output with `.`, `_` or brackets in it
+(round 8).
+
+A key glued to a letter is always a key when it carries a provider's tag (`sk-ant-api03-`,
+`sk-proj-`, `sk-svcacct-`, `sk-or-v1-`, `sk-lf-`, `sk-helicone-`) or a UUID, even when its random
+groups happen to read as slug parts.
+Source: `redact/redact.go` (`openai-api-key` and `anthropic-api-key` v3, `secret-assignment` v6, `isCode`).
+Tests: `redact/falsematch_test.go`, `redact/round2_test.go`.
+
+To see what an alert was about: its event link opens the session's timeline at that event, with the call and
+what it returned. The text itself, with the value, is only in Claude Code's own transcript
+(`~/.claude/projects/<folder>/<session id>.jsonl`).
+Source: `internal/recorder/guard.go:49-55` (`OwnKeyRule`, `BlockAll`), `:762` (`findings`), `:1028` (`appendAlerts`),
+`:1153` (`SetAlertStatus`); patterns in `redact/`.
 Tests: `TestGenericKeyAlertsThenBlocksWithAll` (`internal/recorder/guard_test.go:119`), `TestToolResultAlertsOnly` (`:140`),
 `TestAlertStatusIsAppended`.
 
@@ -83,7 +285,7 @@ Resumed cccccccc-3333-4333-8333-000000000003.
 ```
 
 The dashboard's session page has the same Pause and Resume button (UI2).
-Source: `internal/recorder/guard.go:633` (`Pause`), `:649` (`Resume`), `:729` (`pauseReason`).
+Source: `internal/recorder/guard.go:1243` (`Pause`), `:1261` (`Resume`), `:1343` (`pauseReason`).
 Tests: `TestPauseHoldsUntilResume` (`internal/recorder/guard_test.go:156`), `TestBrokenPauseFileStillPauses`.
 
 ### D4. `onedroid doctor` tells you when recording has silently stopped: a hook removed, the binary moved, tool calls the hooks missed, or a transcript changed after it was recorded.

@@ -129,3 +129,9 @@ is one type today, the claim witness). A OneDroid admin can replace it from the 
 key is made inside the witness's signer and never leaves it. The new key list is signed by both the
 old and the new key, and records signed before stay valid, because each key's validity window is in
 the key list.
+
+The admin can also revoke the old key, for a key that may have leaked. Then only the old key's
+records that were sealed before the revocation stay valid. A record it signed that was not sealed
+yet can no longer prove it was signed before the revocation, and witness-verify answers
+`FAIL key-validity: key … was revoked at … (<reason>); an unsealed record cannot prove it was signed before that`.
+Records are sealed in hourly batches, so revoke only for a key that may have leaked.

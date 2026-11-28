@@ -14,6 +14,8 @@ HTTP API.
 - [Set up](/claim-witness-setup): account, credits, key, and connecting your agent. About 10 minutes.
 - [Daily use](/claim-witness-daily-use): which check to use, examples, keeping and sharing records,
   verifying them offline, and what each refusal means.
+- [Agent keys](/claim-witness-agent-keys): optional. Your agent signs what it sends, so each record
+  and action names the agent, not just the account.
 
 > **Preview.** The claim witness is new. Records are signed by the witness `witness:onedroid`
 > with the key `witness:onedroid:2026a`. Public records are listed at

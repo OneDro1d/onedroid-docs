@@ -15,16 +15,17 @@ credits, keys and kept records live.
 
 ## 2. Get credits
 
-Open **Account → Credits** (https://evidence.onedroid.ai/account/credits). A new account has
-**0 credits**, and a check with no credits is refused before anything runs:
+Open **Account → Credits** (https://evidence.onedroid.ai/account/credits). A new account starts
+with **1,000 credits**, given once when the account is made. That is enough for 1,000 checks
+without a model, or 90 judged checks with one model. A check your credits cannot cover is refused
+before anything runs:
 
 ```json
 {"error": "insufficient_credits", "available": 0, "needed": 1}
 ```
 
-Nothing is charged or held when that happens. During the preview OneDroid adds credits by hand;
-there is no purchase page yet. To get credits, email michal@onedroid.ai. 100 credits is enough for 100 checks without a model, or 9
-judged checks with one model.
+Nothing is charged or held when that happens. There is no purchase page yet: to get more credits,
+email michal@onedroid.ai.
 
 ## 3. Make an API key
 

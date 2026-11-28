@@ -79,7 +79,8 @@ every method with its slots, parameters and limits.
 
 ## Price
 
-Credits pay for checks. 1 credit is US$0.001. To get credits, email michal@onedroid.ai. You can
+Credits pay for checks. 1 credit is US$0.001. A new account starts with 1,000 credits; to get more,
+email michal@onedroid.ai. You can
 also save your own OpenRouter key on the account's Model key page
 (https://evidence.onedroid.ai/account/model-key): when your credits cannot cover a judged check,
 the models run on your key and are not charged in credits.
@@ -88,7 +89,7 @@ the models run on your key and are not charged in credits.
 | --- | --- |
 | A check with no model over files you send (`match.exact`, `quote.in-source`, `tests.pass`, …) | 1 |
 | A check with no model over a page or an observation (`page.live`, `match.text` on a url or an observation id) | only its fresh observations: 0 when it reuses an observation |
-| `judge.supports` | 1, plus each model's credits per run: 10 for each model on today's list (11 with one model, 51 with five); a model not on the list costs what OpenRouter charges for the run plus 2, never more than `max_credits_per_run` |
+| `judge.supports` | 1, plus each model run: twice what OpenRouter charges for the run, with its 5.5% fee, and at least 10 credits. Today's listed models always cost the minimum, so a check costs 11 with one model and 51 with five. A model not on the list costs the same plus a run fee of 2, so at least 12 a run, never more than `max_credits_per_run` |
 | `match.image-text` | 1 (the transcription is not billed apart) |
 | A page observation | 5, and the first 50 fresh observations a day are free |
 | Stored evidence files | 1 per MB per month |

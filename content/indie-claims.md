@@ -6,7 +6,7 @@ section: Indie
 order: 47
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/v0.1.0/docs/PRODUCT.md) in the OneDroid Indie repository (release v0.1.0, commit `2dd3c80`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/v0.2.0/docs/PRODUCT.md) in the OneDroid Indie repository (release v0.2.0, commit `30f32cd`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 2. Agent output as verifiable claims, with evidence
 
@@ -68,7 +68,7 @@ Stop, each sentence of the reply that the verdict checks (B1) and each claim row
 | 🟢 proven | the record backs it | the last test run exited as said; the cited file line exists; the cited command ran as its own call (exactly the same text, spaces, tabs and line breaks at the ends aside, and in the same folder: the folder that call ran in, from the cwd of its line in Claude Code's transcript, which a `cd` in an earlier call may have changed, against the folder the session ends in; the same folder through a symlink counts; a call whose line has no cwd proves no folder. A leading `cd <folder> && ` names another folder only when written exactly so, one space each side, with a literal folder, quoted or not, that starts as a name does: not `-` (nor `'-'`: cd reads it with the quotes off), `~`, `+1`, `=cmd` or a glob. On the cited side it says which folder the rest is meant in. On the call's side it moved the call only when the call proves the cd worked: the call succeeded, and nothing after the `&&` can end the line with success after a failed cd (no `;`, `\|\|`, lone `&` or line break outside quotes, and nothing the audit cannot read for sure, such as a backslash). Otherwise the whole line, in the folder the call started in, is what it proves: cite it so, or as `cd <that folder> && <the whole line>`. A tool_use id written on two lines that differ, in command or in folder, or also used by another tool's call, or with two results that differ, proves nothing; the calls of one message prove no folder when one of them may change it, or when the message also uses a tool other than Bash that is not known to leave the folder alone (such as EnterWorktree or ExitWorktree; Read, Write, Edit, Grep, Glob, the web tools, Skill, Agent and MCP tools leave it alone), because Claude Code can write every line of that message with the folder after it (and the calls of the first message read, when the audit reads only the end of a long transcript, prove no folder either: its other lines may be before the part read); Claude Code writing a line twice, alike, is one call. A call may change folder unless it is plainly safe, and plainly safe is a grammar, not a list of tricks (only a builtin, a reserved word, an expansion, or the shell reading text as code again can change the shell's own folder; a program it runs cannot): words of letters, digits and `_ . / : = , @ % + - ~ #` and quoted text (`'…'` anything, `"…"` with no unescaped `$` or backtick); a `#` comment only when the rest of its line holds no quote or backslash; simple commands joined by `|`, `||`, `&&`, `;` or a line break; the redirections `<`, `>`, `>>`, `&>`, `&>>` (with an optional fd number), `>&n` and `>&-` (followed by a blank, an operator or the end: bash reads `>&2x` as a redirection to the file `2x`, so the next word is the command word); and each command an unquoted `NAME=value` or two, then an unquoted command word that is a program, or one of echo, printf and print (without -v), pwd, true, false, type, which, whence, where, and set with only -e -u -x -o pipefail/errexit/nounset/xtrace. Every other builtin and reserved word of bash and zsh, a command of only assignments or redirections, a heredoc, `$`, a backtick, a glob, a brace, a subshell, a control character and a non-ASCII byte make a call "may change"; a false "may change" costs only a 🟠, and running the cited command as its own call fixes it. A command holding a credential is compared and cited in its redacted form, the only form the record and every message show) and the cited hash is the sha256 of exactly what that call printed, as Claude Code recorded it: its stdout, else its stderr, never Claude Code's "(Bash completed with no output)" (`onedroid claims hash '<command>'` prints it, and decides by the same rule as the audit) |
 | 🔴 disproven | the record says otherwise | "tests pass" after a run that exited 1; a file or line that is not there; a command the kit refused |
 | 🟠 unproven | checkable, not backed | the cited command never ran as its own call, or ran as another text (`go  test` is not `go test`) or in another folder; the cited hash is not the sha256 of what it printed. A hash the shell printed proves nothing: a shell line can print any hash it likes, so Indie hashes the output itself. (A piped command cited whole, `<command> \| shasum -a 256`, with the hash Indie gives for what that whole line printed, is 🟢 for that line: it proves what the pipe printed, a hash, not what `<command>` printed.) A row that is not valid (a placeholder hash) |
-| ⚪ not checkable | an absence or a judgement | "no key is in the file"; a record or test pointer (decided by a person, B4) |
+| ⚪ not checkable | an absence, a promise or a judgement | "no key is in the file"; "I will open the pull request" (a promise needs no evidence); a record or test pointer (decided by a person, B4) |
 
 A turn with a 🔴 or 🟠 claim is sent back (Claude Code's Stop `decision: block`) with each such claim and what
 would prove it, at most twice per prompt (the ask for the claims counts as one); then the person sees the
@@ -265,7 +265,7 @@ Without `--output` (and without the file in `--dir`) the same bundle is written 
 nobody can open is shown as untestable, not as proven.
 
 Needs Python 3 for `check.py`; the kit carries no copy of it and downloads nothing
-([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.1.0/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
+([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.2.0/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
 part alone, before any witness.
 Source: `internal/cli/bundlecmd.go:148` (`claimsBundle`), `internal/cli/snapshotcmd.go:42`, `:156` (`runCheckPy`),
 `claimrecord/bundle.go`.
@@ -302,13 +302,13 @@ Session aaaaaaaa-...: 8 signature line(s), key ssh-ed25519 AAAAC3Nz...
   What this proves: the record was not changed after it was written, by whoever held the key. The key is a file in this home, so it does not prove the agent could not sign (integrity only).
 ```
 
-Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.1.0/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
+Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.2.0/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
 **Limit:** this is integrity, not authenticity: whoever can read `~/.valor/passlist.key` can sign as this machine.
 
 ### B8. `onedroid test` runs the open basic pack (B1 to B10) against Claude Code in throwaway repositories and writes a signed pass list that `onedroid verify` checks offline. (not yet shown)
 
 **Not yet shown here:** `onedroid test` starts real Claude Code sessions and spends tokens (about $0.09 for one
-run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.1.0/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
+run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.2.0/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
 for this page. What is covered: `TestTestCommandWritesASignedList` (`internal/cli/testcmd_test.go:42`),
 `TestSignedListVerifies` and `TestTamperingIsCaught` (`internal/passlist/passlist_test.go:91`). A pass list is a
 smoke test, not a certificate: its signature proves it was not changed after signing, not that the checks ran
@@ -359,7 +359,8 @@ typed `y` at a terminal); the time you agreed is recorded and nothing is sent wi
 `fix`. `onedroid claims remote` shows the mode, address, rounds, where the key comes from and the consent time, and,
 when `claims fix off` is set in `fix` mode, that nothing is sent back.
 
-**What is sent.** At a Stop that has claims block rows, each row goes to the witness as a `judge.supports` claim: its
+**What is sent.** At a Stop that has claims block rows, each row goes to the witness as a `judge.supports` claim (a row
+with `expect` or `quote` can go to a mechanical method instead: see the next two paragraphs): its
 text is the statement, and the evidence is what its pointers lead to: a cited file read the way the audit reads it
 (inside the repository folder; the whole file when it is at most 100 KB, else the lines 100 either side of the cited
 one, named `path:from-to`), or the recorded output a `command` or `test` pointer's `output_sha256` matches (its last
@@ -458,6 +459,25 @@ Other notes are not shown. `onedroid claims fix off` turns off every send-back, 
 claim's answer beside Indie's mark. `onedroid egress` names the claim witness among the kit's connections while the
 check is on (P1), and `onedroid claims remote off` sends nothing again.
 
+**A claim that an output contains some text goes to a mechanical check too.** A row may carry `quote`: the exact text its
+cited command or test output contains, as `{"quote":"<the exact text>"}`. It is valid only as a string of 1 to 4000
+characters, on a row with a `command` or `test` pointer and no `expect` (anything else is a row problem, for example
+`quote needs a command or test output pointer`), and it is never inferred from the row's text. The matching rule is the
+witness's: both texts normalised (line breaks unified, runs of spaces and tabs folded to one space, lines trimmed, empty
+lines dropped, curly quotes and dashes unified), case kept, a line break counting as a space, then a plain substring; so a
+quote may run across lines. The audit uses it: when a cited output was found by its hash and none holds the quote, the row
+is 🔴 ("the cited output does not contain the quote"); a quote that is found never makes a row better than its pointers'
+mark (a wrong hash stays 🟠), and with text outside ASCII, where Indie cannot apply NFKC exactly, a miss is not a finding.
+With the remote check on, Indie walks the row's `command` and `test` pointers in order and takes the first whose recorded
+output, redacted as above and at most 100 KB, still holds the quote. It sends method `quote.in-source` 1, params
+`{"quote": …}` and nothing else, assertion true, no statement, and the output as the one evidence item, slot `source`
+(text/plain). That check runs no model, always answers yes (SUPPORTED, `quote-found`) or no (NOT SUPPORTED,
+`quote-absent`), and costs 1 credit instead of about 11. If no cited output holds the quote once redacted, the row is
+sent as `judge.supports` exactly as before: the quote is never sent without the bytes that hold it, and never unredacted.
+The witness's record states its own sentence, not the row's text. The witness line names the method; a NOT SUPPORTED
+answer in `fix` mode asks the agent to copy the exact text from the output. The cache key holds the claim's params, so two
+quotes over one output are two checks. Every test uses a fake witness on 127.0.0.1; nothing was run against the real witness.
+
 **The agent key (optional).** Without it, a record ties a claim to your account's key only. `onedroid claims remote
 agent-key init` makes the agent's own Ed25519 key:
 - an unencrypted OpenSSH private key at `~/.config/onedroid/agent_ed25519` (mode 0600, the format `ssh-keygen` writes;
@@ -525,6 +545,9 @@ the row field in `internal/claims/claims.go` (`checkRow`, `ExpectValue`). Tests:
 `TestRemoteTestsFailedNamesGoBackInFixMode`, `TestRemoteCacheDoesNotServeAnAnswerAcrossMethods`
 (`internal/cli/claimsremote_testspass_test.go`), `TestTestLogFormatRecognises`, `TestTestLogFormatRefuses`
 (`internal/claimcheck/testlog_test.go`), `TestExpectOnARowWithoutAnOutputPointerIsAProblem` (`internal/claims/expect_test.go`).
+The `quote` routing: `quoteClaim`, `quoteMark` and `quoteIn` in `internal/cli/quote.go`, the row field in
+`internal/claims/claims.go` (`checkRow`, `QuoteValue`). Tests: `internal/claims/quote_test.go`,
+`internal/cli/quote_audit_test.go`, `internal/cli/claimsremote_quote_test.go`.
 The agent key: `internal/agentkey/agentkey.go`, `internal/claimcheck/agent.go`, `internal/cli/agentsign.go`,
 `internal/cli/agentkeycmd.go`. Tests: `internal/agentkey/agentkey_test.go` (mode, `ssh-keygen` both ways, no overwrite,
 passphrase and loose-mode refusals), `TestCanonicalMatchesTheWitnessJCS`, `TestAgentMessageV1AndSignatureMatchTheWitness`,

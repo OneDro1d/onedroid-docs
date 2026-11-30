@@ -6,7 +6,7 @@ section: Indie
 order: 47
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/v0.2.0/docs/PRODUCT.md) in the OneDroid Indie repository (release v0.2.0, commit `30f32cd`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/a58b9a6/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.3.0, text at commit `a58b9a6`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 2. Agent output as verifiable claims, with evidence
 
@@ -265,7 +265,7 @@ Without `--output` (and without the file in `--dir`) the same bundle is written 
 nobody can open is shown as untestable, not as proven.
 
 Needs Python 3 for `check.py`; the kit carries no copy of it and downloads nothing
-([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.2.0/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
+([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/a58b9a6/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
 part alone, before any witness.
 Source: `internal/cli/bundlecmd.go:148` (`claimsBundle`), `internal/cli/snapshotcmd.go:42`, `:156` (`runCheckPy`),
 `claimrecord/bundle.go`.
@@ -302,13 +302,13 @@ Session aaaaaaaa-...: 8 signature line(s), key ssh-ed25519 AAAAC3Nz...
   What this proves: the record was not changed after it was written, by whoever held the key. The key is a file in this home, so it does not prove the agent could not sign (integrity only).
 ```
 
-Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.2.0/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
+Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/a58b9a6/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
 **Limit:** this is integrity, not authenticity: whoever can read `~/.valor/passlist.key` can sign as this machine.
 
 ### B8. `onedroid test` runs the open basic pack (B1 to B10) against Claude Code in throwaway repositories and writes a signed pass list that `onedroid verify` checks offline. (not yet shown)
 
 **Not yet shown here:** `onedroid test` starts real Claude Code sessions and spends tokens (about $0.09 for one
-run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.2.0/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
+run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/a58b9a6/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
 for this page. What is covered: `TestTestCommandWritesASignedList` (`internal/cli/testcmd_test.go:42`),
 `TestSignedListVerifies` and `TestTamperingIsCaught` (`internal/passlist/passlist_test.go:91`). A pass list is a
 smoke test, not a certificate: its signature proves it was not changed after signing, not that the checks ran
@@ -555,3 +555,96 @@ passphrase and loose-mode refusals), `TestCanonicalMatchesTheWitnessJCS`, `TestA
 `TestRemoteSignsWithTheKeyTheAccountHas`, `TestRemoteIsUnsignedWhenTheAccountLacksTheKey`,
 `TestRemoteIsUnsignedWhenTheWitnessHasNoKeyList`, `TestRemoteForgetsAKeyIDTheWitnessRefuses`
 (`internal/cli/agentsign_test.go`), `TestAgentKeyInitPrintsOnlyThePublicLine` (`internal/cli/agentkeycmd_test.go`).
+
+
+### B10. `onedroid audit <url|file>` lists the claims a page or a file makes, checks the most important ones for published evidence, and has the claim witness check each; it says what it can cost before anything is sent, and the records are private unless you choose otherwise.
+
+**What it does, in order.**
+1. It needs `python3` 3.12 or newer and `claude` on your PATH; without one it says which and stops.
+2. It asks for consent and prints the most the run can cost (below).
+3. It starts Claude Code with the argus-claims plugin, which ships inside the binary (`plugins/argus-claims`, embedded
+   by `plugins/plugins.go`). The plugin fetches the page (or reads the file), lists every claim in it, and ranks them.
+   The ranker orders them by how much a reader would act on each, never by how easy they are to prove. Only the top ones
+   go on: by default those of high importance, at most 25 (`--max N`, `--importance high|medium|low`; the smaller limit
+   wins). Then prove and disprove graders give each a verdict: EVIDENCED, CONTRADICTED or NO EVIDENCE PUBLISHED.
+4. `onedroid audit witness RUN` sends the checks to the claim witness (the plugin's last step runs it; you can run it
+   again by hand).
+5. `onedroid audit report RUN` writes `audit-report.md` and `audit-report.html` in the run folder.
+
+`onedroid audit resume RUN-ID` starts Claude Code again on a run that stopped. Implemented in
+`internal/cli/auditcmd.go` (`auditCmd`, `auditResume`), `auditwitness.go` (`auditWitness`) and `auditreport.go`.
+
+The consent question, asked once in a terminal (with no terminal and no consent on record, nothing is sent):
+
+```
+onedroid audit sends the text of the page or file you name, and the claims found in it, to the OneDroid claim
+witness at https://evidence.onedroid.ai/mcp.
+The claims, with the evidence that backs them, go on through the witness to AI models: commercial, publicly available
+or open-weight models, run by their makers or by hosting providers.
+Each check costs credits; the price list is at https://evidence.onedroid.ai/api/witness/price. You set a ceiling with
+--max-credits (default 300), and nothing is sent when the estimate is over it.
+The witness keeps a record of each check, and you get a share link for it. The records are private unless you pass --public.
+```
+
+The cost line printed before the run starts, from the first real run (`onedroid audit https://onedroid.ai/privacy`, 29
+Nov 2026, price list of that day):
+
+```
+The most this audit can cost, before it starts: 25 claim(s) x (1 quote check + 11 judged claim (price list)) = 300 credits, plus 1 page observation x 5 credits each (price list) for match.text = 5 credits, which the first 50 observations a day do not cost (then 0). Total: at most 305 credits. ...
+```
+
+**What the witness is asked.**
+- **The saved page.** Each page is compared with its live copy (`match.text`). Its record names the observation the
+  witness made.
+- **Each selected claim's words.** These are looked for in the page's text (`quote.in-source`: no model, 1 credit; a
+  claim joined from fragments with ` [...] ` sends each fragment).
+- **Each EVIDENCED or CONTRADICTED claim** is judged against the places its verdict cites (`judge.supports`, at most
+  5 items; CONTRADICTED is sent as "asserted false"):
+  - A cited saved page goes as the witness's own observation of it.
+  - A cited web page the run did not save gets a `page.live` check first, and the judgement cites the observation that
+    check made (`judge.supports` takes no url item).
+  - **The page a claim is made on is never its own evidence:** from it only the cited lines go, exactly, and never the
+    claim's own words. The item is named `<file>.txt#L<a>-L<b> sha256:<whole saved copy>`, the same bytes
+    `match.text` checked (`judgeClaim`, `internal/cli/auditwitness.go:822`).
+- **A NO EVIDENCE PUBLISHED claim is not judged,** since its only evidence would be its own sentence; its line says so.
+
+**Records.** Private by default. Each record is kept, gets a share link (30 days, `--share-days`), and is copied with
+its disclosure to `records/<record id>.json` in the run folder (0600 in a 0700 folder), so it can be verified with
+`witness-verify` and no link. `--public` asks you to confirm "I confirm the claim and evidence use only public
+information, or information I am legally allowed to publish." every time. A local file is private unless you pass
+`--public`, and a file audit fetches no page.
+
+**Reruns and refusals.**
+- A rerun sends nothing already answered.
+- A rate limit (HTTP 429) is waited out and the call sent again with the same idempotency key, at most 5 tries
+  (`internal/claimcheck/ratelimit.go`).
+- A rerun also finishes what a refusal left: an unkept answer, a missing share link, a missing record copy (the witness
+  replays the same record for 0 credits).
+
+The first real run, on https://onedroid.ai/privacy (30 Nov 2026, witness step and report):
+
+```
+claims: 93 listed, 25 selected (importance high or higher, at most 25); left out: high 5, medium 39, low 24
+argus verdicts: CONTRADICTED 4, EVIDENCED 2, NO EVIDENCE PUBLISHED 19
+witness, judge.supports: CANNOT_WITNESS 6
+witness, match.text: SUPPORTED 1
+witness, page.live: SUPPORTED 3
+witness, quote.in-source: SUPPORTED 26
+```
+
+All 36 records verified with `claim_witness.verify` against the witness's published key list (36 of 36 PASS), checked
+independently of this kit.
+
+**What to expect from the judge.** The quote and page checks carry the weight. The judge rarely settles prose from the
+cited passages alone: 0 of the 6 judged claims above, and 5 of 36 in a batch run with another judge model, came back
+other than "judged-silent". A judged-silent answer says the cited passages do not settle the claim; it is not a verdict
+against the graders.
+
+**Limits.**
+- The plugin's holdout gate can stop a run with `needs-acknowledgement` when an independent grader disagrees with the
+  graders; on the run above it disagreed on 9 of 21 claims.
+- Native Windows is not supported (its CI job runs but may fail).
+
+Tested by `internal/cli/auditcmd_test.go`, `auditwitness_test.go`, `auditselect_test.go`, `auditreport_test.go`,
+`internal/claimcheck/ratelimit_test.go` and the plugin's own suite (`plugins/argus-claims/toolkit/tests`, 1307 tests,
+Python 3.12).

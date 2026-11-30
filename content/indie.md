@@ -6,7 +6,7 @@ section: Indie
 order: 45
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/v0.2.0/docs/PRODUCT.md) in the OneDroid Indie repository (release v0.2.0, commit `30f32cd`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/a58b9a6/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.3.0, text at commit `a58b9a6`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 OneDroid Indie is one binary, `onedroid`, free under Apache-2.0.
 
@@ -17,6 +17,7 @@ OneDroid Indie is one binary, `onedroid`, free under Apache-2.0.
 - It runs on your machine and sends nothing anywhere unless you run a command that sends it, or turn on the
   optional claim witness check (B9), which sends each claim of the claims block, with the files and command outputs
   it cites, to the witness.
+- `onedroid audit` (B10) checks the claims a web page or a local file makes, and has the claim witness check them.
 
 **Who it is for:** developers and small teams who use Claude Code and want to know what their
 agents did, what it cost, and whether the work they claimed holds up.
@@ -77,7 +78,7 @@ Source: `internal/recorder/claude.go:121` (the list and why), `:173` (`cmd["onFa
 Tests: `internal/cli/initclaims_test.go`, `internal/install` package tests.
 
 The other side: with the binary gone, Claude Code refuses every prompt and tool call until you
-run `onedroid uninstall --claude` ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.2.0/SECURITY.md), boundary 1).
+run `onedroid uninstall --claude` ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/a58b9a6/SECURITY.md), boundary 1).
 `onedroid doctor` reports the missing binary. Not run here (it needs Claude Code to hit the
 missing hook): `TestScenarioMissingBinary`, `internal/cli/scenario_test.go:266`.
 

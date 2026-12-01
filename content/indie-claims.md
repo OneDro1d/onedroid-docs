@@ -6,7 +6,7 @@ section: Indie
 order: 47
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/8b9d298/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.3.0, text at commit `8b9d298`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/v0.4.0/docs/PRODUCT.md) in the OneDroid Indie repository (release v0.4.0, commit `f1d7642`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 2. Agent output as verifiable claims, with evidence
 
@@ -265,7 +265,7 @@ Without `--output` (and without the file in `--dir`) the same bundle is written 
 nobody can open is shown as untestable, not as proven.
 
 Needs Python 3 for `check.py`; the kit carries no copy of it and downloads nothing
-([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/8b9d298/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
+([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.4.0/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
 part alone, before any witness.
 Source: `internal/cli/bundlecmd.go:148` (`claimsBundle`), `internal/cli/snapshotcmd.go:42`, `:156` (`runCheckPy`),
 `claimrecord/bundle.go`.
@@ -302,13 +302,13 @@ Session aaaaaaaa-...: 8 signature line(s), key ssh-ed25519 AAAAC3Nz...
   What this proves: the record was not changed after it was written, by whoever held the key. The key is a file in this home, so it does not prove the agent could not sign (integrity only).
 ```
 
-Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/8b9d298/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
+Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.4.0/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
 **Limit:** this is integrity, not authenticity: whoever can read `~/.valor/passlist.key` can sign as this machine.
 
 ### B8. `onedroid test` runs the open basic pack (B1 to B10) against Claude Code in throwaway repositories and writes a signed pass list that `onedroid verify` checks offline. (not yet shown)
 
 **Not yet shown here:** `onedroid test` starts real Claude Code sessions and spends tokens (about $0.09 for one
-run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/8b9d298/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
+run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.4.0/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
 for this page. What is covered: `TestTestCommandWritesASignedList` (`internal/cli/testcmd_test.go:42`),
 `TestSignedListVerifies` and `TestTamperingIsCaught` (`internal/passlist/passlist_test.go:91`). A pass list is a
 smoke test, not a certificate: its signature proves it was not changed after signing, not that the checks ran
@@ -605,8 +605,13 @@ The most this audit can cost, before it starts: 25 claim(s) x (1 quote check + 1
     check made (`judge.supports` takes no url item).
   - **The page a claim is made on is never its own evidence:** from it only the cited lines go, exactly, and never the
     claim's own words. The item is named `<file>.txt#L<a>-L<b> sha256:<whole saved copy>`, the same bytes
-    `match.text` checked (`judgeClaim`, `internal/cli/auditwitness.go:822`).
+    `match.text` checked (`judgeClaim`, `internal/cli/auditwitness.go:871`).
 - **A NO EVIDENCE PUBLISHED claim is not judged,** since its only evidence would be its own sentence; its line says so.
+- **A claim the run's `verdicts.jsonl` marks `"to_judge": false` is not judged either:** a low-confidence contradiction, or
+  a partly proven claim, that no person has ruled on. Its words are still looked for in the page (`quote.in-source`), its
+  line says why, and the report prints the verdict as `CONTRADICTED (low confidence)` or `EVIDENCED (partly proven)`.
+  Only EVIDENCED and CONTRADICTED claims are ever judged, whatever the file says. Anything but `true` there is not sent; a
+  run made before the field existed has none, and is sent as it was (`internal/cli/auditjudge.go`).
 
 **Records.** Private by default. Each record is kept, gets a share link (30 days, `--share-days`), and is copied with
 its disclosure to `records/<record id>.json` in the run folder (0600 in a 0700 folder), so it can be verified with
@@ -615,11 +620,27 @@ information, or information I am legally allowed to publish." every time. A loca
 `--public`, and a file audit fetches no page.
 
 **Reruns and refusals.**
-- A rerun sends nothing already answered.
+- A rerun sends nothing already answered, as long as the question is the same. A verdict that flips after the witness
+  answered (a person rules on the claim, or it is graded again) asks another question, and so do other words, so the claim
+  is judged again. The earlier answer is kept
+  and stays in the report as an `earlier answer`, with the verdict it was asked under, and is never counted as the current
+  one. If the verdict flips back it is used again, with nothing sent. The report decides this itself, from the run as it
+  is now, so a report made after a ruling with no new witness step is right too: it says the question has not been asked.
+  Up to v0.3.0 the old answer was shown under the new verdict; a new report of such a run corrects it
+  (`internal/cli/auditanswers.go`).
+- The evidence is part of the question too. A judged line keeps a fingerprint of what it was sent with (`evidence`: each
+  observation's id; each cited range's place and the SHA-256 of its lines as the run holds them, in any order). If the pass
+  now cites other places, or the cited lines changed, the claim is judged again and the old answer stays as an `earlier
+  answer`, "answered for other evidence". This is decided once the pages are observed, so the estimate counts a judgement
+  that a page observed now, or sent again, may change, and says "at most". A line written before the field existed is
+  taken by its verdict and words alone. The fingerprint is taken before a file run's redaction, so a change in what is redacted is not a change of evidence. If the
+  run's saved pages cannot be read, the report shows no answer that names its evidence as the current one.
 - A rate limit (HTTP 429) is waited out and the call sent again with the same idempotency key, at most 5 tries
   (`internal/claimcheck/ratelimit.go`).
-- A rerun also finishes what a refusal left: an unkept answer, a missing share link, a missing record copy (the witness
-  replays the same record for 0 credits).
+- A rerun also finishes what a refusal left: an unkept answer, a missing share link, a missing record copy. The witness
+  replays the same record for 0 credits while it remembers the call, 24 hours. After that it may make a new record at its
+  price, and then both answers are listed. The estimate, which the ceiling limits, counts each quote check and judgement sent
+  again, and each judgement that a page sent again may change; page observations, keeps and shares are not in it. If the call is refused, or the step is stopped before it, the answer the line had stays.
 
 **From another agent or a script.** Any program that can run a command can start an audit. Three conditions, and one flag:
 1. **Consent on record, per store.** A person answers yes once in a terminal (`auditConsent`,
@@ -632,7 +653,7 @@ information, or information I am legally allowed to publish." every time. A loca
    gives no answer, so the run is refused, with "not agreed; nothing was sent".
 2. **A claim witness key**, in that store (`onedroid claims remote key`) or in `ONEDROID_WITNESS_KEY`, which wins over
    the file (`remoteKey`, `internal/cli/claimsremote.go:75`), on an account with enough credits. `onedroid audit witness`
-   refuses without one (`internal/cli/auditwitness.go:579`). Nothing looks for the key before Claude Code starts, so a
+   refuses without one (`internal/cli/auditwitness.go:576`). Nothing looks for the key before Claude Code starts, so a
    run without one does all of Claude's work first and then stops at the witness step with exit 2. `onedroid claims
    remote` says whether a key is set. Once it is, `onedroid audit witness RUN` and `onedroid audit report RUN` finish
    the run.
@@ -669,6 +690,6 @@ against the graders.
   graders; on the run above it disagreed on 9 of 21 claims.
 - Native Windows is not supported (its CI job runs but may fail).
 
-Tested by `internal/cli/auditcmd_test.go`, `auditwitness_test.go`, `auditselect_test.go`, `auditreport_test.go`,
-`internal/claimcheck/ratelimit_test.go` and the plugin's own suite (`plugins/argus-claims/toolkit/tests`, 1307 tests,
-Python 3.12).
+Tested by `internal/cli/auditcmd_test.go`, `auditwitness_test.go`, `auditjudge_test.go`, `auditanswers_test.go`,
+`auditselect_test.go`, `auditreport_test.go`,
+`internal/claimcheck/ratelimit_test.go` and the plugin's own suite (`plugins/argus-claims/toolkit/tests`, Python 3.12).

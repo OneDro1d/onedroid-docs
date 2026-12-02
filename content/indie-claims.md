@@ -6,7 +6,7 @@ section: Indie
 order: 47
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/v0.4.0/docs/PRODUCT.md) in the OneDroid Indie repository (release v0.4.0, commit `f1d7642`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/v0.5.0/docs/PRODUCT.md) in the OneDroid Indie repository (release v0.5.0, commit `69a13ca`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 2. Agent output as verifiable claims, with evidence
 
@@ -265,7 +265,7 @@ Without `--output` (and without the file in `--dir`) the same bundle is written 
 nobody can open is shown as untestable, not as proven.
 
 Needs Python 3 for `check.py`; the kit carries no copy of it and downloads nothing
-([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.4.0/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
+([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.5.0/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
 part alone, before any witness.
 Source: `internal/cli/bundlecmd.go:148` (`claimsBundle`), `internal/cli/snapshotcmd.go:42`, `:156` (`runCheckPy`),
 `claimrecord/bundle.go`.
@@ -302,13 +302,13 @@ Session aaaaaaaa-...: 8 signature line(s), key ssh-ed25519 AAAAC3Nz...
   What this proves: the record was not changed after it was written, by whoever held the key. The key is a file in this home, so it does not prove the agent could not sign (integrity only).
 ```
 
-Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.4.0/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
+Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.5.0/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
 **Limit:** this is integrity, not authenticity: whoever can read `~/.valor/passlist.key` can sign as this machine.
 
 ### B8. `onedroid test` runs the open basic pack (B1 to B10) against Claude Code in throwaway repositories and writes a signed pass list that `onedroid verify` checks offline. (not yet shown)
 
 **Not yet shown here:** `onedroid test` starts real Claude Code sessions and spends tokens (about $0.09 for one
-run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.4.0/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
+run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.5.0/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
 for this page. What is covered: `TestTestCommandWritesASignedList` (`internal/cli/testcmd_test.go:42`),
 `TestSignedListVerifies` and `TestTamperingIsCaught` (`internal/passlist/passlist_test.go:91`). A pass list is a
 smoke test, not a certificate: its signature proves it was not changed after signing, not that the checks ran
@@ -569,7 +569,27 @@ passphrase and loose-mode refusals), `TestCanonicalMatchesTheWitnessJCS`, `TestA
    wins). Then prove and disprove graders give each a verdict: EVIDENCED, CONTRADICTED or NO EVIDENCE PUBLISHED.
 4. `onedroid audit witness RUN` sends the checks to the claim witness (the plugin's last step runs it; you can run it
    again by hand).
-5. `onedroid audit report RUN` writes `audit-report.md` and `audit-report.html` in the run folder.
+4a. **The second question.** Every claim the witness's judge answered, a yes or a can't-tell, goes to one more model.
+   With `OPENROUTER_API_KEY` set, `askback ask` sends it through OpenRouter to a model of another maker than the graders
+   (Anthropic) and than the witness's judges: `openai/gpt-6.2-sol`, or the model named in
+   `ARGUS_CLAIMS_BREAKER_MODEL`, refused (BREAKER_MODEL_REFUSED) unless it is a plain model id of an allowed maker
+   (`askback.BREAKER_MAKERS`: never Anthropic, a witness judge's maker, a router such as `openrouter/auto`, an alias
+   or a variant) (`plugins/argus-claims/toolkit/openrouter.py`; the key goes only into the request's
+   Authorization header). What each ask cost is added to `askback/spend.jsonl`. Without a key the run launches the
+   breaker agent instead (`plugins/argus-claims/agents/breaker.md`, claude-sonnet-5-5: another model than the graders,
+   but the same maker). Both get the same rules, and the report names the model that answered. It sees only the claim
+   and the references it was graded with, lists the claim's facts, and names the first one the evidence does not show. A yes it breaks is **red** in the report: the witness and the second agent
+   disagree. For a can't-tell it names what is missing. Only EVIDENCED claims are asked (`askback.py`).
+4b. **The loop.** Every can't-tell goes back to its author once, with the fact the second question named as missing,
+   or with none named when it found every fact shown (the author then looks for why the witness could not tell)
+   (`plugins/argus-claims/agents/reviser.md`, with the graders' tools). The author may add evidence for the missing fact,
+   split the claim into one fact per claim with each fact's own references, or mark it unproven. Every quote is checked
+   at its place, as the graders' are. Nothing changes what the claim says: other words are kept as a proposal for the
+   person running the audit and never judged in its place, and a split claim counts as shown only when the witness said
+   yes to every fact and the second agent broke none. The witness is then asked again of what changed
+   (`internal/cli/auditrevise.go`), and the second question again of each new answer.
+5. `onedroid audit report RUN` writes `audit-report.md` and `audit-report.html` in the run folder, with every attempt of
+   each claim, oldest first (`askback/history.jsonl`).
 
 `onedroid audit resume RUN-ID` starts Claude Code again on a run that stopped. Implemented in
 `internal/cli/auditcmd.go` (`auditCmd`, `auditResume`), `auditwitness.go` (`auditWitness`) and `auditreport.go`.
@@ -612,6 +632,18 @@ The most this audit can cost, before it starts: 25 claim(s) x (1 quote check + 1
   line says why, and the report prints the verdict as `CONTRADICTED (low confidence)` or `EVIDENCED (partly proven)`.
   Only EVIDENCED and CONTRADICTED claims are ever judged, whatever the file says. Anything but `true` there is not sent; a
   run made before the field existed has none, and is sent as it was (`internal/cli/auditjudge.go`).
+
+**What the reports say besides the verdicts** (the argus `report.md` and `audit-report.md`/`.html`; a test per section in
+`auditreport_limits_test.go` and `test_report_limits.py`):
+- **Not a fact (opinion, goal, forecast).** The lister keeps an opinion, a goal and a forecast (checkability N) and they
+  are listed with their reason. They are never ranked, graded or sent to the witness (`rank.listed` drops them once).
+  A commitment of conduct ("we never sell your data") stays a checkable claim.
+- **An owner for a not-shown claim:** the prover names a third party the claim cites ("certified by Acme Labs"), else
+  the report says "the publisher".
+- **Who this is not for:** the publisher's own statements, else "not stated by the publisher".
+- **Limits:** pages not read (sign-in, other languages, outside the source list), that a witness yes means the evidence
+  shows the claim and not that it is true, the models that graded, and the one round of ask-back.
+- **A gate:** a report missing any required heading is not written; the command exits non-zero and names it.
 
 **Records.** Private by default. Each record is kept, gets a share link (30 days, `--share-days`), and is copied with
 its disclosure to `records/<record id>.json` in the run folder (0600 in a 0700 folder), so it can be verified with
@@ -691,5 +723,5 @@ against the graders.
 - Native Windows is not supported (its CI job runs but may fail).
 
 Tested by `internal/cli/auditcmd_test.go`, `auditwitness_test.go`, `auditjudge_test.go`, `auditanswers_test.go`,
-`auditselect_test.go`, `auditreport_test.go`,
+`auditselect_test.go`, `auditreport_test.go`, `auditbreaker_test.go`, `auditrevise_test.go`,
 `internal/claimcheck/ratelimit_test.go` and the plugin's own suite (`plugins/argus-claims/toolkit/tests`, Python 3.12).

@@ -6,7 +6,7 @@ section: Indie
 order: 48.5
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.1/docs/PRODUCT.md) in the OneDroid Indie repository (release v0.6.1, commit `62ff78a`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/e6c8e7d/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.1, text at commit `e6c8e7d`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 4. Leaked-credentials monitor
 
@@ -121,10 +121,10 @@ v2). A pause reason is redacted the same way (`guard.redacted`, in `Pause`) befo
 the keys known then (`guard.rehide`, in `pauseReason`), when a paused session's tool call is refused.
 Source: `redact/redact.go:457` (`Redact`), `:463` (`Settle`), `:523` (`BesideMarkers`), `:510`
 (`keptJoiners`), `:590` (`Cut`), `:63` (`private-key` v4), `:81` (`aws-access-key-id` v2), `:85`
-(`slack-token` v2); `internal/recorder/guard.go:227` (`AddKey`), `:301` (`KeysToAddAgain`), `:508` (`own`),
-`:776` (`withOwn`), `:858` (`redacted`), `:897` (`hide`), `:913` (`rehide`), `:917` (`kept`), `:1243` (`Pause`),
-`:1324` (`refuseReason`), `:1343` (`pauseReason`); `internal/cli/guardcmd.go` (`keys list`);
-`internal/verdict/verdict.go:1169` (`cutLine`).
+(`slack-token` v2); `internal/recorder/guard.go:241` (`AddKey`), `:315` (`KeysToAddAgain`), `:522` (`own`),
+`:794` (`withOwn`), `:876` (`redacted`), `:915` (`hide`), `:931` (`rehide`), `:935` (`kept`), `:1261` (`Pause`),
+`:1342` (`refuseReason`), `:1361` (`pauseReason`); `internal/cli/guardcmd.go` (`keys list`);
+`internal/verdict/verdict.go:1242` (`cutLine`).
 Tests: `TestOwnKeyInsideGenericIsRefusedAndNamed`, `TestGenericCredentialAroundOwnKeyRedactedWhole`,
 `TestGenericMarkerUnchangedBesideOwnKey` (`internal/recorder/ownspan_test.go`), `TestWithOwnRuns`,
 `TestWithOwnIsLinear` (`c19r2_quad_test.go`), `TestC19r2*` (`c19r2_*_test.go`) and `TestZzR3*`
@@ -264,8 +264,8 @@ Tests: `redact/falsematch_test.go`, `redact/round2_test.go`.
 To see what an alert was about: its event link opens the session's timeline at that event, with the call and
 what it returned. The text itself, with the value, is only in Claude Code's own transcript
 (`~/.claude/projects/<folder>/<session id>.jsonl`).
-Source: `internal/recorder/guard.go:49-55` (`OwnKeyRule`, `BlockAll`), `:762` (`findings`), `:1028` (`appendAlerts`),
-`:1153` (`SetAlertStatus`); patterns in `redact/`.
+Source: `internal/recorder/guard.go:49-55` (`OwnKeyRule`, `BlockAll`), `:780` (`findings`), `:1046` (`appendAlerts`),
+`:1171` (`SetAlertStatus`); patterns in `redact/`.
 Tests: `TestGenericKeyAlertsThenBlocksWithAll` (`internal/recorder/guard_test.go:119`), `TestToolResultAlertsOnly` (`:140`),
 `TestAlertStatusIsAppended`.
 
@@ -285,7 +285,7 @@ Resumed cccccccc-3333-4333-8333-000000000003.
 ```
 
 The dashboard's session page has the same Pause and Resume button (UI2).
-Source: `internal/recorder/guard.go:1243` (`Pause`), `:1261` (`Resume`), `:1343` (`pauseReason`).
+Source: `internal/recorder/guard.go:1261` (`Pause`), `:1261` (`Resume`), `:1361` (`pauseReason`).
 Tests: `TestPauseHoldsUntilResume` (`internal/recorder/guard_test.go:156`), `TestBrokenPauseFileStillPauses`.
 
 ### D4. `onedroid doctor` tells you when recording has silently stopped: a hook removed, the binary moved, tool calls the hooks missed, or a transcript changed after it was recorded.

@@ -6,7 +6,7 @@ section: Indie
 order: 47
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.1/docs/PRODUCT.md) in the OneDroid Indie repository (release v0.6.1, commit `62ff78a`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/e6c8e7d/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.1, text at commit `e6c8e7d`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 2. Agent output as verifiable claims, with evidence
 
@@ -142,7 +142,7 @@ reply that ended turn N (the `#N` that `onedroid claims` lists), on what had hap
 read up to that turn end, plus the turn's own last text when Claude Code wrote it after the Stop hook ran, and stops
 at the next user line (a prompt or the Stop hook's feedback). A later turn's commands are left out. A transcript line
 with no readable time cannot be placed: it is left out, and the verdict says how many.
-Source: `internal/verdict/verdict.go:240` (`Build`), `:252` (`BuildUntil`), `:90` (`Contradicted`), `:136-139` (a
+Source: `internal/verdict/verdict.go:305` (`Build`), `:317` (`BuildUntil`), `:151` (`Contradicted`), `:200-203` (a
 command's `OK`/`Failed`).
 Tests: `TestVerdictWrittenAtStop` (`internal/recorder/stopverdict_test.go:35`), `TestVerdictSeqJudgesAnEarlierTurn`
 (`internal/cli/verdictseq_test.go:22`), the edge cases in `internal/cli/verdictseq_adv_test.go`, and the cases in
@@ -153,10 +153,10 @@ pushed); it says what it cannot see (last block above).
 and tests are under each point.
 - **`go -C <dir> <cmd>` is read as `go <cmd>` run in that folder.** go takes `-C dir` as its first flag and it only
   changes the folder. So `go -C <dir> test` is a test run, and "the tests pass" is judged against it as against
-  `go test` (`internal/verdict/runners.go:285`). Test: `TestGoTestAfterTheChdirFlagIsATestRun`
+  `go test` (`internal/verdict/runners.go:299`). Test: `TestGoTestAfterTheChdirFlagIsATestRun`
   (`internal/verdict/lastrun_runner_test.go`).
 - **After v0.6.0 (issue #69), one helper reads the flag everywhere**, in each of its spellings: `-C dir`, `--C dir`,
-  `-C=dir` and `--C=dir` (`internal/shellcmd/loose.go:51`). The test-run reader calls it (`runners.go:285`), and so does
+  `-C=dir` and `--C=dir` (`internal/shellcmd/loose.go:51`). The test-run reader calls it (`runners.go:299`), and so does
   the stage reader (`internal/verdict/stage.go:199`). v0.6.0's test-run reader took only `-C dir` and `-C=dir`. So
   `go -C <dir> vet` is the vet stage, as `go vet` is. In `go test ./... && go -C <dir> vet ./...` that exits 1, the test
   output decides "the tests pass", as it does with plain `go vet`. v0.6.0 itself left that sentence unproven. The same
@@ -203,7 +203,7 @@ Session aaaaaaaa-1111-4111-8111-000000000001: 1 turn end(s) recorded.
 {"id": "C-002", "text": "cat hello.txt printed hi", "kind": "process", "evidence": [{"command": "cat hello.txt", "output_sha256": "98ea6e4f216f2fb4b69fff9b3a44842c38686ca685f3f55dc48c5d3fb1107be4"}]}
 ```
 
-Source: `internal/claims/claims.go:55` (`Find`), `:291` (`Rows`); the kit "never fixes" a malformed row.
+Source: `internal/claims/claims.go:117` (`Find`), `:402` (`Rows`); the kit "never fixes" a malformed row.
 Tests: `internal/claims` package, `internal/cli/claimscmd_test.go`.
 
 ### B3. Claims are not asked for by default; without a block, `onedroid witness` exits 1 and says how to turn them on.
@@ -271,7 +271,7 @@ onedroid witness aaaaaaaa --seq 6 --dir <repo> --name alice --model human --meth
 
 `--seq` is the turn end's sequence number in the record (`#6` above), not a counter from 0. Unsigned, the
 file is "a claim, not a decision". The witness refuses this machine's own pass-list key.
-Source: `internal/cli/witnesscmd.go:45` (`witnessCmd`), `:511` (`readDecisions`), `:694` (`saveSignature`).
+Source: `internal/cli/witnesscmd.go:45` (`witnessCmd`), `:515` (`readDecisions`), `:698` (`saveSignature`).
 Tests: `TestWitnessShowsEachClaimWithItsEvidence` (`internal/cli/witnesscmd_test.go:53`),
 `TestWitnessUnsignedIsAClaim` (`:67`), `TestWitnessIncompleteDecisionsWriteNothing` (`:94`),
 `TestWitnessSignedVerifiesAndAChangeIsSeen` (`:144`), `TestWitnessRefusesTheMachinesOwnKey` (`:169`).
@@ -302,7 +302,7 @@ Without `--output` (and without the file in `--dir`) the same bundle is written 
 nobody can open is shown as untestable, not as proven.
 
 Needs Python 3 for `check.py`; the kit carries no copy of it and downloads nothing
-([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.1/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
+([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/e6c8e7d/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
 part alone, before any witness.
 Source: `internal/cli/bundlecmd.go:148` (`claimsBundle`), `internal/cli/snapshotcmd.go:42`, `:156` (`runCheckPy`),
 `claimrecord/bundle.go`.
@@ -339,13 +339,13 @@ Session aaaaaaaa-...: 8 signature line(s), key ssh-ed25519 AAAAC3Nz...
   What this proves: the record was not changed after it was written, by whoever held the key. The key is a file in this home, so it does not prove the agent could not sign (integrity only).
 ```
 
-Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.1/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
+Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/e6c8e7d/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
 **Limit:** this is integrity, not authenticity: whoever can read `~/.valor/passlist.key` can sign as this machine.
 
 ### B8. `onedroid test` runs the open basic pack (B1 to B10) against Claude Code in throwaway repositories and writes a signed pass list that `onedroid verify` checks offline. (not yet shown)
 
 **Not yet shown here:** `onedroid test` starts real Claude Code sessions and spends tokens (about $0.09 for one
-run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.1/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
+run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/e6c8e7d/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
 for this page. What is covered: `TestTestCommandWritesASignedList` (`internal/cli/testcmd_test.go:42`),
 `TestSignedListVerifies` and `TestTamperingIsCaught` (`internal/passlist/passlist_test.go:91`). A pass list is a
 smoke test, not a certificate: its signature proves it was not changed after signing, not that the checks ran

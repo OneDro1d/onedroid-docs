@@ -6,7 +6,7 @@ section: Indie
 order: 46
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/e6c8e7d/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.1, text at commit `e6c8e7d`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/8b68875/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.2, text at commit `8b68875`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 1. Local dashboard of sessions and tests (`onedroid ui`)
 
@@ -99,7 +99,7 @@ The second command printed `421`. The first exited 2 with
 `onedroid ui: the page is served on a loopback address only (127.0.0.1, ::1 or localhost): "0.0.0.0"`
 (refused before a socket opens). The Pause and Resume button needs a token made fresh for
 each run of `onedroid ui`; the page has no login, so anyone who can reach that port on the
-machine can read it ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/e6c8e7d/SECURITY.md), boundary 3).
+machine can read it ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/8b68875/SECURITY.md), boundary 3).
 
 Source: `internal/ui/ui.go:46` (`Loopback`), `:50` (listen refuses), `:109-110` (421).
 Tests: `TestListenLoopbackOnly` (`internal/ui/ui_test.go:185`), `TestOtherHostRefused` (`:236`),
@@ -136,7 +136,7 @@ The Per day table shows `2026-11-01 ... $5.40`, `2026-11-02 ... $9.20`,
 "These are list-price estimates, not a bill." The numbers are the same as `onedroid report --by`
 (C4). A commit subject such as `fix <b>edge</b> case` is shown as text, not as HTML.
 
-Source: route `internal/ui/ui.go:253`, page `internal/ui/costs.go:50`.
+Source: route `internal/ui/ui.go:552`, page `internal/ui/costs.go:50`.
 Tests: `TestCostsPageShowsDayAndSessionAsEstimates` (`internal/ui/costs_test.go:92`),
 `TestCostsPageShowsRepoAndCommitFromValorLines` (`:106`), `TestCostsPageEscapesCommitSubjectsAndSessionNames` (`:121`),
 `TestCostsPageIsReadOnlyAndLoopbackOnly` (`:133`), `TestCostsPageNamesSessionsWithoutATranscript` (`:147`).
@@ -166,7 +166,7 @@ The signature is checked offline on every load. A list changed after signing, or
 key that is not this machine's, is flagged (test below). A valid signature proves only that the
 list was not changed after signing, not that the checks ran as written.
 
-Source: route `internal/ui/ui.go:256`, page `internal/ui/tests.go:50`.
+Source: route `internal/ui/ui.go:555`, page `internal/ui/tests.go:50`.
 Tests: `TestTestsPageListsEachScenarioAndWhetherTheSignatureVerifies` (`internal/ui/tests_test.go:62`),
 `TestTestsPageFlagsAChangedListAndAForeignKey` (`:78`), `TestTestsPageEscapesWhatTheListsHold` (`:104`),
 `TestTestsPageListsTheRunnersRunRecords` (`:124`), `TestTestsPageIsReadOnly` (`:155`).

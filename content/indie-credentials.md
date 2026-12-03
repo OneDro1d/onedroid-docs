@@ -6,7 +6,7 @@ section: Indie
 order: 48.5
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/e6c8e7d/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.1, text at commit `e6c8e7d`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/8b68875/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.2, text at commit `8b68875`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 4. Leaked-credentials monitor
 
@@ -285,7 +285,7 @@ Resumed cccccccc-3333-4333-8333-000000000003.
 ```
 
 The dashboard's session page has the same Pause and Resume button (UI2).
-Source: `internal/recorder/guard.go:1261` (`Pause`), `:1261` (`Resume`), `:1361` (`pauseReason`).
+Source: `internal/recorder/guard.go:1261` (`Pause`), `:1279` (`Resume`), `:1361` (`pauseReason`).
 Tests: `TestPauseHoldsUntilResume` (`internal/recorder/guard_test.go:156`), `TestBrokenPauseFileStillPauses`.
 
 ### D4. `onedroid doctor` tells you when recording has silently stopped: a hook removed, the binary moved, tool calls the hooks missed, or a transcript changed after it was recorded.
@@ -303,12 +303,15 @@ note      session cccccccc-...: Claude Code's transcript for it was not found (i
 ```
 
 A gap found is also written into that session's record, so `onedroid show` and `onedroid verdict` carry it.
+A tool call that Claude Code refused before it ran (for example an Edit whose old text is not in the file, or an MCP tool that is not loaded) fires no hook because nothing ran: doctor shows the count on its own line, "N tool call(s) refused by Claude Code before they ran (not gaps)", and does not write it into the record.
+A call counts as refused only when no hook saw it and all three marks are there: the result is an error, its text starts with `<tool_use_error>`, and the result Claude Code writes itself beside it (`toolUseResult`) is a string starting "Error: " that is not "Error: Exit code". A command that ran and printed the tag is still a gap.
+What this cannot tell apart: an MCP tool that answers with an error whose text starts with the tag, at a time when no hook fires, reads as refused.
 The hooks fail open when they stop running; this check against Claude Code's own transcript is how the
 kit notices. It cannot check hooks in a project's own `.claude/settings.json`, sub-agents' own tool calls, or
 sessions whose transcript Claude Code already deleted.
-Source: `internal/recorder/heartbeat.go:489` (a hook that does not fail closed), `internal/cli/doctorcmd.go`.
+Source: `internal/recorder/heartbeat.go:539` (a hook that does not fail closed), `internal/recorder/heartbeat.go:271` (`toolUseRefused`), `internal/cli/doctorcmd.go`.
 Tests: `TestHeartbeatFindsMissedCalls` (`internal/recorder/heartbeat_test.go:60`), `TestHeartbeatCompleteRecord`,
-`TestDoctorCommand` (`internal/cli/doctorcmd_test.go:35`).
+`TestHeartbeatRefusedCallIsNotAGap`, `TestHeartbeatRanCallWithoutHookIsStillAGap`, `TestDoctorCommand` (`internal/cli/doctorcmd_test.go:82`).
 
 ### D5. A worktree snapshot is taken when a recorded session starts, and `onedroid restore` brings a file back as it was.
 

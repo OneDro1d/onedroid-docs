@@ -6,7 +6,7 @@ section: Indie
 order: 45
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/0a13805/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.2, text at commit `0a13805`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/8b68875/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.2, text at commit `8b68875`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 OneDroid Indie is one binary, `onedroid`, free under Apache-2.0.
 
@@ -230,7 +230,7 @@ which hooks can refuse, and why they fail closed), `:181` (`cmd["onFailure"] = "
 Tests: `internal/cli/initclaims_test.go`, `internal/install` package tests.
 
 The other side: with the binary gone, Claude Code refuses every prompt and tool call until you
-run `onedroid uninstall --claude` ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/0a13805/SECURITY.md), boundary 1).
+run `onedroid uninstall --claude` ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/8b68875/SECURITY.md), boundary 1).
 `onedroid doctor` reports the missing binary. Not run here (it needs Claude Code to hit the
 missing hook): `TestScenarioMissingBinary`, `internal/cli/scenario_test.go:266`.
 

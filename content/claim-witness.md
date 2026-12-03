@@ -84,8 +84,8 @@ Credits pay for checks. 1 credit is US$0.001. A new account starts with 1,000 cr
 email michal@onedroid.ai. You can
 also save your own OpenRouter key on the account's Model key page
 (https://evidence.onedroid.ai/account/model-key): when your credits cannot cover a judged check,
-the models run on your key and are not charged in credits, except a run fee of 2 for each model you name
-that is not on the price list.
+the models run on your key and are not charged in credits, except one run fee of 2 per check when you name
+models that are not on the price list.
 
 | What | Credits |
 | --- | --- |

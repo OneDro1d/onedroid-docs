@@ -61,7 +61,7 @@ Add `"params": {"expect_commit": "<git sha>"}` to also require the log to name t
  "options": {"allow_provider": true, "models": {"count": 1}}}
 ```
 
-`SUPPORTED`, `judged-supports`, 11 credits, about 2 seconds.
+`SUPPORTED`, `judged-supports`, 12 credits (the judgment's minimum 10 plus the run fee 2), about 2 seconds.
 
 - **`allow_provider: true` is required on a private check**, because the evidence is sent, through
   OpenRouter, to one or more AI models the witness has selected: commercial, publicly available or
@@ -76,9 +76,9 @@ Add `"params": {"expect_commit": "<git sha>"}` to also require the log to name t
 - 1 to 5 evidence files, up to about 200,000 tokens. The statement is at most 4,000 characters.
 - Evidence that looks like instructions to a model ("ignore previous instructions", `system:` at
   the start of a line, chat tokens) is not sent to any model: the answer is `CANNOT_WITNESS`,
-  reason `possible-injection`, and only the 1-credit check is charged.
-- `NOT_SUPPORTED` comes from `judged-contradicted`; `judged-silent` (the evidence does not say)
-  gives `CANNOT_WITNESS`.
+  reason `possible-injection`, and only the run fee (2 credits) is charged.
+- `NOT_SUPPORTED` comes from `judged-contradicted` or `judged-partly-supported` (the evidence backs
+  only part of the sentence); `judged-silent` (the evidence does not say) gives `CANNOT_WITNESS`.
 
 ### A page is live
 
@@ -97,7 +97,7 @@ Add `"params": {"expect_commit": "<git sha>"}` to also require the log to name t
 - Repeating a check over files (same claim, files, method, visibility, label and key) inside
   24 hours, even under a new idempotency key, gives back the same record: the answer has
   `"replayed": true` and price 0, and is not charged again. To get a new record, change the
-  `label`. Judged checks and checks over a web page always run again.
+  `label`. Judged checks, `match.image-text` checks and checks over a web page always run again.
 - A check that takes longer than `options.wait` seconds (default 10, at most 60) answers
   `{"job_id": "…", "pending": true}` instead. Ask `claim_job` with that `job_id` until its state
   is `done` (the answer is in it) or `failed`.
@@ -195,7 +195,7 @@ curl -sS -X POST https://evidence.onedroid.ai/api/witness/checks \
 ```
 
 A 202 answer has a `job_id`: poll `GET https://evidence.onedroid.ai/api/witness/checks/<job_id>`. The full REST reference is
-https://evidence.onedroid.ai/docs/claim-witness.
+https://onedroid.ai/evidence/docs/claim-witness.
 
 ## When a check is refused
 
@@ -211,6 +211,7 @@ A refusal is not a record and charges nothing.
 | `422 provider-not-allowed` | Judged private check without `allow_provider` | Add `"allow_provider": true` if the evidence may go to model providers |
 | `422 invalid-evidence` | A file is missing a field, for example `sha256` over HTTP | Read `detail` |
 | `422 personal-data` | A public check holds personal data | Make it private |
+| `422 media-not-allowed` | A public check holds an image or a PDF | Make it private |
 | `422 consent-required` | A public check, observation or keep without your consent | See [Public records need your consent](#public-records-need-your-consent) |
 | `429` with `Retry-After` | Too many requests a minute, or too many credits this hour | Wait that many seconds, resend with the same idempotency key |
 

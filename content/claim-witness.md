@@ -43,7 +43,7 @@ will be read like a real one. Each record says this in its `limits` field.
 
 ## The checks
 
-Nine of the eleven methods are plain code. Two use language models: `judge.supports` asks them
+Ten of the twelve methods are plain code. Two use language models: `judge.supports` asks them
 to judge, and `match.image-text` asks them only to transcribe an image, then compares by rule.
 
 | Method | Checks | Evidence |
@@ -56,6 +56,7 @@ to judge, and `match.image-text` asks them only to transcribe an image, then com
 | `match.text` | a file's text is on a web page | a file and the page |
 | `match.screenshot` | a screenshot is consistent with a web page (private checks only) | an image and the page |
 | `match.image-text` | an image shows a given text: a vision model transcribes it, the witness compares (private checks only) | an image and the text |
+| `compute.figure` | a stated figure is recomputed from chosen cells of a table (sum, difference, ratio, percentage, average or count) | the table (a file or an observation), the operation, the stated figure and the columns |
 | `post.by-author` | a Bluesky post was published by a handle | the post's address |
 | `record.valid` | an earlier record is validly signed and sealed | its id and the key list |
 | `record.disclose` | publishes an earlier private record unchanged | its id and disclosure |
@@ -83,13 +84,14 @@ Credits pay for checks. 1 credit is US$0.001. A new account starts with 1,000 cr
 email michal@onedroid.ai. You can
 also save your own OpenRouter key on the account's Model key page
 (https://evidence.onedroid.ai/account/model-key): when your credits cannot cover a judged check,
-the models run on your key and are not charged in credits.
+the models run on your key and are not charged in credits, except one run fee of 2 per check when you name
+models that are not on the price list.
 
 | What | Credits |
 | --- | --- |
 | A check with no model over files you send (`match.exact`, `quote.in-source`, `tests.pass`, …) | 1 |
 | A check with no model over a page or an observation (`page.live`, `match.text` on a url or an observation id) | only its fresh observations: 0 when it reuses an observation |
-| `judge.supports` | 1, plus each model run: twice what OpenRouter charges for the run, with its 5.5% fee, and at least 10 credits. Today's listed models always cost the minimum, so a check costs 11 with one model and 51 with five. A model not on the list costs the same plus a run fee of 2, so at least 12 a run, never more than `max_credits_per_run` |
+| `judge.supports` | Priced per claim, not per model: twice what all of the claim's model calls cost on OpenRouter, with its 5.5% fee, at least 10 credits, plus a run fee of 2, that is max(10, ceil(sum of usage.cost × 1.055 × 2 / US$0.001)) + 2. Today's listed models usually cost the minimum, so a check costs 12 credits, with one model or with five, unless their calls together cost more than about US$0.0047. A model not on the list counts the same way; its share is never more than `max_credits_per_run`. A check that stops before any model is asked costs the run fee (2) |
 | `match.image-text` | 1 (the transcription is not billed apart) |
 | A page observation | 5, and the first 50 fresh observations a day are free |
 | Stored evidence files | 1 per MB per month |

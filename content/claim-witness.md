@@ -53,7 +53,7 @@ to judge, and `match.image-text` asks them only to transcribe an image, then com
 | `tests.pass` | a test log reports at least one test and no failures (Jest `--json`, `go test -json`, JUnit XML, or pytest's summary line) | the log |
 | `judge.supports` | one to five language models read the evidence and judge one sentence | 1 to 5 files |
 | `page.live` | a web page answers | its address |
-| `match.text` | a file's text is on a web page | a file and the page |
+| `match.text` | a file holds the same text as a whole web page (equal, or at least 97% similar; not a phrase on the page, which is `quote.in-source` over a saved copy) | a file and the page |
 | `match.screenshot` | a screenshot is consistent with a web page (private checks only) | an image and the page |
 | `match.image-text` | an image shows a given text: a vision model transcribes it, the witness compares (private checks only) | an image and the text |
 | `compute.figure` | a stated figure is recomputed from chosen cells of a table (sum, difference, ratio, percentage, average or count) | the table (a file or an observation), the operation, the stated figure and the columns |

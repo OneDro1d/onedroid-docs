@@ -93,7 +93,8 @@ list of actions.
 **Revoke** on the Agent keys page stops the key's new signatures at once (`403 agent-key-revoked`).
 Records it signed before stay valid. The open lookup
 `GET https://evidence.onedroid.ai/api/witness/agent-keys/<agent_key_id>` shows `revoked_at`, and
-witness-verify says the key was revoked after the record.
+witness-verify (`claim_witness/verify.py` of onedroid-witness, which calls itself witness-verify; see
+[Verify a record offline](/claim-witness-daily-use#verify-a-record-offline) for how to get and run it) says the key was revoked after the record.
 
 ## 6. Verify
 

@@ -144,7 +144,7 @@ Anyone can check a record without an account and without trusting OneDroid's ser
 2. Get the verifier, which is Python 3 standard library plus, if installed, `cryptography`:
 
    ```bash
-   git clone -b v1/claim-witness https://github.com/OneDro1d/onedroid-witness
+   git clone https://github.com/OneDro1d/onedroid-witness
    mkdir bundle
    tar -xf bundle.tar -C bundle
    python3 onedroid-witness/claim_witness/verify.py --bundle bundle
@@ -161,8 +161,9 @@ python3 onedroid-witness/claim_witness/verify.py --bundle bundle \
   --disclosure disclosure.json --evidence a.txt --evidence b.txt
 ```
 
-That adds `PASS claim-commitment`, `PASS body-commitment` and `PASS method-rerun`. Give each file
-with its own `--evidence`; a folder is not accepted.
+That adds `PASS claim-commitment`, `PASS body-commitment` and `PASS method-rerun`. `--evidence`
+takes one file or a folder whose files are all read (like a bundle's `evidence/`), and can be
+repeated.
 
 Once the seal is anchored (within about an hour), add `--rpc https://sepolia.base.org` to check the
 anchor transaction on the public chain too. Before that, the seal line is

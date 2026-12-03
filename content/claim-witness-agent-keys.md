@@ -15,8 +15,8 @@ before.
 
 The private key stays with the agent. It is never sent to OneDroid.
 
-- **Indie:** `onedroid claims remote agent-key init` writes `~/.config/onedroid/agent_ed25519` (mode
-  600) and `agent_ed25519.pub`, and prints the public line.
+- **Indie:** `onedroid claims remote agent-key init` writes `~/.config/onedroid/agent_ed25519`
+  (mode `0600`) and `agent_ed25519.pub`, and prints the public line.
 - **Any other agent:** any Ed25519 key works, for example
   `ssh-keygen -t ed25519 -N "" -f ~/.config/onedroid/agent_ed25519`.
 

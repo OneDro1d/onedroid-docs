@@ -6,7 +6,7 @@ section: Indie
 order: 48
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/e6c8e7d/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.1, text at commit `e6c8e7d`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/0a13805/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.2, text at commit `0a13805`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 3. Token burn and cost
 
@@ -32,11 +32,11 @@ Before the commit, `onedroid status` listed the same numbers as "not in a commit
 `claude-sonnet-5-5  4,000  500  20,000  3,000  0  $0.02`, `Owner decided by: paths 100%`.
 The transcript here was the replayed one (A0 note); the counting code reads the same files Claude
 Code writes.
-Source: `internal/valorline/valorline.go:63` (the line format), `internal/account/account.go:46` (`Run`),
+Source: `internal/valorline/valorline.go:38` (`String`, the line format), `:63` (`Parse`), `internal/account/account.go:47` (`Run`),
 `internal/transcript/scan.go:37` (`Scan`), hooks in `internal/hook`.
 Tests: `internal/cli/scenario_test.go` (`TestScenarioAmend` `:79`, `TestScenarioOptInCommitWritesNothing` `:418`,
 `TestScenarioTicketFromFirstPromptAndExtraPattern` `:514`). How a commit is counted:
-[COST-LINES.md](https://github.com/OneDro1d/onedroid-indie/blob/e6c8e7d/docs/COST-LINES.md).
+[COST-LINES.md](https://github.com/OneDro1d/onedroid-indie/blob/0a13805/docs/COST-LINES.md).
 
 **Limit:** opting in shows spend per author in `git log` to anyone who can read the repository.
 
@@ -62,7 +62,7 @@ Total: 27,500 tokens, $0.02 at list price (prices of 2026-11-23; not a bill).
 `--csv FILE` writes a CSV; `--pr N` builds it from a GitHub PR's commits. Prices are list prices with
 a source URL each in `internal/prices/prices.json`; they are not your bill (on a subscription an extra token
 costs nothing until the limit).
-Source: `internal/report/report.go:77` (`Build`), `internal/prices/prices.go:96`.
+Source: `internal/report/report.go:77` (`Build`), `internal/prices/prices.go:96` (`Parse`: every entry dated and checked), `:141` (`At`: the price in force on a date).
 Tests: `TestBuildCountsOnceAndPrices` (`internal/report/report_test.go:18`), `TestNoTicketBucketAndEstimates` (`:85`),
 `TestScenarioReportCSV` (`internal/cli/scenario_test.go:543`).
 
@@ -121,7 +121,7 @@ commit                                     in          out     cache read    cac
 `onedroid report` with no `--by` is unchanged (C2). A recorded session whose transcript is gone is
 named, not counted; a model missing from the price list is named and its rows are marked `+unpriced`.
 
-Source: flag `internal/cli/main.go:829`, grouping `internal/report/breakdown.go`.
+Source: flag `internal/cli/main.go:895`, grouping `internal/report/breakdown.go`.
 Tests: `TestReportByCommit` (`internal/cli/reportby_test.go:60`), `TestReportByRepoWithSeveralRepos` (`:79`),
 `TestReportByDayAndSessionFromTranscripts` (`:104`), `TestReportByCSVAndJSON` (`:123`), `TestReportByRefusals` (`:157`).
 

@@ -17,7 +17,7 @@ credits, keys and kept records live.
 
 Open **Account → Credits** (https://evidence.onedroid.ai/account/credits). A new account starts
 with **1,000 credits**, given once when the account is made. That is enough for 1,000 checks
-without a model, or 90 judged checks with one model. A check your credits cannot cover is refused
+without a model, or 83 judged checks with one listed model (12 credits each). A check your credits cannot cover is refused
 before anything runs:
 
 ```json
@@ -75,7 +75,7 @@ Start Claude Code in that folder and approve the `onedroid-claims` server when i
 | Setting | Value |
 | --- | --- |
 | Address | `https://evidence.onedroid.ai/mcp` |
-| Transport | Streamable HTTP (one JSON-RPC message per POST, answered as `application/json`), protocol `2025-06-18` |
+| Transport | Streamable HTTP (one JSON-RPC message per POST, answered as `application/json`), protocol `2025-03-26`, `2025-06-18` or `2025-11-25` |
 | Header | `Authorization: Bearer odk_…` |
 
 Without a key the server still answers, but lists only the four open tools: `claim_price`,
@@ -92,7 +92,7 @@ credits, like a key. You can revoke it on the API keys page.
 ### Plain HTTP
 
 The same checks are a REST API at `https://evidence.onedroid.ai/api/witness/…`, with the same key.
-The full reference is https://evidence.onedroid.ai/docs/claim-witness. Two differences from MCP:
+The full reference is https://onedroid.ai/evidence/docs/claim-witness. Two differences from MCP:
 each file needs its `sha256`, and the claim object must have exactly five fields. See
 [Daily use](/claim-witness-daily-use#plain-http).
 

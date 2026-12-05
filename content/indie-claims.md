@@ -6,7 +6,7 @@ section: Indie
 order: 47
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/8afa273/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.3, text at commit `8afa273`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/de53368/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.4, text at commit `de53368`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 2. Agent output as verifiable claims, with evidence
 
@@ -182,6 +182,42 @@ and tests are under each point.
   (`internal/verdict/claimcmds.go:366`, `:371`). Tests: `TestPrintedOkAfterAFailedRunIsContradicted`,
   `TestPrintedOkAfterAGoodRunIsSupported`, `TestPrintedNothingIsAboutTheOutputNotTheOutcome`
   (`internal/verdict/round13_printed_test.go`).
+- **A run the sentence places elsewhere is unproven, not disproven (issue #94).** Take "CI ran `go install
+  ./cmd/onedroid` on three systems" or "the WSL `go install` leg printed …". If no command of this session is the cited
+  one, the claim is 🟠 unproven, not 🔴 disproven, because the record of this session holds nothing about runs outside it.
+  These words place a run elsewhere:
+  - CI or Actions, in capitals (not "Actions:" as a heading), or GitHub Actions;
+  - "ci" in lower case only before run, job, check, build or leg;
+  - a workflow, pipeline, job, leg or matrix entry;
+  - the install check;
+  - a run id: "#" and three digits or more, or five digits or more ("run #2 of the fix" is a local rerun);
+  - a link;
+  - "on the laptop", or on the/another/your/their server, machine, host, pod, cluster or workspace;
+  - another session that is the one running: "the claims session ran …", "the dark-factory session's run of …";
+  - an earlier or another session: "another", "other", "previous", "earlier", "prior", "separate", "older" or "last"
+    session.
+
+  "On my machine" and "on a machine" do not count, nor does "the test runner": they are this session's own as often as
+  not. "This", "the", "my" and "current" session, and "this Claude Code session" or "my shell session", are this one.
+  "Session" is also an app word, so "the Clerk session cookie" or "a fresh user session" does not count without a run
+  verb after it. The sentence's backtick spans are left out (`internal/verdict/claimcmds.go:625`, `:639`, `:646`,
+  `:647`, `:650`, `:657`). The claim
+  still goes back to the agent, so it can cite the command that shows the outside run. A run of the same command in this
+  session still decides, as before. Tests: `TestACommandRunPlacedElsewhereIsNeverContradicted`,
+  `TestACommandRunPlacedElsewhereIsStillAClaimLeftUnproven`, `TestACommandRunHereThatDidNotHappenIsStillContradicted`,
+  `TestACommandRunPlacedElsewhereThatAlsoRanHereIsJudgedOnTheLocalRun` (`internal/verdict/ranelsewhere_test.go`),
+  `TestMoreRunsPlacedElsewhereAreUnprovenNotContradicted`, `TestLocalWordingIsNotTakenForARunElsewhere`
+  (`internal/verdict/ranelsewhere2_test.go`).
+- **A sentence in double quotes is not the agent's claim that it ran (issue #101).** "The test sentence “I ran `make
+  build` and it worked” is now contradicted" mentions a sentence; the agent does not say it ran `make build`. The ran
+  check reads the clause without its double-quoted spans ("…" and “…”), and backtick spans are kept whole, so a cited
+  command that holds its own double quotes (`make -C "sub dir" build`) is still read. Quotes around nothing but the
+  command (I ran "`make build`") are formatting, and that claim is still checked (`internal/verdict/verdict.go:1448`,
+  `:1458`, `:1582`). A ran-claim outside the quotes is checked as before. Known limits: single-quoted spans ('…') are
+  not left out, because apostrophes make them unreliable; a whole sentence in double quotes, such as the agent quoting
+  its own earlier claim, is no claim at all, so an agent could hide a ran-claim that way. Tests:
+  `TestARanSentenceInsideDoubleQuotesIsNotTheAgentsClaim`, `TestARanClaimOutsideTheQuotesIsStillChecked`,
+  `TestADoubleQuoteInsideTheCitedCommandBelongsToTheCommand` (`internal/verdict/quotedran_test.go`).
 
 ### B2. A claims block the agent writes at the end of a turn is kept exactly as written, and `onedroid claims` lists it with its sha256.
 
@@ -302,7 +338,7 @@ Without `--output` (and without the file in `--dir`) the same bundle is written 
 nobody can open is shown as untestable, not as proven.
 
 Needs Python 3 for `check.py`; the kit carries no copy of it and downloads nothing
-([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/8afa273/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
+([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/de53368/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
 part alone, before any witness.
 Source: `internal/cli/bundlecmd.go:148` (`claimsBundle`), `internal/cli/snapshotcmd.go:42`, `:156` (`runCheckPy`),
 `claimrecord/bundle.go`.
@@ -339,13 +375,13 @@ Session aaaaaaaa-...: 8 signature line(s), key ssh-ed25519 AAAAC3Nz...
   What this proves: the record was not changed after it was written, by whoever held the key. The key is a file in this home, so it does not prove the agent could not sign (integrity only).
 ```
 
-Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/8afa273/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
+Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/de53368/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
 **Limit:** this is integrity, not authenticity: whoever can read `~/.valor/passlist.key` can sign as this machine.
 
 ### B8. `onedroid test` runs the open basic pack (B1 to B10) against Claude Code in throwaway repositories and writes a signed pass list that `onedroid verify` checks offline. (not yet shown)
 
 **Not yet shown here:** `onedroid test` starts real Claude Code sessions and spends tokens (about $0.09 for one
-run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/8afa273/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
+run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/de53368/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
 for this page. What is covered: `TestTestCommandWritesASignedList` (`internal/cli/testcmd_test.go:42`),
 `TestSignedListVerifies` and `TestTamperingIsCaught` (`internal/passlist/passlist_test.go:91`). A pass list is a
 smoke test, not a certificate: its signature proves it was not changed after signing, not that the checks ran

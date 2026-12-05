@@ -6,7 +6,7 @@ section: Indie
 order: 48
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/8afa273/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.3, text at commit `8afa273`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/de53368/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.4, text at commit `de53368`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 3. Token burn and cost
 
@@ -36,7 +36,7 @@ Source: `internal/valorline/valorline.go:38` (`String`, the line format), `:63` 
 `internal/transcript/scan.go:37` (`Scan`), hooks in `internal/hook`.
 Tests: `internal/cli/scenario_test.go` (`TestScenarioAmend` `:79`, `TestScenarioOptInCommitWritesNothing` `:418`,
 `TestScenarioTicketFromFirstPromptAndExtraPattern` `:514`). How a commit is counted:
-[COST-LINES.md](https://github.com/OneDro1d/onedroid-indie/blob/8afa273/docs/COST-LINES.md).
+[COST-LINES.md](https://github.com/OneDro1d/onedroid-indie/blob/de53368/docs/COST-LINES.md).
 
 **Limit:** opting in shows spend per author in `git log` to anyone who can read the repository.
 

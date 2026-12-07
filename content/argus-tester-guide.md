@@ -574,6 +574,18 @@ a session itself and sends the token where the static bearer token goes: `Author
 variables. Their values come from the executor's secret (`argus secrets set --key CLERK_SECRET_KEY …`),
 never from the file.
 
+How the values reach the executor depends on where it runs (v0.3.78 or later):
+
+- **Docker compose:** put them in the product folder's `.env`. Onboarding copies them to the executor.
+- **Local k3d and managed Kubernetes:** only through `argus secrets set --key <NAME> … --restart`.
+  A Clerk value in `.env` is ignored. Onboarding warns, and at its end it prints one
+  `argus secrets set` line for each value. Run the lines, with the executor restarted after the last.
+
+`argus secrets set` asks for the value with a hidden prompt when you run it in a terminal. It
+shows `Value for <KEY>:` and nothing you type. An empty answer changes nothing. A value piped in on
+stdin still works. Never write a Clerk variable name under `check_env`: it is refused when the config
+loads.
+
 ```yaml
 targets:
   http:
@@ -606,7 +618,8 @@ targets:
   different token, or an empty line to send none for a permission check) keeps it, and no session is
   minted for that scenario.
 - **Chain steps do not send the default auth**, and never did. A request that must carry the session
-  identity belongs in a plain-HTTP scenario.
+  identity belongs in a plain-HTTP scenario, or the chain step names an identity (see
+  "Named sign-in identities" below).
 - **Production.** Because the session is a real login, `argus validate-config` and a run refuse
   `clerk_session` on an instance that looks like production: a `prod`, `production`, `prd` or `shared`
   segment in an `http` `base_url` the block covers, or a Clerk key that starts with `sk_live_`. The
@@ -625,6 +638,60 @@ targets:
   which then ends on Clerk's own timer.
 - **Older executors.** An executor older than v0.3.72 refuses a config with `clerk_session`, or with a
   named target's `auth:`, by name when it loads the config. Update the executor first.
+- **Before v0.3.78.** `type: clerk_session` asked Clerk for the token and Clerk
+  answered `415`, so every check that used it ended `error`. From v0.3.78 the request sends
+  `Content-Type: application/json` and body `{}`, and the token is issued.
+
+#### Named sign-in identities (v0.3.78 or later)
+
+A check that must act as a signed-in user names that user. Declare the user once, under a top-level
+`identities:` block, beside `targets:` and never under it. The check writes `${identity.<name>}` where
+the application wants the token. The run signs the user in and fills in a fresh token at each use.
+Update the executor first: an older executor ignores `identities:`, and the check never fills the
+token.
+
+```yaml
+identities:
+  tester_a:
+    type: clerk_session_frontend           # or clerk_session
+    secret_key_env: CLERK_SECRET_KEY       # NAME of the variable holding the Clerk secret key
+    user_id_env: CLERK_USER_A             # NAME of the variable holding the Clerk user id
+    origin: http://localhost:3000          # the address of the app the token is made for
+```
+
+A chain `http` step then sends the token, for example as a cookie:
+
+```json
+{"steps":[
+  {"type":"http","name":"list","method":"GET","url":"${INGESTION_URL}/api/items",
+   "headers":{"Cookie":"__session=${identity.tester_a}"}}
+]}
+```
+
+- **Two types.** `clerk_session` makes a session through Clerk's Backend API, as the block above does.
+  `clerk_session_frontend` signs in through Clerk's Frontend API, the way a browser does. It needs
+  an `origin`, and it works with Clerk **development** instances only. A key that does not start with
+  `sk_test_` is refused when the config loads, and there is no opt-in.
+- **Names, never values.** `secret_key_env` and `user_id_env` hold variable names. A value written
+  where a name belongs is refused, and the refusal does not print it.
+- **Where it is filled.** In a chain `http` step's own `headers` and `body`, on every attempt, and in a
+  single-request check's own headers, its `Authorization` line and its TRIGGER body.
+- **Where it is refused.** Everywhere else, with one sentence that names the place: a URL, a chain's
+  TRIGGER headers, a chain step that is not `http`, a path, a check with `## LOAD`, a Message Flow
+  check, `## VERIFY` and `## CLEANUP`. A name that is not declared under `identities:` is refused too.
+- **Every Clerk user signs in before each run.** Every Clerk value of every Clerk user in the config
+  must be set, also for a user no selected check uses. Then every Clerk user signs in. Each user gets
+  up to 3 attempts, with waits of 2 s and 5 s. If a value is missing or a user cannot sign in, the whole
+  run stops before its first check and nothing is sent. One message lists every missing value and every
+  user that failed. During the run, a failing sign-in is retried up to 3 times per user for each
+  check. If it still fails, only that check ends `error`.
+- **Unset Clerk values.** `argus validate-config` lists them under `clerk_values_unset`, and a config
+  with any is not valid. Add `--clerk-values-later` to list them without counting them, when the
+  values will reach the executor after onboarding. `argus doctor` gives them their own line.
+  `argus upgrade --apply` prints the `argus secrets set` lines.
+- **Never printed.** The secret key and every token of the run are removed from every report field.
+- **Limits.** `clerk_session_frontend` does not support production Clerk instances. A token is not
+  filled in a URL, in a load check, or in a chain step that is not `http`.
 
 ## Writing a scenario
 

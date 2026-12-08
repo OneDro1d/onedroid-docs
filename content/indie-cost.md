@@ -6,7 +6,7 @@ section: Indie
 order: 48
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/80bbece/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.7, text at commit `80bbece`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/b26426a/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.9, text at commit `b26426a`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 3. Token burn and cost
 
@@ -36,7 +36,7 @@ Source: `internal/valorline/valorline.go:38` (`String`, the line format), `:63` 
 `internal/transcript/scan.go:37` (`Scan`), hooks in `internal/hook`.
 Tests: `internal/cli/scenario_test.go` (`TestScenarioAmend` `:79`, `TestScenarioOptInCommitWritesNothing` `:418`,
 `TestScenarioTicketFromFirstPromptAndExtraPattern` `:514`). How a commit is counted:
-[COST-LINES.md](https://github.com/OneDro1d/onedroid-indie/blob/80bbece/docs/COST-LINES.md).
+[COST-LINES.md](https://github.com/OneDro1d/onedroid-indie/blob/b26426a/docs/COST-LINES.md).
 
 **Limit:** opting in shows spend per author in `git log` to anyone who can read the repository.
 
@@ -79,7 +79,7 @@ Backfill: 19,910 tokens from 2026-10-19 to 2026-11-18 10:29, kept locally as est
 
 and the JSON has an `estimates` array (`"estimate": true`, `"commit": ""`) and an `estimate_total`, next to the
 commit rows; the estimates are in no commit and no git note. `--no-estimates` leaves them out.
-Source: `internal/cli/main.go:589` (`backfillCmd`), `internal/mark/mark.go:397-402`.
+Source: `internal/cli/main.go:591` (`backfillCmd`), `internal/mark/mark.go:397-402`.
 Test: `TestNoTicketBucketAndEstimates` (`internal/report/report_test.go:85`).
 
 ### C4. `onedroid report --by commit|repo|day|session` groups spend by that key; `--repo PATH` (repeatable) covers several repositories.
@@ -121,7 +121,7 @@ commit                                     in          out     cache read    cac
 `onedroid report` with no `--by` is unchanged (C2). A recorded session whose transcript is gone is
 named, not counted; a model missing from the price list is named and its rows are marked `+unpriced`.
 
-Source: flag `internal/cli/main.go:895`, grouping `internal/report/breakdown.go`.
+Source: flag `internal/cli/main.go:897`, grouping `internal/report/breakdown.go`.
 Tests: `TestReportByCommit` (`internal/cli/reportby_test.go:60`), `TestReportByRepoWithSeveralRepos` (`:79`),
 `TestReportByDayAndSessionFromTranscripts` (`:104`), `TestReportByCSVAndJSON` (`:123`), `TestReportByRefusals` (`:157`).
 

@@ -13,7 +13,7 @@ with it.
 ## Tools — what your hub actually exposes
 
 **Connect → Tools** lists every tool available on the hub, grouped by the service it comes
-from, with a count per service and a running total. It is the authoritative answer to *what
+from, with a count per service and a running total. It answers *what
 can my agent call here* — search it by name, description or namespace. The page shows a
 total tool count, one chip per service, a search box, and the list of tools, each tagged
 with its source.
@@ -23,7 +23,7 @@ and first-party Atlassian / Google tools that every hub has) plus one block per 
 upstream. **Refresh all** re-fetches the list from the upstreams — use it after mounting a
 new connection, since a client only sees a hub's tools as of the moment it connected.
 
-> A caller never sees more than they could call. The list is filtered by role: a
+> The list is filtered by role: a
 > non-member of the hub sees only the baseline self-service tools, a member sees everything
 > except admin-only tools, and admin-only tools show only to admins. So two people on the
 > same hub can see different-length lists, and that is correct.
@@ -48,40 +48,39 @@ whole connection it belongs to.
 Also worth knowing, and set under **Features** below: **Compact tool list**. With it on, an
 agent sees **one dispatcher tool per connection** instead of every individual tool — it
 calls the dispatcher with `describe` to discover the connection's operations, then invokes
-one. It is off by default. It changes how many tools an agent *sees*, never what it can
-ultimately *do* — the same operations are reachable either way. Turn it on for a hub with
+one. It is off by default. It changes how many tools an agent *sees*. Turn it on for a hub with
 many connections where the raw tool count would otherwise overwhelm a client.
 
 ## Features
 
-**Admin → Features** carries the hub's security and behaviour switches. Several are **locked
-on** by a platform-wide policy and cannot be turned off for an individual hub — the page says
-which, and why, on each row.
+**Admin → Features** carries the hub's security and behaviour switches. A platform operator can
+force some of them on or off for every hub; the page marks those rows as locked, and a hub
+admin cannot change them.
 
 ![The Features page: toggles for PHI detection, credential encryption, audit trail, compliance logging, rate limiting and more, with several marked locked-on by a platform override](/img/tools-and-governance/features.png)
 
-What you will see, and which are typically forced on:
+What the page lists, with its own one-line description of each switch:
 
-| Feature | Notes |
+| Feature | What the page says it does |
 |---|---|
-| **PHI Detection & Redaction** | scan tool input/output for PII/PHI; often **locked on** platform-wide |
-| **Credential Encryption** | AES-256-GCM for stored credentials — **always on**, cannot be disabled |
-| **Blockchain Audit Trail** | a cryptographic hash chain over operations; often **locked on** |
-| **Compliance Logging** | long-term retention; often **locked on** |
-| **Activity Logging** | records tool-call activity to this hub's log (fail-open); often **locked on** |
-| **Rate Limiting** | per-user, per-tool throttling |
-| **IP Allowlist** | restrict tool access to specific CIDRs |
-| **Message Bus / Event Log Encryption** | encrypt AMQP payloads / audit payloads at rest |
+| **PHI Detection & Redaction** | scan tool input and output for PII and PHI, redact or block |
+| **Credential Encryption** | shown as always on |
+| **Message Bus Encryption** and **Event Log Encryption** | encrypt AMQP payloads, and audit event payloads at rest |
+| **Blockchain Audit Trail** | a cryptographic hash chain for operations |
+| **Compliance Logging** | long-term retention |
+| **Activity Logging** | records tool-call activity to this hub's log; the page marks it fail-open |
+| **Rate Limiting** | per-user, per-tool request throttling |
+| **IP Allowlist** | restrict hub tool access to CIDRs you list |
+| **Compact tool list** | see above |
 
-A row marked *locked on by a platform-wide override* is set by a platform operator across
-every hub; a hub admin cannot change it. The **Platform-wide Overrides** block at the bottom
-is where an operator sets those, and it is visible to admins but only a real platform
-operator (not merely a hub owner) can write it.
+The page's descriptions are what the switches are meant to do. This page does not verify them.
+The **Platform-wide Overrides** block at the bottom is where a platform operator sets the
+locked rows. Admins can see it; a hub owner who is not a platform operator cannot write it.
 
 ## Activity Logs and Reporting
 
 **Admin → Activity Logs** is the live event stream for the hub: hub created, member invited,
-role changed, connection enabled, token created, feature toggled, and every tool call. Filter
+role changed, connection enabled, token created, feature toggled, and tool calls. Filter
 by event type; each row names the time, the actor, the target and the details.
 
 ![The Activity Logs page: a filter bar and a table of events with time, event, actor, target and details columns](/img/tools-and-governance/activity-logs.png)
@@ -92,10 +91,8 @@ by event type; each row names the time, the actor, the target and the details.
 
 ![The Reporting page: Activity, Compliance, Blockchain and Governance tabs with an Export CSV control](/img/tools-and-governance/reporting.png)
 
-> Every call made through a token or an OAuth connection is attributed to the **person**, not
-> to an anonymous agent — an agent acting on your behalf appears in these logs as you acting
-> through an agent. That is the point of routing tools through a governed hub, and it is what
-> makes these logs worth reading in a review.
+> Each row names an actor. A call made through your token carries your identity, so an agent
+> acting with your token is attributed to you.
 
 ## Related
 

@@ -8,7 +8,7 @@ order: 34
 
 This is where most people get stuck, and it is almost always the same misunderstanding.
 
-**A connection is hub-level and shared. A credential is yours and is never shared.**
+**A connection is hub-level and shared. A credential is yours: you supply it, and each member supplies their own.**
 
 Enabling Slack on your hub says *this hub offers Slack*. It does not say *you can call
 Slack*. Those are two separate facts with two separate switches, and a row can pass one
@@ -23,12 +23,11 @@ The Connections page shows one row per connection, with two independent states:
 | Switch | Who controls it | What it means |
 |---|---|---|
 | **On / Off** | admin | Does this hub offer the connection at all |
-| **My credential** | you | Have *you* given it your login |
+| **Your credential** | you | Have *you* given it your login |
 
 An admin turning a connection on gives you nothing to call with. You still have to supply
-your own credential. Every member of a hub sees the same connection list and each one
-resolves it to their own credential at call time — which is why the audit log can name a
-person rather than "the agent".
+your own credential. Every member of a hub sees the same connection list, and each one
+resolves it to their own credential at call time.
 
 > On a hub you created, you are the admin **and** the user. You do both steps yourself.
 > There is nobody to wait for.
@@ -102,8 +101,7 @@ rather than saved broken.
 
 **Import an API** (beside it, admin only) turns an OpenAPI spec into a hub connection: paste
 a spec URL or the spec itself, give it an alias, and pick an auth scheme (**None**, **Bearer
-token**, or **API key**). The spec is fetched through an SSRF-safe client — https only, and
-only the resolved host is allowed through. The actual key or token is saved afterwards
+token**, or **API key**). The spec URL must be https. The actual key or token is saved afterwards
 through the connection's normal credential flow, never in this dialog.
 
 ![The Import an API dialog: an OpenAPI spec URL field, an alias, a display name, and an auth-scheme toggle set to None](/img/connections/import-api.png)
@@ -193,21 +191,22 @@ expect to leave the app and come back.
 ## Reading the status an agent sees
 
 Ask a hub for its connections through MCP and each row carries an `auth_status` naming the
-**first blocking problem**, plus a single `ready` you can branch on. There are six values:
+**first blocking problem**, plus a single `ready` you can branch on. There are seven values:
 
 | `auth_status` | Meaning | Who fixes it |
 |---|---|---|
 | `ready` | Everything passes. The only value where `ready: true` | — |
 | `mount_disabled` | The hub has the connection but it is switched off | an admin |
 | `needs_credential` | Switched on, but *you* have not supplied a credential | you |
-| `upstream_unreachable` | Your credential is stored, but the upstream is not answering | nobody — wait, or report it |
+| `expired` | Your credential has expired and cannot be refreshed automatically | you — reconnect |
+| `upstream_unreachable` | The gateway's shared connection to the upstream is down. Not reported for connections that authenticate per user | nobody — wait, or report it |
 | `not_configured` | The platform has no app for this service, so no user action can connect it | the deployment |
 | `unknown` | The status could not be determined. **Not a synonym for "broken"** | — |
 
-`unknown` is deliberate: where the check itself failed, the API withholds the fact rather
-than asserting its opposite. Treat it as *no answer*, not as a negative one.
+`unknown` is deliberate: where the check itself failed, it says so rather than
+claiming a state. Treat it as *no answer*, not as a negative one.
 
-> **These six values come from the MCP tools, not from the screen.** The Connections page
+> **These seven values come from the MCP tools, not from the screen.** The Connections page
 > derives its own simpler connected / needs-credential display. Do not expect the wording
 > above to appear in the UI.
 
@@ -238,8 +237,7 @@ My Connections tab.
 ```
 
 > **The tab it names no longer exists.** "My Connections" was the old UI. Go to
-> **Connect → Connections** and use the **My credential** control on that connection's row.
-> We are fixing the message.
+> **Connect → Connections** and use the **Your credential** control on that connection's row.
 
 Note the name in the quotes. If it is an alias you did not expect — `engram` when you
 credentialed `engram-prod` — you connected a different row, not a broken one.

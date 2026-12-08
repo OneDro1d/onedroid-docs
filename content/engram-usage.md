@@ -7,8 +7,8 @@ order: 41
 ---
 
 [What Engram is](/engram) covers why it exists. This page takes you from nothing to a working
-connection, a first write and a search you can trust. Every call and response on it was run
-against the live service on 2026-09-15.
+connection, a first write and a search you can trust. The responses shown are examples from
+a test run.
 
 Prefer a browser? [The Engram web app](/engram-web-app) does most of this by hand. Every tool and
 its arguments are in the [tool reference](/engram-tools).
@@ -44,12 +44,12 @@ hex characters.
 
 | | Reaches | Use it for |
 |---|---|---|
-| **Library token** | one library, nothing else | anything shared: a teammate, a CI pipeline, an agent you want bounded |
+| **Library token** | one library | anything shared: a teammate, a CI pipeline, an agent you want bounded |
 | **Full-access token** | every library you own — *"equivalent to being logged in"* | your own single client, when it really needs everything |
 
-Reach for the library token by default. We checked what one actually sees: `engram_list_libraries`
-returns only its own library, `engram_list_namespaces` only that library's namespaces, and a
-namespace in any other library answers `collection "…" not found`.
+Reach for the library token by default. It is bound to one library: through it,
+`engram_list_libraries` lists that library and a namespace in another library answers
+`collection "…" not found`.
 
 ### 2. Point your client at the endpoint
 
@@ -77,12 +77,11 @@ curl -si https://engram.onedroid.ai/mcp \
 
 A good token gets **HTTP 200**, a `Mcp-Session-Id` response header, and a result naming the
 server `engram`. Send that header back on every later request in the session. After
-`notifications/initialized`, `tools/list` returns 45 tools.
+`notifications/initialized`, `tools/list` returns the tool list.
 
 **No token, a wrong one or a revoked one** gets **HTTP 401**, a plain-text body `Unauthorized`,
 and `WWW-Authenticate: Bearer realm="engram"`. It is not JSON, so a client that tries to parse it
-reports a parse error — that means unauthorised, not broken. A revoked token is refused on its
-very next request.
+reports a parse error — that means unauthorised, not broken. A revoked token is refused.
 
 Two alternatives, both working:
 
@@ -92,9 +91,9 @@ Two alternatives, both working:
 
 ### Through a Synapse hub
 
-Reach Engram through a [Synapse hub](/connections) and its calls are governed and audited with
-the rest of your tools. The hub we created for these docs came with the **Engram** connection
-already switched on for the hub — each person still adds their own token:
+Reach Engram through a [Synapse hub](/connections) and it appears there as a connection, next
+to your other tools. In the hub shown below the **Engram** connection is switched on for the hub
+— each person still adds their own token:
 
 ![A hub's Connections page: the Engram connection is switched on for the hub, and the credential row asks for an API token](/img/engram-usage/hub-engram-connection.png)
 
@@ -167,8 +166,8 @@ the platform's managed embedding. To use your own provider, see
 [Embedding and credentials](/engram-web-app#embedding-and-credentials).
 
 > **Content sent through a tool call travels through your model provider.** For sensitive
-> material, add it in the [web app](/engram-web-app#adding-an-object) instead — that path never
-> touches a model.
+> material, add it in the [web app](/engram-web-app#adding-an-object) instead — that path does not go
+> through your agent or its model provider.
 
 ## Changing an object — and getting it back
 
@@ -280,7 +279,7 @@ Sharing goes through access groups, not by adding people to libraries one at a t
 3. `engram_grant_library` — give the group `read` or `read-write` on a library.
 
 Check it with `engram_list_library_grants`. Granting the same pair again changes the role in
-place. `engram_revoke_library_grant` takes effect on the members' next request.
+place. `engram_revoke_library_grant` removes the group's access.
 
 > **Engram access groups and Synapse groups are different systems.** Membership of one grants
 > nothing in the other.
@@ -289,8 +288,8 @@ The same steps in the web app: [Sharing](/engram-web-app#sharing).
 
 ## Known issues
 
-Found while writing this page on 2026-09-15. Each has a workaround; each note goes when its fix
-ships.
+Found while writing this page on 2026-09-15, and not re-tested since. Each has a workaround;
+each note goes when its fix ships.
 
 - **Some namespaces cannot be found by name.** In a library created with `engram_create_library`,
   a namespace can be missing from `engram_list_namespaces`, answer `collection "…" not found` when
@@ -309,7 +308,7 @@ ships.
 ## Related
 
 - [The Engram web app](/engram-web-app) — every screen
-- [Engram tool reference](/engram-tools) — all 45 tools
+- [Engram tool reference](/engram-tools) — the tools
 - [What Engram is](/engram) — why it exists, and bringing your own Postgres
 - [Connections and credentials](/connections) — reaching Engram through a Synapse hub
 - [Troubleshooting](/troubleshooting)

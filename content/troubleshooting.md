@@ -52,7 +52,7 @@ My Connections tab.
 ```
 
 > **"My Connections" is a stale name in that message** — the tab no longer exists. Go to
-> **Connect → Connections** and use **My credential** on that row.
+> **Connect → Connections** and use **Your credential** on that row.
 
 Check the name inside the quotes before anything else. If it is not the row you
 credentialed, you have two aliases of the same service and connected the other one — see
@@ -123,17 +123,10 @@ service can appear many times with different names and separate credentials. Con
 
 ## Onboarding: "OneDroid Managed" → **Next** flashes and comes back
 
-**Fixed.** If you still see it, you are on a cached page — hard-refresh.
+If **Next** returns to its idle state and never advances, your sign-in session has probably
+expired. Hard-refresh the page, or sign out and back in, then try again.
 
-The button briefly read *Connecting…*, then returned to **Next** and never advanced. It was
-an **expired sign-in session**, not a database problem: every request the page made was
-being rejected, and the error had nowhere to render on that screen, so it looked like a dead
-button.
-
-That screen now says **"Your session has expired"** and gives you **Sign in again**.
-
-> **If you were stuck here, a second thing was probably also true.** *Sign in with Microsoft*
-> was briefly offered and never worked for anyone; it has been removed. Sign out fully, then
+> **If you were stuck here:** there is no Microsoft sign-in. Sign out fully, then
 > use **Continue with Google** or the emailed-code option. And a password reset is very
 > unlikely to help —
 > [here is why](#i-cannot-sign-in-and-resetting-my-password-does-not-help).
@@ -166,6 +159,5 @@ resolve. Start at the root and navigate from the sidebar.
 
 ## Still stuck
 
-Email <michal@onedroid.ai>. You will reach the person who wrote the code, and we reply
-within one business day. If the problem is this page rather than the product,
+Email <michal@onedroid.ai>. If the problem is this page rather than the product,
 [open an issue](https://github.com/OneDro1d/onedroid-docs/issues) — the docs are the repo.

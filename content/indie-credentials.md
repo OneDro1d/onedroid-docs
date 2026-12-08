@@ -6,7 +6,7 @@ section: Indie
 order: 48.5
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/80bbece/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.7, text at commit `80bbece`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/b26426a/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.9, text at commit `b26426a`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 4. Leaked-credentials monitor
 
@@ -331,6 +331,6 @@ From checkpoint 0 of session aaaaaaaa-1111-4111-8111-000000000001, taken 2026-11
 The snapshot is a git commit under `refs/valor/checkpoints/<session>/<n>` in the repository's own `.git`; your index,
 HEAD, branches and stash are untouched. Files over 5 MiB, ignored files and nested repositories are listed as not
 captured. `VALOR_CHECKPOINT=off` turns it off.
-Source: `internal/checkpoint/checkpoint.go:504` (`Find`).
+Source: `internal/checkpoint/checkpoint.go:510` (`Find`).
 Tests: `TestRestoresSessionStartState` (`internal/checkpoint/checkpoint_test.go:101`), `TestTakeLeavesTheRepositoryAlone`,
 `TestRestoreKeepsCurrentAndStaysInside`.

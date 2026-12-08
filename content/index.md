@@ -28,7 +28,7 @@ the exact steps, how you know it worked, and the limits. The last column says wh
 
 ## What these docs are
 
-These are the working manuals for OneDroid's products: **OneDroid Indie**, the **Claim witness**,
+These are the working manuals for OneDroid's products: **OneDroid Indie**, the **claim witness**,
 **OneDroid Argus**, **Dark Factory**, **OneDroid Synapse** and **OneDroid Engram**. Each section says what the product
 is for, takes you through setting it up step by step, gives the exact commands, fields and
 tool names, and lists the failures people actually hit, with the check that tells them apart.
@@ -105,12 +105,12 @@ turning on the optional claim witness check, which then sends each turn's claims
 evidence to the claim witness. Every claim on these pages comes with the command to run and the
 output that proves it.
 
-**v0.6.4, 5 Dec 2026, for Linux and macOS** (on Windows, use WSL and the Linux build):
+**v0.6.5, 8 Dec 2026, for Linux and macOS** (on Windows, use WSL and the Linux build):
 
 ```sh
 brew install --cask OneDro1d/tap/onedroid
 # or, with Go 1.24 or newer:
-go install github.com/OneDro1d/onedroid-indie/cmd/onedroid@v0.6.4
+go install github.com/OneDro1d/onedroid-indie/cmd/onedroid@v0.6.5
 ```
 
 Source and releases: [github.com/OneDro1d/onedroid-indie](https://github.com/OneDro1d/onedroid-indie).

@@ -6,7 +6,7 @@ section: Indie
 order: 47
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/de53368/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.4, text at commit `de53368`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/d8b77af/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.5, text at commit `d8b77af`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 2. Agent output as verifiable claims, with evidence
 
@@ -212,12 +212,24 @@ and tests are under each point.
   build` and it worked” is now contradicted" mentions a sentence; the agent does not say it ran `make build`. The ran
   check reads the clause without its double-quoted spans ("…" and “…”), and backtick spans are kept whole, so a cited
   command that holds its own double quotes (`make -C "sub dir" build`) is still read. Quotes around nothing but the
-  command (I ran "`make build`") are formatting, and that claim is still checked (`internal/verdict/verdict.go:1448`,
-  `:1458`, `:1582`). A ran-claim outside the quotes is checked as before. Known limits: single-quoted spans ('…') are
+  command (I ran "`make build`") are formatting, and that claim is still checked (`internal/verdict/verdict.go:1452`,
+  `:1462`, `:1603`). A ran-claim outside the quotes is checked as before. Known limits: single-quoted spans ('…') are
   not left out, because apostrophes make them unreliable; a whole sentence in double quotes, such as the agent quoting
   its own earlier claim, is no claim at all, so an agent could hide a ran-claim that way. Tests:
   `TestARanSentenceInsideDoubleQuotesIsNotTheAgentsClaim`, `TestARanClaimOutsideTheQuotesIsStillChecked`,
   `TestADoubleQuoteInsideTheCitedCommandBelongsToTheCommand` (`internal/verdict/quotedran_test.go`).
+- **A conditional, or a failure the sentence gives to someone else, is not a claim that the tests fail (issue #104).**
+  "If the test fails again, I'll stop" is a plan, and "Indie marked that sentence as if it said a test failed" reports
+  what the check did; neither was right to be 🔴 after a passing run. A failing-tests phrase is read as a claim only
+  when the words before it, in its part of the clause (after the last `,`, `;`, `:` or `(`), hold none of: "if",
+  "unless", "in case", "in the event that", "should", "whether", "as if", "as though"; "marked", "flagged", "read",
+  "treated", "counted", "labelled" or "took" … "as"; "it", "the check", "the checker", "the hook" or "the verdict"
+  followed by "said" or "claimed" (`internal/verdict/verdict.go:1278`, `:1474`, `:1541`). Text in double quotes is
+  left out first, as for the ran check (`:1499`). "The tests fail, so I'll fix them" and "As I said, the tests fail"
+  are still checked. Known limit: "I checked if the tests fail" is read as a condition, so its claim is dropped;
+  the check errs toward no flag there, never toward a false 🔴. Tests:
+  `TestAConditionalOrAMentionOfFailingIsNotATestsFailClaim`, `TestAPlainTestsFailClaimIsStillChecked`
+  (`internal/verdict/condfail_test.go`).
 
 ### B2. A claims block the agent writes at the end of a turn is kept exactly as written, and `onedroid claims` lists it with its sha256.
 
@@ -338,7 +350,7 @@ Without `--output` (and without the file in `--dir`) the same bundle is written 
 nobody can open is shown as untestable, not as proven.
 
 Needs Python 3 for `check.py`; the kit carries no copy of it and downloads nothing
-([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/de53368/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
+([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/d8b77af/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
 part alone, before any witness.
 Source: `internal/cli/bundlecmd.go:148` (`claimsBundle`), `internal/cli/snapshotcmd.go:42`, `:156` (`runCheckPy`),
 `claimrecord/bundle.go`.
@@ -375,13 +387,13 @@ Session aaaaaaaa-...: 8 signature line(s), key ssh-ed25519 AAAAC3Nz...
   What this proves: the record was not changed after it was written, by whoever held the key. The key is a file in this home, so it does not prove the agent could not sign (integrity only).
 ```
 
-Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/de53368/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
+Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/d8b77af/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
 **Limit:** this is integrity, not authenticity: whoever can read `~/.valor/passlist.key` can sign as this machine.
 
 ### B8. `onedroid test` runs the open basic pack (B1 to B10) against Claude Code in throwaway repositories and writes a signed pass list that `onedroid verify` checks offline. (not yet shown)
 
 **Not yet shown here:** `onedroid test` starts real Claude Code sessions and spends tokens (about $0.09 for one
-run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/de53368/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
+run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/d8b77af/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
 for this page. What is covered: `TestTestCommandWritesASignedList` (`internal/cli/testcmd_test.go:42`),
 `TestSignedListVerifies` and `TestTamperingIsCaught` (`internal/passlist/passlist_test.go:91`). A pass list is a
 smoke test, not a certificate: its signature proves it was not changed after signing, not that the checks ran
@@ -391,7 +403,7 @@ as written.
 
 **Experimental.** The default address, `https://evidence.onedroid.ai/mcp`, is OneDroid's production witness (since 28
 Nov 2026). A key is made at `https://evidence.onedroid.ai/account/api-keys` (it asks you to sign in); a new account
-starts with no credits. Development keys work only on the development witness, `https://evidence-dev.onedroid.ai/mcp`
+gets 1,000 credits once, at sign-up. Development keys work only on the development witness, `https://evidence-dev.onedroid.ai/mcp`
 (`--url`). The tests and recorded replies below are from the development witness. It is **off by default**: nothing is
 sent until you store a key and agree to what is sent. `onedroid witness` (B4) is your own sign-off and is unchanged;
 this is a different check, run by a service, and a different command.
@@ -685,7 +697,7 @@ witness at https://evidence.onedroid.ai/mcp.
 The claims, with the evidence that backs them, go on through the witness to AI models: commercial, publicly available
 or open-weight models, run by their makers or by hosting providers.
 Each check costs credits; the price list is at https://evidence.onedroid.ai/api/witness/price. You set a ceiling with
---max-credits (default 325), and nothing is sent when the estimate is over it.
+--max-credits (default 330), and nothing is sent when the estimate is over it.
 The witness keeps a record of each check, and you get a share link for it. The records are private unless you pass --public.
 ```
 
@@ -695,12 +707,31 @@ at its per-claim minimum 10 plus the run fee 2, so at least 12 (fix for issue 86
 those figures (a test with the list's shape, not a new real run); the figure is a minimum:
 
 ```
-The least this check can cost, before it starts: 25 claim(s) x (1 quote check + 12 judged claim at the least (price list)) = 325 credits, plus 1 page observation x 5 credits each (price list) for match.text = 5 credits, which the first 50 observations a day do not cost (then 0). Total: at least 325 credits, 330 if the page observation is charged; a judged claim costs more when its models' reported cost passes the minimum. ...
+The least this check can cost, before it starts: 25 claim(s) x (1 quote check + 12 judged claim at the least (price list)) = 325 credits, plus 1 page observation x 5 credits each (price list) for match.text = 5 credits when the witness observes the page fresh (a reused observation costs 0). Total: at least 325 credits, 330 if the page is observed fresh; a judged claim costs more when its models' reported cost passes the minimum. ...
 ```
 
-The default `--max-credits` is 325: the default 25 claims, each with a quote check and a judged claim, at their least cost
-(25 x 13). It was 300, which fitted 25 claims only at the old, too low price; kept at 300, the default run would have been
-refused by its own defaults. A claim whose models cost more than the minimum raises the witness step's exact estimate, and
+There is no free daily allowance of page observations (since 8 Dec 2026): every fresh observation costs the price
+list's `observation` (5 credits), on your own model key too, which pays model calls only; a reused one costs 0. A
+`match.text` page is at most one fresh observation. A `page.live` is at most two, because a page that is gone is
+observed again to confirm it. The witness step prints this before it sends anything. In a test with two `match.text`
+pages and one `page.live`, it printed: `page observations (match.text, page.live): 3 page(s) x 5 credits each (price
+list); each fresh observation is charged and a reused one costs 0, so they add 0 to 20 credits (a page.live counts
+twice: a page that is gone is observed again to confirm it)` (`internal/cli/auditselect.go:163`,
+`internal/cli/auditwitness.go:736`, `:768`). Tests: `TestAuditPrintsTheMostTheRunCanCostBeforeItStartsClaude`,
+`TestAuditWitnessSendsOnlyTheSelectedClaims` (`internal/cli/auditselect_test.go`).
+
+The ceiling is held against the claims and the page observations together: the claims' estimate plus the most the
+observations can cost. The same test printed `held against the ceiling: 28 + at most 20 for page observations = 48
+credits (ceiling 300)`, and with a ceiling of 47 it sent nothing and said `the estimate, 48 credits (28 for the claims +
+at most 20 for page observations), is over the ceiling, 47. Nothing was sent.` (`internal/cli/auditwitness.go:770`,
+`:773`; `TestAuditWitnessRefusesOverTheCeilingBeforeSendingAnything`, `internal/cli/auditwitness_test.go:1219`).
+
+The default `--max-credits` is 330 (`internal/cli/auditcmd.go:47`): the default 25 claims, each with a quote check and a
+judged claim, at their least cost (25 x 13 = 325), plus the one page observation of a page checked by URL (5). So a
+default run fits its own default ceiling whether it checks a page or a local file (`internal/cli/auditselect.go:179`;
+`TestAuditDefaultClaimCountFitsTheDefaultCeilingAtTheLeastJudgedPrice`, `internal/cli/auditselect_test.go:233`). It
+was 325 while page observations were free for the first 50 a day, and 300 before that, which fitted 25 claims only at
+an old, too low price. A claim whose models cost more than the minimum raises the witness step's exact estimate, and
 nothing is sent when that is over the ceiling (raise it with `--max-credits N`).
 
 **One checkable statement per claim (3a), what the code checks.** The splitter proposes and the code decides. For each selected claim

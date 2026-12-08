@@ -32,6 +32,12 @@ scattered connections with one gateway your team can see and scope.
   target and the details, and **Admin → Reporting** exports them. See
   [Tools & governance](/tools-and-governance).
 
+## Price
+
+Hosted Synapse and Engram are free, whatever the size of your team, the activity log
+included. Deployment on your own infrastructure is an annual licence
+([pricing](https://onedroid.ai/pricing)).
+
 ## Where to start
 
 1. [Set up your hub](/setup) — sign in, choose where your data lives, name it.

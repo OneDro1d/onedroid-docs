@@ -63,9 +63,9 @@ Engram has its own endpoint:
 https://engram.onedroid.ai/mcp
 ```
 
-It is also available through Synapse as a connection, which is how you get it governed and
-audited alongside every other tool in the hub. One account covers both — free for individuals
-and small teams.
+It is also available through Synapse as a connection, next to your other tools in the hub. One
+account covers both. Hosted Synapse and Engram are free, whatever the size of your team
+([pricing](https://onedroid.ai/pricing)).
 
 In the official MCP registry it is published as `ai.onedroid/engram`.
 

@@ -96,8 +96,8 @@ library. The walk-through is in [Using Engram](/engram-usage#sharing-with-a-team
 | `engram_delete_access_group` | `group_id` | Owner-only. Removes the group, its members and owners, and every grant it held. |
 | `engram_add_access_group_member` | `group_id`, `email` | Owner-only. The address is lowercased and trimmed; the original spelling is kept for display. |
 | `engram_remove_access_group_member` | `group_id`, `email` | Owner-only. The same normalisation applies, so the spelling does not have to match. |
-| `engram_add_access_group_owner` | `group_id`, `user_id` | Owner-only. ⚠️ **Takes an account user id (`user_…`), and does not check that it exists** — see [Known issues](/engram-usage#known-issues). |
-| `engram_remove_access_group_owner` | `group_id`, `user_id` | Owner-only. Its description says it will not remove the last owner — but a mistyped owner still counts as one, so it will happily remove you. |
+| `engram_add_access_group_owner` | `group_id`, `user_id` | Owner-only. Takes an account user id (`user_…`). The person must already have an account: an id that does not exist is refused with `user "<id>" does not exist`. |
+| `engram_remove_access_group_owner` | `group_id`, `user_id` | Owner-only. It will not remove the last owner. |
 | `engram_grant_library` | `library_id`, `group_id`, `role` | Library-owner-only. `role` is `read` or `read-write`. Granting an existing pair again changes the role in place. |
 | `engram_revoke_library_grant` | `library_id`, `group_id` | Library-owner-only. Takes effect on the group members' next request. |
 | `engram_list_library_grants` | `library_id` | Every group with a grant on the library, with role, member count, and who granted it when. Needs at least `read` on the library. |

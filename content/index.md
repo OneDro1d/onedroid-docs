@@ -104,12 +104,12 @@ turning on the optional claim witness check, which then sends each turn's claims
 evidence to the claim witness. Every claim on these pages comes with the command to run and the
 output that proves it.
 
-**v0.1.0, 28 Nov 2026, for Linux and macOS** (on Windows, use WSL and the Linux build):
+**v0.6.4, 5 Dec 2026, for Linux and macOS** (on Windows, use WSL and the Linux build):
 
 ```sh
 brew install --cask OneDro1d/tap/onedroid
 # or, with Go 1.24 or newer:
-go install github.com/OneDro1d/onedroid-indie/cmd/onedroid@v0.1.0
+go install github.com/OneDro1d/onedroid-indie/cmd/onedroid@v0.6.4
 ```
 
 Source and releases: [github.com/OneDro1d/onedroid-indie](https://github.com/OneDro1d/onedroid-indie).

@@ -6,6 +6,8 @@ section: Engram
 order: 40
 ---
 
+What can I do with it? See [What you can do](/engram-use-cases).
+
 Models are interchangeable. Your context is not. Engram is where an organisation's durable
 knowledge lives — versioned, permissioned, searched by several engines at once, and
 reachable by any MCP client behind any model. Every document, embedding and revision is a

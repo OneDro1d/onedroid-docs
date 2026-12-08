@@ -13,6 +13,8 @@ is right and the site is stale.
 - `content/*.md` — the docs. This is the only place to change what the site says.
   Exception: `content/indie*.md` are made from `docs/PRODUCT.md` in OneDro1d/onedroid-indie
   (each page names the commit). Change that file and regenerate; an edit here is overwritten.
+  Named exception: `content/indie-use-cases.md` is hand-written here, not generated from
+  `docs/PRODUCT.md`. Edit it in this repo, and never let the generator overwrite it.
 - `build.mjs` also holds the one hand-written intro of `llms.txt`, which names the products:
   update it when a product is added.
 - `build.mjs` — markdown → `dist/`. One dependency (`marked`).

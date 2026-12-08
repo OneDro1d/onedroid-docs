@@ -87,7 +87,8 @@ Add `"params": {"expect_commit": "<git sha>"}` to also require the log to name t
  "evidence": [{"slot": "page", "kind": "url", "url": "https://example.org/", "capture": "page"}]}
 ```
 
-`SUPPORTED`, `live`, about 6 seconds. Free within the first 50 fresh observations a day, 5 credits after.
+`SUPPORTED`, `live`, about 6 seconds. A fresh observation costs 5 credits; there is no free daily
+allowance. Reusing a page the witness already read is free.
 
 ## Retries are free; long checks come back later
 
@@ -133,11 +134,11 @@ Without it the answer is `422 consent-required`, and nothing is charged. A priva
 consent.
 
 To keep the evidence files too, pass `keep_evidence_days` (1 to 3,650) with the files to `claim_keep`.
-That is charged per MB per month.
 
 ## Verify a record offline
 
-Anyone can check a record without an account and without trusting OneDroid's servers.
+Anyone can check a record on their own computer, without an account. The signature is checked against
+the witness's key list that comes in the bundle.
 
 1. Download the proof bundle: `claim_record` with `record_id` and `part: "bundle"` (a tar file), or
    `GET https://evidence.onedroid.ai/api/witness/records/<record_id>/bundle`.
@@ -145,6 +146,7 @@ Anyone can check a record without an account and without trusting OneDroid's ser
 
    ```bash
    git clone https://github.com/OneDro1d/onedroid-witness
+   git -C onedroid-witness checkout 0da45d5a3fd83710925a42eabfcbec0cbe4ad6bd
    mkdir bundle
    tar -xf bundle.tar -C bundle
    python3 onedroid-witness/claim_witness/verify.py --bundle bundle
@@ -165,8 +167,9 @@ That adds `PASS claim-commitment`, `PASS body-commitment` and `PASS method-rerun
 takes one file or a folder whose files are all read (like a bundle's `evidence/`), and can be
 repeated.
 
-Once the seal is anchored (within about an hour), add `--rpc https://sepolia.base.org` to check the
-anchor transaction on the public chain too. Before that, the seal line is
+Once the seal is anchored (within about an hour), add `--rpc base=https://mainnet.base.org` to check
+the anchor transaction on the public chain too. Records sealed before 5 December 2026 are anchored on
+Base Sepolia: for those, add `--rpc base-sepolia=https://sepolia.base.org`. You can give both. Before that, the seal line is
 `SKIP seal: pending`, and the time of the record is not yet proven.
 
 ## Plain HTTP

@@ -304,10 +304,6 @@ ships.
   `collection`.
 - **`engram_revoke_token` refers to `engram_list_tokens`, which does not exist.** Keep the `id`
   from `engram_create_token`, or find it on the API Tokens page.
-- **`engram_add_access_group_owner` accepts a user id that does not exist.** A mistyped owner still
-  counts as one, so removing the real owner afterwards can leave a group nobody can manage.
-  Double-check the id, and never remove yourself until the new owner has confirmed they can manage
-  the group.
 - **The GitHub Sync page lists no namespaces.** See [GitHub Sync](/engram-web-app#github-sync).
 
 ## Related

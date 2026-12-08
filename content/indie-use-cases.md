@@ -209,7 +209,7 @@ each one and keeps a record of each check.
    onedroid audit https://example.com/report --questions questions.txt
    ```
    The first time, it asks for your consent in the terminal. Before it sends anything, it prints the least the run can
-   cost. Nothing is sent when the estimate is over `--max-credits` (default 325).
+   cost. Nothing is sent when the estimate, page observations included, is over `--max-credits` (default 330).
 5. Read `audit-report.md` or `audit-report.html` in the run's folder. Each checked claim is EVIDENCED, CONTRADICTED or
    NO EVIDENCE PUBLISHED, with the witness's answer.
 6. If the run stopped before its report, `onedroid audit resume <run id>` goes on from where it stopped.
@@ -217,8 +217,9 @@ each one and keeps a record of each check.
 **How you know it worked.** The report lists each checked claim with its verdict. Each witness record is saved in the
 run folder as `records/<record id>.json`, with a share link that is private unless you pass `--public`.
 
-**What it costs.** A default run costs at least 325 credits: 25 claims, each with a quote check (1 credit) and a judged
-claim (at least 12). A judged claim costs more when its models cost more than the minimum.
+**What it costs.** A default run costs at least 330 credits: 25 claims, each with a quote check (1 credit) and a judged
+claim (at least 12), plus one fresh observation of the page (5). A judged claim costs more when its models cost more
+than the minimum.
 
 **Limits.** Only the top claims are checked: by default those of high importance, at most 25 (`--max`,
 `--importance`). A witness "yes" means the evidence shows the claim, not that it is true. The judge rarely settles

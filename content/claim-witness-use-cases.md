@@ -233,7 +233,7 @@ read as HTML, markdown or JSON, and check offline. You can link it next to the c
    onedroid audit https://www.example.com/pricing --questions questions.txt
    ```
    In a terminal it asks for your consent once and prints the least the run can cost before anything is sent.
-   `--max-credits <N>` sets a ceiling (default 325).
+   `--max-credits <N>` sets a ceiling for the claims and the page observations together (default 330).
 5. Read `audit-report.md` or `audit-report.html` in the run folder. Each claim is `EVIDENCED`, `CONTRADICTED` or
    `NO EVIDENCE PUBLISHED`, with the witness's answers beside it. "Your questions" lists each question with the claims
    that answer it.
@@ -249,8 +249,8 @@ read as HTML, markdown or JSON, and check offline. You can link it next to the c
 claims that answer them. The record page answers with the outcome, the method, the seal and "What this does not
 prove". `https://onedroid.ai/evidence/search?q=<words>` finds it by the words of its claim.
 
-**What it costs.** A default run costs at least 325 credits: 25 claims, each with a quote check (1 credit) and a judged
-claim (at least 12). Each fresh page observation costs 5 credits; a check that reuses one pays nothing for it. Each
+**What it costs.** A default run costs at least 330 credits: 25 claims, each with a quote check (1 credit) and a judged
+claim (at least 12), plus one fresh observation of the page (5). A check that reuses an observation pays nothing for it. Each
 witness check also pays the seal charge. The audit prints its estimate first, and nothing is sent when the estimate is
 over `--max-credits`.
 

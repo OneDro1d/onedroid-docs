@@ -42,8 +42,10 @@ chunks, embeddings and their history are rows in your database. Read them with S
 you like. Back them up with the tools you already trust. Leave, and the content stays where
 it always was — with you.
 
-Requirements: Postgres 15 or newer with the **pgvector** extension, which Engram enables for
-you at registration along with `uuid-ossp`. Embeddings are stored as `vector(1536)`.
+Requirements: Postgres 16 or newer with the **pgvector** extension, which Engram enables for
+you at registration along with `uuid-ossp`. Postgres 15 works only when the role in your
+connection string is a superuser or has `BYPASSRLS`, as Supabase's `postgres` role does.
+Embeddings are stored as `vector(1536)`.
 
 > **One honest exception.** The **library registry** — which libraries exist and who belongs
 > to them — is read from the OneDroid platform database, not from yours. Your content is

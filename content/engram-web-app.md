@@ -266,7 +266,8 @@ Shows where your content lives: **managed** by OneDroid, or **BYOD** — a Postg
 
 ![The BYOD form with instructions for getting a Supabase transaction pooler connection string, and fields for the connection string and database password](/img/engram-web-app/database-byod.png)
 
-1. Get a connection string from Supabase (or Neon, or any PostgreSQL 15+): your project →
+1. Get a connection string from Supabase (or Neon, or another Postgres that meets the
+   [requirements](/engram#bring-your-own-database)): your project →
    **Connect** → **Transaction pooler** → type **URI**.
 2. Paste it, and type the database password separately — it replaces `[YOUR-PASSWORD]` in the
    string.

@@ -258,10 +258,12 @@ which turns it into the vectors that search by meaning uses.
 **How to do it.**
 
 1. Make sure your Postgres has the **pgvector** extension available. Engram enables it at
-   registration, along with `uuid-ossp`. Any Postgres 15 or newer works.
+   registration, along with `uuid-ossp`. Use Postgres 16 or newer. Postgres 15 works only when
+   the role in your connection string is a superuser or has `BYPASSRLS`, as Supabase's `postgres`
+   role does.
 2. In the web app, open **Settings → Database** and choose **Switch to BYOD**.
 3. Get a connection string. On Supabase: your project → **Connect** → **Transaction pooler** →
-   type **URI**. Neon, or any other Postgres 15 or newer, also works.
+   type **URI**. Neon or another Postgres that meets step 1 also works.
 4. Paste the string, and type the database password separately. It replaces `[YOUR-PASSWORD]`.
 5. Choose **Test Connection**. Once it succeeds, register the database with the button that
    appears.

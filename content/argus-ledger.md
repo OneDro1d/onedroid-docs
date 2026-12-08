@@ -11,7 +11,8 @@ was recorded. Argus writes each step of a certification to a chain as it happens
 certified, the sealed set of tests, the verdict, and the moment the tests were revealed. Anyone
 can then check, with no Argus account and without seeing a single test, that:
 
-- **the tests were sealed before the run.** The sealed set is anchored as version 2, before any run against it.
+- **the tests were sealed before the run.** The certificate carries the sealed set's own commitment
+  and the chain record it was anchored to.
 - **the verdict was anchored against those tests.** A certificate whose verdict, tallies, set hash,
   artifact digest or time was edited afterwards fails the check.
 - **a reveal is recorded.** Once the tests are revealed, that fact is anchored too.

@@ -6,6 +6,8 @@ section: Claim witness
 order: 44
 ---
 
+What can I do with it? See [What you can do](/claim-witness-use-cases).
+
 Agents say things like "the tests pass", "the file says X", or "this page is live". The claim
 witness checks one such claim against the evidence your agent sends, with a fixed method, and
 returns a **signed record** of what it found. Your agent reaches it as an MCP server or as a plain
@@ -67,10 +69,11 @@ every method with its slots, parameters and limits.
 ## Signed, sealed, and kept only if you ask
 
 - **Signed at once.** Every check returns a record signed by the witness key, in the in-toto/DSSE format.
-- **Sealed within about an hour.** The record's fingerprint goes into a batch. The batch closes every
-  hour and is anchored on Base Sepolia (a public chain) and on OneDroid's own chain. Until then the
-  seal reads `pending`. Only the fingerprint goes on a chain, never content. This happens for every
-  check and cannot be turned off.
+- **Sealed within about an hour.** The record's fingerprint goes into a batch. Batches are sealed about
+  once an hour. Since 5 December 2026 they are anchored on Base, a public chain; older records are
+  anchored on Base Sepolia. Until then the seal reads `pending`. Only the fingerprint goes on a chain,
+  never content. Every check is sealed, private records included, and this cannot be turned off. A
+  check paid from credits pays a seal charge for it (see [Price](#price)).
 - **Kept only when you ask.** The witness holds the answer, encrypted, for 24 hours so that a retry
   gets the same answer. After that, only the record's fingerprint and its seal stay with OneDroid.
   Your agent holds the record. To keep it with OneDroid (to share it or list it later), call
@@ -80,7 +83,7 @@ every method with its slots, parameters and limits.
 
 ## Price
 
-Credits pay for checks. 1 credit is US$0.001. A new account starts with 1,000 credits; to get more,
+Credits pay for checks. 1 credit is US$0.001. A new account gets 1,000 credits once, at sign-up; to get more,
 email michal@onedroid.ai. You can
 also save your own OpenRouter key on the account's Model key page
 (https://evidence.onedroid.ai/account/model-key): when your credits cannot cover a judged check,
@@ -93,8 +96,8 @@ models that are not on the price list.
 | A check with no model over a page or an observation (`page.live`, `match.text` on a url or an observation id) | only its fresh observations: 0 when it reuses an observation |
 | `judge.supports` | Priced per claim, not per model: twice what all of the claim's model calls cost on OpenRouter, with its 5.5% fee, at least 10 credits, plus a run fee of 2, that is max(10, ceil(sum of usage.cost × 1.055 × 2 / US$0.001)) + 2. Today's listed models usually cost the minimum, so a check costs 12 credits, with one model or with five, unless their calls together cost more than about US$0.0047. A model not on the list counts the same way; its share is never more than `max_credits_per_run`. A check that stops before any model is asked costs the run fee (2) |
 | `match.image-text` | 1 (the transcription is not billed apart) |
-| A page observation | 5, and the first 50 fresh observations a day are free |
-| Stored evidence files | 1 per MB per month |
+| A fresh page observation | 5. There is no free daily allowance. Reusing a page the witness already read is free |
+| The seal of a check paid from credits | 3 times its share of the Base chain fee, at least 1, taken once its batch is anchored. Private records pay it too. A check run on your own model key pays none |
 
 `claim_price` (or `GET https://evidence.onedroid.ai/api/witness/price`) gives the current list and
 the models a judged check can use.

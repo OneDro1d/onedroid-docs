@@ -11,16 +11,25 @@ people write notes, decisions and runbooks into it, find them again by meaning, 
 and roll a bad one back. You choose who can read or write each library, and where the data is
 stored.
 
-Each case below starts with a problem in the words of the person who has it. Then come the exact
-steps, how to check they worked, and the limits. Find your case:
+Words used below: a **library** holds a team's or a project's memory. A **namespace** is a subject
+area inside a library; the tools call it a `collection`. An **object** is one note, decision or
+runbook in a namespace.
 
-- I'm a **developer** and I want [my agent to remember decisions between sessions](#developer-an-agent-that-remembers-decisions-between-sessions)
-- I'm an **engineer** and I want [a runbook and the decision behind it in one search](#engineer-find-a-runbook-and-the-decision-behind-it-in-one-search)
-- I'm a **product owner** and I want [to see who changed agent memory, and undo a bad change](#product-owner-see-who-changed-agent-memory-and-undo-a-bad-change)
-- I'm a **team lead** and I want [one shared memory, with permissions per team](#team-lead-one-shared-memory-with-permissions-per-team)
-- I'm a **content manager** and I want [agents to work from the current version of a web page](#content-manager-agents-that-work-from-the-current-version-of-a-web-page)
-- I'm a **security lead** and I want [agent memory in a Postgres we own](#security-lead-agent-memory-in-a-postgres-you-own)
-- [What this page does not cover](#what-this-page-does-not-cover)
+## Start from your problem
+
+Find your role, then follow the one link. The last column says when another page fits better. The
+table for all three products is on the [overview](/#start-from-your-problem).
+
+| You are | What you want | Use this instead when |
+|---|---|---|
+| **Software developer** | [An agent that remembers decisions between sessions](#developer-an-agent-that-remembers-decisions-between-sessions) | Your problem is an agent that says "done" when it is not: [Indie](/indie-use-cases#software-developer-catch-the-agent-saying-done-when-it-is-not). |
+| **Product owner** | [See who changed agent memory, and undo a bad change](#product-owner-see-who-changed-agent-memory-and-undo-a-bad-change) | You need a record of what agents claimed: [Indie](/indie-use-cases#product-owner-a-record-of-agent-work-that-someone-else-can-check). |
+| **Knowledge worker** | Check an AI report: Engram does not do this. Use the [claim witness](/claim-witness-use-cases#knowledge-worker-check-an-ai-report-against-its-sources). | |
+| **Agent builder** | [Answer from today's version of a page](#agent-builder-answer-from-todays-version-of-a-page) | You write the site and want agents to be able to check it: [claim witness](/claim-witness-use-cases#content-manager-write-so-agents-can-check-you). |
+| **Team lead** | [One shared memory, with permissions per team](#team-lead-one-shared-memory-with-permissions-per-team) | You want the same agent checks for every developer: [Indie](/indie-use-cases#team-lead-the-same-checks-for-every-developer-on-a-repository). |
+| **Security lead** | [Agent memory in a Postgres you own](#security-lead-agent-memory-in-a-postgres-you-own) | You want to stop your own keys reaching the model: [Indie](/indie-use-cases#security-lead-refuse-your-own-keys-before-the-model-sees-them). |
+
+[What this page does not cover](#what-this-page-does-not-cover).
 
 ## Developer: an agent that remembers decisions between sessions
 
@@ -32,22 +41,18 @@ on any machine and with any MCP client, finds it again with a search by meaning.
 
 **How to do it**
 
-1. Sign in at **https://engram.onedroid.ai**, open **API Tokens**, and create a **library token**.
-   It is shown once, so copy it then. A library token reaches one library only, which is the
-   safe default ([API tokens](/engram-web-app#api-tokens)).
-2. Point your MCP client at `https://engram.onedroid.ai/mcp` and send the token as the header
+1. Make a place to write into, in the web app. Sign in at **https://engram.onedroid.ai**. Open the
+   library switcher and choose **Create Library** (a name is enough). Select that library, open
+   **Namespaces**, choose **Create** and name it `product-decisions`
+   ([Libraries](/engram-web-app#libraries), [Namespaces](/engram-web-app#namespaces)).
+2. Open **API Tokens** and create a **library token** for that library. A library token reaches
+   one library only, which is the safe default. It is shown once, so copy it then. It expires
+   after 30 days unless you choose 7, 60 or 90 days ([API tokens](/engram-web-app#api-tokens)).
+3. Point your MCP client at `https://engram.onedroid.ai/mcp` and send the token as the header
    `Authorization: Bearer engram_YOUR_TOKEN`. Use the same address and token on every machine.
    To check the token without a client, run the `curl` probe in [Connect](/engram-usage#connect).
-   A good token gets **HTTP 200**. A missing, wrong or revoked token gets **HTTP 401** with the
-   plain-text body `Unauthorized`.
-3. Make a place to write into:
-   ```
-   engram_create_library     name: "Acme Research"
-   engram_create_namespace   name: "product-decisions"
-   ```
-   Check which library the namespace landed in with `engram_list_libraries`. If it is the wrong
-   one, move it with `engram_move_namespace` and the namespace's **UUID**, not its name
-   ([Your first write](/engram-usage#your-first-write)).
+   A good token gets **HTTP 200**. A missing, wrong, revoked or expired token gets **HTTP 401**
+   with the plain-text body `Unauthorized`.
 4. Have the agent write each decision as it is made:
    ```
    engram_write
@@ -69,6 +74,13 @@ on any machine and with any MCP client, finds it again with a search by meaning.
    ```
    engram_update   object_id: "<the object's id>"   content: "<the whole new content>"
    ```
+7. Optional: link a runbook to the decision behind it, so one search returns both. Keep the `id`
+   from each `engram_write` response, then:
+   ```
+   engram_link           from_id: "<runbook id>"   to_id: "<decision id>"   relation: "REFERENCES"
+   engram_search_graph   query: "how do I restore the event database"
+                         collection: "product-decisions"
+   ```
 
 **How you know it worked**
 
@@ -77,9 +89,14 @@ on any machine and with any MCP client, finds it again with a search by meaning.
 - In a new session, or on your other machine, step 5 returns the decision. Each result is one
   section (a *chunk*) of the object, with its `heading`, its `document_title` and a `score`.
 - An `engram_update` that changes nothing returns `noop: true`, so it is safe to call again.
+- `engram_link` answers `"status": "linked"`. Each `engram_search_graph` result says where it came
+  from in `source`: `search`, `graph` or `both`. The response shows `graph_contributed: true` when
+  the links changed the result.
 
 **Limits**
 
+- When the token expires, every call answers **HTTP 401** `Unauthorized`. Create a new library
+  token and put it in your client.
 - Results are sections, not whole objects, so one object can appear several times.
   Use `engram_read` with the `document_id` to get the whole object.
 - An empty result is not an error. `{"results": [], "total_results": 0}` means "nothing matched".
@@ -87,47 +104,10 @@ on any machine and with any MCP client, finds it again with a search by meaning.
   with `collection "…" not found`.
 - If every result shows `vector_score: 0`, search has fallen back to keywords only, without a
   warning ([Searching it back](/engram-usage#searching-it-back)).
-- Text sent with `engram_write` travels through your model provider. For sensitive material, see
-  the [security lead case](#security-lead-agent-memory-in-a-postgres-you-own).
-- Known issue: some namespaces cannot be found by name. Pass the namespace's UUID instead
-  ([Known issues](/engram-usage#known-issues)).
-
-## Engineer: find a runbook and the decision behind it in one search
-
-**The problem.** "My agent finds the restore runbook, but not the decision that explains why the
-system is built that way. It acts on half the picture."
-
-**What Engram does about it.** You link the two objects. A graph search then returns the best
-matches and the objects they are linked to.
-
-**How to do it**
-
-1. Write both objects with `engram_write`, and keep the `id` from each response.
-2. Link them, naming the relation yourself:
-   ```
-   engram_link   from_id: "<runbook id>"   to_id: "<decision id>"   relation: "REFERENCES"
-   ```
-3. Search with the graph:
-   ```
-   engram_search_graph   query: "how do I restore the event database"
-                         collection: "product-decisions"
-   ```
-
-**How you know it worked**
-
-- `engram_link` answers `"status": "linked"`.
-- `engram_neighbors` with `object_id: "<runbook id>"` lists the decision, with
-  `relation: "REFERENCES"`.
-- Each `engram_search_graph` result says where it came from in `source`: `search`, `graph` or
-  `both`. It also carries `search_score`, `graph_score` and `merged_score`. The response shows
-  `graph_contributed: true` when the links changed the result.
-
-**Limits**
-
 - Engram also links similar objects by itself, marked `relation: "auto_similar"` and
   `created_by: "system:auto_link"`. Those links are expected; you did not make them.
-- `engram_traverse` paths can loop back through the start object. De-duplicate by `object_id`
-  ([Graph tools](/engram-tools#graph)).
+- Text sent with `engram_write` travels through your model provider. For sensitive material, see
+  the [security lead case](#security-lead-agent-memory-in-a-postgres-you-own).
 
 ## Product owner: see who changed agent memory and undo a bad change
 
@@ -173,60 +153,7 @@ nothing is lost.
 - For an audit trail of tool calls beside Engram's own history, reach Engram through a
   [Synapse hub](/connections). Its calls are then governed and audited with your other tools.
 
-## Team lead: one shared memory, with permissions per team
-
-**The problem.** "Five people and a dozen agents each keep their own notes. I want one memory
-they all use. Some may only read it, and an agent's key must not reach everything I own."
-
-**What Engram does about it.** A library is shared through an **access group**: a named set of
-people, by email. Each group gets `read` or `read-write` on the library. Each agent gets a
-**library token**, which reaches that one library and nothing else.
-
-**How to do it**
-
-1. Create a group. You become its first owner:
-   ```
-   engram_create_access_group   name: "acme-engineering"
-   ```
-2. Add people by email:
-   ```
-   engram_add_access_group_member   group_id: "<group id>"   email: "teammate@example.com"
-   ```
-3. Grant the group a role on the library:
-   ```
-   engram_grant_library   library_id: "<library id>"   group_id: "<group id>"   role: "read-write"
-   ```
-   Use `read` for people who should only read.
-4. For each agent or CI pipeline, mint a token bound to the library: **API Tokens → Create
-   Library Token**, or
-   ```
-   engram_create_token   name: "ci-pipeline"   library_id: "<library id>"
-   ```
-   Keep the token's `id` from the response. You need it to revoke the token.
-
-In the web app the same steps are on **Sharing**: **New Access Group**, add members by email,
-then **Share this library → Grant access** ([Sharing](/engram-web-app#sharing)).
-
-**How you know it worked**
-
-- `engram_list_library_grants   library_id: "<library id>"` lists the group with its role and
-  member count. A library shared with nobody returns `[]`.
-- Through a library token, `engram_list_libraries` returns only that library. Naming a namespace
-  in any other library answers `collection "…" not found`.
-
-**Limits**
-
-- Engram access groups and Synapse groups are separate systems. Membership of one grants
-  nothing in the other.
-- Only the library's owner can change sharing.
-- `engram_revoke_library_grant` and token revocation take effect on the next request.
-- `engram_global_search` returns nothing through a library token. Use `engram_search` with a
-  `collection`.
-- `engram_add_access_group_owner` does not check that the user id exists. Do not remove yourself
-  as owner until the new owner has confirmed they can manage the group
-  ([Known issues](/engram-usage#known-issues)).
-
-## Content manager: agents that work from the current version of a web page
+## Agent builder: answer from today’s version of a page
 
 **The problem.** "Our agents answer from a copy of our pricing page that someone pasted in months
 ago. I want them to use what the page says today."
@@ -259,16 +186,73 @@ markdown, and fetches it again on a schedule. Agents search it like any other ob
 - A link in `failed` or `disabled` shows the error and a **Re-enable** button
   ([External links](/engram-web-app#external-links)).
 - To make what your own site says checkable by agents, see the
-  [claim witness](/claim-witness-use-cases#content-manager-make-your-sites-claims-checkable-by-agents).
+  [claim witness](/claim-witness-use-cases#content-manager-write-so-agents-can-check-you).
+
+## Team lead: one shared memory, with permissions per team
+
+**The problem.** "Five people and a dozen agents each keep their own notes. I want one memory
+they all use. Some may only read it, and an agent's key must not reach everything I own."
+
+**What Engram does about it.** A library is shared through an **access group**: a named set of
+people, by email. Each group gets `read` or `read-write` on the library. Each agent gets a
+**library token**, which reaches that one library and nothing else.
+
+**How to do it**
+
+1. Create a group. You become its first owner:
+   ```
+   engram_create_access_group   name: "acme-engineering"
+   ```
+2. Add people by email:
+   ```
+   engram_add_access_group_member   group_id: "<group id>"   email: "teammate@example.com"
+   ```
+3. Grant the group a role on the library:
+   ```
+   engram_grant_library   library_id: "<library id>"   group_id: "<group id>"   role: "read-write"
+   ```
+   Use `read` for people who should only read.
+4. For each agent or CI pipeline, mint a token bound to the library: **API Tokens → Create
+   Library Token**, or
+   ```
+   engram_create_token   name: "ci-pipeline"   library_id: "<library id>"   role: "read"
+   ```
+   Without `role`, the token gets the role `owner`. Give `role: "read"` to an agent that should
+   only read. Keep the token's `id` from the response. You need it to revoke the token. The token
+   expires after 30 days unless you set `expires_in_days`.
+
+In the web app the same steps are on **Sharing**: **New Access Group**, add members by email,
+then **Share this library → Grant access** ([Sharing](/engram-web-app#sharing)).
+
+**How you know it worked**
+
+- `engram_list_library_grants   library_id: "<library id>"` lists the group with its role and
+  member count. A library shared with nobody returns `[]`.
+- Through a library token, `engram_list_libraries` returns only that library. Naming a namespace
+  in any other library answers `collection "…" not found`.
+
+**Limits**
+
+- Engram access groups and Synapse groups are separate systems. Membership of one grants
+  nothing in the other.
+- Only the library's owner can change sharing.
+- `engram_revoke_library_grant` and token revocation take effect on the next request.
+- `engram_global_search` returns nothing through a library token. Use `engram_search` with a
+  `collection`.
+- To add another owner with `engram_add_access_group_owner`, that person must already have an
+  account. Do not remove yourself as owner until the new owner has confirmed they can manage the
+  group.
 
 ## Security lead: agent memory in a Postgres you own
 
 **The problem.** "We can't put what our agents know into someone else's database. We need it in
-ours, readable with SQL and covered by our backups. Some of it must never pass through a model."
+ours, readable with SQL and covered by our backups. Some of it must never pass through our agents'
+model."
 
 **What Engram does about it.** With **Bring Your Own Database**, your namespaces, objects,
 chunks, embeddings and their history are rows in your Postgres. Content you add in the web app
-does not pass through an AI model.
+does not pass through your agent's model. It is still sent to the library's embedding provider,
+which turns it into the vectors that search by meaning uses.
 
 **How to do it**
 
@@ -300,7 +284,7 @@ does not pass through an AI model.
   1536-dimension vectors. Otherwise search falls back to keywords only, with no error
   ([Embedding and credentials](/engram-web-app#embedding-and-credentials)).
 - Objects added in the web app get the kind `document`. To set another kind you need
-  `engram_write`, which passes through your model.
+  `engram_write`, which passes through your agent's model.
 
 ## What this page does not cover
 

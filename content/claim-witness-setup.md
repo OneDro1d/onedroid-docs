@@ -16,8 +16,10 @@ credits, keys and kept records live.
 ## 2. Get credits
 
 Open **Account → Credits** (https://evidence.onedroid.ai/account/credits). A new account starts
-with **1,000 credits**, given once when the account is made. That is enough for 1,000 checks
-without a model, or 83 judged checks with one listed model (12 credits each). A check your credits cannot cover is refused
+with **1,000 credits**, given once when the account is made. Every check paid from credits also pays
+a seal charge of at least 1 credit, taken once its batch is anchored. So that is enough for at most
+500 checks without a model (1 credit each, plus the seal), or at most 76 judged checks with one listed
+model (12 credits each, plus the seal). A check your credits cannot cover is refused
 before anything runs:
 
 ```json
@@ -104,7 +106,9 @@ Ask your agent:
 > slot `submitted` (name `a.txt`) and slot `target` (name `b.txt`), both with the exact text
 > `hello claims`. Tell me the outcome and the record id.
 
-It should answer `SUPPORTED` and a 64-character record id, and your balance drops by 1 credit.
+It should answer `SUPPORTED` and a 64-character record id, and your balance drops by 1 credit for
+the check. Its seal charge (at least 1 credit) is taken later, once its batch is anchored, within
+about an hour.
 The arguments it sends look like this (the tool computes each file's `sha256` itself):
 
 ```json

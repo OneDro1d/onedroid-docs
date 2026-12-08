@@ -8,6 +8,8 @@ order: 45
 
 > These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/de53368/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.4, text at commit `de53368`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
+What can I do with it? See [What you can do](/indie-use-cases).
+
 OneDroid Indie is one binary, `onedroid`, free under Apache-2.0.
 
 - It records every Claude Code session on your machine as a signed, append-only record.

@@ -104,7 +104,7 @@ The claim witness is a separate OneDroid service that reads the test output the 
 it. It is experimental, off by default, and costs credits.
 
 1. Make a claim witness key at https://evidence.onedroid.ai/account/api-keys (it asks you to sign in). It starts with
-   `odk_`. A new account gets 1,000 credits once, at sign-up.
+   `odk_`. A new account starts with a credit balance, given once when the account is made.
 2. Store the key. It is read from standard input and never printed or logged:
    ```sh
    printf '%s\n' 'odk_<your key>' | onedroid claims remote key
@@ -254,8 +254,7 @@ more than 12 when its AI models cost more.
 
 **Limits.** Only the top claims are checked: by default those of high importance, at most 25 (`--max`,
 `--importance`). A witness `SUPPORTED` means the evidence shows the claim, not that it is true. The AI models that
-judge a claim rarely settle prose from the cited passages alone, so expect many "judged-silent" answers (the
-passages do not say). Pages behind a sign-in, in other
+judge a claim may answer "judged-silent" (the passages do not say). Pages behind a sign-in, in other
 languages or outside the run's source list are not read. Native Windows is not supported. Details:
 [onedroid audit](/indie-claims#b10-onedroid-audit-urlfile-lists-the-claims-a-page-or-a-file-makes-checks-the-most-important-ones-for-published-evidence-and-has-the-claim-witness-check-each-it-says-what-it-can-cost-before-anything-is-sent-and-the-records-are-private-unless-you-choose-otherwise),
 [Known limits](/indie-limits).

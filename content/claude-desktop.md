@@ -7,7 +7,7 @@ order: 33
 ---
 
 If you do not work in a terminal, this is your page. There is no command to run, nothing to
-install, and no token to keep safe. You sign in through a consent screen, the way you would
+install, and no token to paste. You sign in through a consent screen, the way you would
 connect any other app.
 
 Developers wiring Claude Code, CI, or a script want [the token route](/quickstart) instead.
@@ -49,10 +49,10 @@ Substitute the real slug, suffix included. With `myhealth-bpn1wm` that is:
 https://synapse.onedroid.ai/hub/myhealth-bpn1wm/mcp
 ```
 
-> **The slug is not optional here, and this is the mistake that costs the most time.** The
-> other URL you will see in these docs — `/agent/mcp`, with no slug — is for tokens only.
-> There is no hub in that address, so a browser sign-in has nothing to attach to. Getting
-> these two backwards is the most common wiring error we see. [Why they differ](/endpoints).
+> **The slug is not optional here.** The other URL you will see in these docs — `/agent/mcp`,
+> with no slug — is for tokens only. There is no hub in that address, so a browser sign-in
+> has nothing to attach to. Getting these two backwards is an easy wiring error.
+> [Why they differ](/endpoints).
 
 ## Add it
 
@@ -89,16 +89,16 @@ one.
 
 Worth knowing before you grant it anything:
 
-- **It acts as you.** Every call is made with your credential and recorded against your
-  name. An agent doing something on your behalf appears in the audit log as you acting
-  through an agent — not as an anonymous robot.
-- **It only reaches what your hub offers.** The connector cannot invent access. If Slack is
-  not on the hub, no amount of asking will reach Slack.
-- **It only reaches what *you* have credentialed.** Two people on one hub see the same
-  connection list and get their own data through it.
+- **It acts as you.** A call made through your connector carries your identity, with your
+  role and your credential for each connection, so an assistant acting through it is
+  attributed to you.
+- **It only reaches what your hub offers.** If Slack is not on the hub, no amount of asking
+  will reach Slack.
+- **It only reaches what *you* have credentialed.** Each person on a hub saves their own
+  credential for a connection.
 - **You can take it back.** Remove the connector in your assistant, or remove your
-  credential in **Connect → Connections**. Removing the credential stops it everywhere at
-  once, which is the bigger hammer of the two.
+  credential in **Connect → Connections**. Removing the credential removes your access to
+  that connection for every assistant you use, which is the bigger hammer of the two.
 
 ## When it goes wrong
 

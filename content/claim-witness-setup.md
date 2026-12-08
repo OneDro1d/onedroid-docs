@@ -16,18 +16,16 @@ credits, keys and kept records live.
 ## 2. Get credits
 
 Open **Account → Credits** (https://evidence.onedroid.ai/account/credits). A new account starts
-with **1,000 credits**, given once when the account is made. Every check paid from credits also pays
-a seal charge of at least 1 credit, taken once its batch is anchored. So that is enough for at most
-500 checks without a model (1 credit each, plus the seal), or at most 76 judged checks with one listed
-model (12 credits each, plus the seal). A check your credits cannot cover is refused
-before anything runs:
+with a credit balance, given once when the account is made. The page shows your balance. A check
+with no model costs 1 credit and a judged check with one listed model costs 12; a check can also
+pay a seal charge once its batch is anchored (see [Price](/claim-witness#price)). A check your
+credits cannot cover is refused before anything runs:
 
 ```json
 {"error": "insufficient_credits", "available": 0, "needed": 1}
 ```
 
-Nothing is charged or held when that happens. There is no purchase page yet: to get more credits,
-email michal@onedroid.ai.
+Nothing is charged or held when that happens. To get more credits, email michal@onedroid.ai.
 
 ## 3. Make an API key
 
@@ -38,7 +36,7 @@ Open **Account → API keys** (https://evidence.onedroid.ai/account/api-keys) an
 - **Spend limit in credits**: optional, per day, week or month. A check that would take the key
   over it is refused with `402 key_spend_limit`, and nothing is charged.
 
-There is nothing else to pick: every key can make every claim witness call.
+There is nothing else to pick.
 
 The key is shown **once**. It starts with `odk_`. Copy it into your password manager or your
 agent's secret store. The page also shows a ready-made MCP configuration with the key in it.
@@ -107,8 +105,8 @@ Ask your agent:
 > `hello claims`. Tell me the outcome and the record id.
 
 It should answer `SUPPORTED` and a 64-character record id, and your balance drops by 1 credit for
-the check. Its seal charge (at least 1 credit) is taken later, once its batch is anchored, within
-about an hour.
+the check. A seal charge, if one applies (see [Price](/claim-witness#price)), is taken later, once
+its batch is anchored.
 The arguments it sends look like this (the tool computes each file's `sha256` itself):
 
 ```json

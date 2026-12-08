@@ -8,12 +8,13 @@ order: 44.7
 
 Without an agent key, a record names the **account** whose API key sent it. With one, it also names
 **the agent**: the agent signs each request with its own key, and the witness records that
-signature in the signed record. This is optional. An agent with only an API key works exactly as
-before.
+signature in the signed record. This is optional: an agent with only an API key can still make
+checks.
 
 ## 1. Make a key (on the agent's machine)
 
-The private key stays with the agent. It is never sent to OneDroid.
+Keep the private key on the agent's machine. You add only the public line to your account (step 2),
+and a pasted private key is refused. Indie never sends the private key.
 
 - **Indie:** `onedroid claims remote agent-key init` writes `~/.config/onedroid/agent_ed25519`
   (mode `0600`) and `agent_ed25519.pub`, and prints the public line.

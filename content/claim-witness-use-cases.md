@@ -24,14 +24,14 @@ three products is on the [overview](/#start-from-your-problem).
 | **Anyone with a witness record** | [Check a record yourself, offline](#anyone-with-a-witness-record-check-it-yourself-offline) | |
 
 **What you need.** Every case except "Anyone with a witness record" needs an account, credits and an API key. [Set up](/claim-witness-setup)
-takes about 10 minutes. A new account gets 1,000 credits once, at sign-up. Reading and checking public records needs
-none of these.
+takes about 10 minutes. A new account starts with a credit balance, given once when the account is made. Reading and
+checking public records needs none of these.
 
 **What a check costs.** A check with no AI model (`tests.pass`, `quote.in-source`, `compute.figure`) costs 1 credit. A
-`judge.supports` check costs at least 12 (10, plus a run fee of 2). Every check paid from credits is also sealed: about once an hour, a batch of
-records is written to Base, a public chain, which proves when each existed. That costs a seal charge: 3 times the
-check's share of the Base chain fee, at least 1 credit, taken once the batch is written. Private records
-pay it too. A check run on your own model key pays no seal charge. The live prices are at
+`judge.supports` check costs at least 12 (10, plus a run fee of 2). Every record the witness signs goes into a batch that is
+sealed about once an hour and anchored on Base, a public chain. As the price list says, a public record sealed in a batch
+anchored on Base mainnet costs a seal charge: 3 times its exact share of the anchor's gas fee, at least 1 credit. Records
+sealed only on Base Sepolia or on OneDroid's own chain, and own-tier records, cost 0 for sealing. The live prices are at
 https://evidence.onedroid.ai/api/witness/price, readable with no key.
 
 **Words used below.** A *slot* is the name of one piece of evidence in a check, such as `log` or `source`. An
@@ -42,9 +42,9 @@ https://evidence.onedroid.ai/api/witness/price, readable with no key.
 **The problem.** "My coding agent tells me it is done and the tests pass. Sometimes they don't."
 
 **What the claim witness does about it.** It reads the test log you send and decides, with no AI model, whether the
-log shows at least one test and no failures. A failing log gets `NOT_SUPPORTED` and the names of the failing tests.
+log shows at least one test and no failures. A failing log gets `NOT_SUPPORTED`, with the names of the failing tests when the log lists them.
 
-**With Claude Code, at every turn end.** OneDroid Indie sends each test claim to the witness automatically at the end of each turn (one prompt and the agent's reply), and sends a
+**With Claude Code, at every turn end.** OneDroid Indie has an optional, experimental check, off until you turn it on. When it is on, Indie sends each test claim to the witness at the end of each turn (one prompt and the agent's reply), and in `fix` mode sends a
 claim back to the agent when the witness does not support it. Follow the
 [Indie developer case](/indie-use-cases#developer-catch-the-agent-saying-done-when-it-is-not).
 
@@ -71,14 +71,14 @@ claim back to the agent when the witness does not support it. Follow the
 | Log ends with | Answer |
 | --- | --- |
 | `===== 5 passed in 0.31s =====` | `SUPPORTED`, finding `tests-passed` |
-| `===== 1 failed, 4 passed in 0.40s =====` | `NOT_SUPPORTED`, finding `tests-failed`, the failing tests named in `failing_tests` |
+| `===== 1 failed, 4 passed in 0.40s =====` | `NOT_SUPPORTED`, finding `tests-failed`, and the failing tests the log lists in `failing_tests` |
 | `Tests: 5 passed, 5 total` (Jest's plain-text summary) | `CANNOT_WITNESS`, reason `unreadable`, no finding (`finding` is null): not a format this method reads |
 
-**What it costs.** 1 credit, plus the seal charge.
+**What it costs.** 1 credit, plus the seal charge where one applies.
 
 **Limits.**
 - The witness reads the bytes it is sent. It cannot tell whether the log is genuine: a log the agent made up is
-  read like a real one. The record says so in its `limits` field ("The log's origin was not verified.").
+  read like a real one. The record's `limits` field says "The log's origin was not verified."
 - `CANNOT_WITNESS` means the witness could not decide. It is not a finding that the claim is false.
 
 ## Product owner: a signed record of what each agent claimed
@@ -87,7 +87,7 @@ claim back to the agent when the witness does not support it. Follow the
 claimed, what the evidence showed, and which agent said it, in a form nobody can quietly edit later."
 
 **What the claim witness does about it.** Every check returns a record signed by the witness. Records are sealed in
-batches about once an hour: the record's fingerprint goes on Base, a public chain, so its time can be proven. With an
+batches about once an hour: the batch's hash goes on Base, a public chain, so the time can be read from the chain. With an
 agent key, the record also names the agent that sent the claim, not only the account. Every later action (keep,
 share, delete) gets its own signed receipt.
 
@@ -115,15 +115,16 @@ share, delete) gets its own signed receipt.
 seal and the list of actions. The offline verifier ([below](#anyone-with-a-witness-record-check-it-yourself-offline)) prints
 `PASS agent-signature: ak_…` for a signed record and a `PASS action-signature` line for each receipt.
 
-**What it costs.** The check's own price (1 credit with no model, 12 or more with models), plus the seal charge.
-Agent keys and receipts cost nothing extra.
+**What it costs.** The check's own price (1 credit with no model, 12 or more with models), plus the seal charge
+where one applies.
 
 **Limits.**
 - The record proves what was sent and what the method found, at that time. It cannot prove that the evidence is
   genuine.
 - Until the seal is anchored, the verifier shows `SKIP seal: pending` and the record's time is not yet proven.
 - A revoked agent key stops new signatures at once. Records it signed before stay valid.
-- Private is the default. A private record shows others only fingerprints until you share or publish it.
+- Private is the default. A private record's signed payload holds the outcome, finding, method and limits, and only
+  commitments (fingerprints) of the claim and the evidence, until you share or publish it.
 
 ## Knowledge worker: check an AI report against its sources
 
@@ -132,8 +133,8 @@ sentences its sources really back, without re-reading everything."
 
 **What the claim witness does about it.** You, or your agent, send one check per sentence, with the source it rests
 on. Quotes are matched word for word, with no model. Figures are recomputed from the table, with no model. Other
-sentences are read by language models, which must quote the source, and the witness checks each quote. You get one
-signed answer per sentence.
+sentences are read by language models. A chat model must quote the source, and the witness checks each quote; a
+decision model answers with probabilities and no quotes. You get one signed answer per sentence.
 
 **How to do it.**
 
@@ -183,12 +184,12 @@ signed answer per sentence.
 (only part of the sentence is backed) or `judged-silent` (the source does not say).
 
 **What it costs.** `quote.in-source` and `compute.figure` over a file: 1 credit each. `judge.supports` with one model:
-12 credits. Each check also pays the seal charge.
+12 credits. A seal charge applies where the price list says so.
 
 **Limits.**
 - `SUPPORTED` means the source you sent backs the sentence. It does not mean the source is right.
-- The models often answer `judged-silent` (`CANNOT_WITNESS`) on prose. Quote checks and figure checks carry
-  more weight. Send the passage that settles the sentence, not the whole document.
+- A model that finds the source does not say can answer `judged-silent` (`CANNOT_WITNESS`). Send the passage that
+  settles the sentence, not the whole document.
 - If the evidence looks like instructions to an AI model, it is not sent to one. The answer is `CANNOT_WITNESS` with
   finding `possible-injection`, and you pay the run fee (2 credits), not the models.
 - `compute.figure` recomputes from the cells you name. It does not check that the table is right, or that
@@ -242,7 +243,7 @@ agent trust them. They do two things:
    `NO EVIDENCE PUBLISHED`, with the witness's answers beside it. "Your questions" lists each question with the claims
    that answer it.
 6. Fix the page: publish the evidence a claim needs (a policy, a price table, a test report), reword a claim that is
-   contradicted, and run the same command again. A rerun sends nothing already answered.
+   contradicted, and run the same command again.
 7. To make the records public, run the audit with `--public`. It asks you to confirm "I confirm the claim and
    evidence use only public information, or information I am legally allowed to publish." every time.
 8. Link each public record next to its claim: `https://onedroid.ai/evidence/r/<record_id>`. Agents can add `.md`
@@ -254,8 +255,8 @@ claims that answer them. The record page shows the outcome, the method, the seal
 prove". `https://onedroid.ai/evidence/search?q=<words>` finds it by the words of its claim.
 
 **What it costs.** A default run costs at least 330 credits: 25 claims, each with a quote check (1 credit) and a judged
-claim (at least 12), plus one fresh observation of the page (5). A check that reuses an observation pays nothing for it. Each
-witness check also pays the seal charge. The audit prints its estimate first, and nothing is sent when the estimate is
+claim (at least 12), plus one fresh observation of the page (5). A check that reuses an observation pays nothing for it. A
+seal charge applies where the price list says so. The audit prints its estimate first, and nothing is sent when the estimate is
 over `--max-credits`.
 
 **Limits.**
@@ -263,7 +264,7 @@ over `--max-credits`.
 - "Not shown on these pages" means no claim the audit found answers the question. It is not a finding that you do not
   do it.
 - A public check may not hold personal data (`422 personal-data`) or an image or PDF (`422 media-not-allowed`).
-- On prose the AI models often answer `judged-silent`. Quote checks carry more weight.
+- On prose the AI models may answer `judged-silent`.
 
 ## Anyone with a witness record: check it yourself, offline
 
@@ -294,7 +295,7 @@ different program: it checks an Indie claims bundle.)
    ```
 
 4. To also read the anchor on the public chain, add a public node address for the chain (its RPC address): `--rpc base=https://mainnet.base.org` for
-   records sealed on Base (from 5 December 2026), `--rpc base-sepolia=https://sepolia.base.org` for older records
+   records sealed on Base, `--rpc base-sepolia=https://sepolia.base.org` for older records
    sealed on Base Sepolia. You can give both.
 5. For a private record that was shared with you, also give the disclosure and the evidence files:
    `--disclosure disclosure.json --evidence a.txt --evidence b.txt`. That re-runs the method on the evidence.

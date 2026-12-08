@@ -6,15 +6,14 @@ section: Dark Factory
 order: 20
 ---
 
-Synapse governs what an agent may *call*. Engram gives it memory that outlives the session.
-**Dark Factory is how the agent itself gets onto a machine** — the same skills, the same
-hooks, the same hard stops, on your laptop and on a cloud workspace, provably rather than
-by hand.
+Synapse is where an agent connects to tools. Engram is where it keeps memory between
+sessions. **Dark Factory is how the agent itself gets onto a machine** — the same skills and
+hooks, on your laptop and on a cloud workspace, installed from a record rather than by hand.
 
 It is a method, not a service. The method is a public repo:
 [`OneDro1d/dark-factory`](https://github.com/OneDro1d/dark-factory). You do not need an
-account here to use it, and nothing on this page requires a hub — though a kit is the
-usual way an agent ends up [connected to one](/setup).
+account here to use it, and nothing on this page requires a hub — though a kit can leave an
+agent [connected to one](/setup).
 
 ## The problem it solves
 
@@ -31,8 +30,8 @@ Tier 1   the generic method        public, and nobody clones it to consume it �
                                    installers FETCH it at a pinned commit
 Tier 2   your organisation layer   what your estate adds: curated skills, hooks,
                                    doctrine. Stripped to deltas, not copies
-Tier 3   one record per machine    a lockfile plus machine config. Generated,
-                                   never forked
+Tier 3   one record per machine    a lockfile plus machine config, in one repo
+                                   per person. Generated, never forked
 ```
 
 Each tier pins the one above it by commit SHA. The full model, the generator scripts and the
@@ -49,8 +48,8 @@ and reported by nothing — so it does not exist. If you want to know what an ag
 the record, not the directory listing.
 
 **A fix merged upstream changes nothing until a pin moves and an install runs.** This sounds
-obvious and is the single most common way a Dark Factory estate goes quietly wrong: the fix
-is merged, everyone believes it shipped, and no machine has it. Taking an update is a
+obvious and is one way a Dark Factory estate goes quietly wrong: the fix is merged, everyone
+believes it shipped, and no machine has it. Taking an update is a
 one-line SHA bump — which is cheap precisely so that it actually happens.
 
 ## What a kit is

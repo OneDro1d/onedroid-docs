@@ -1,22 +1,22 @@
 ---
 title: Support
 nav: Support
-description: How to get help with OneDroid Synapse, OneDroid Engram, OneDroid Argus and the Dark Factory kits — who answers, where, how fast, and what to put in a report so it is answered first time.
+description: How to get help with OneDroid Synapse, OneDroid Engram, OneDroid Argus and the Dark Factory kits — where to write, who answers, and what to put in a report.
 section: Reference
 order: 54
 ---
 
-Support for every OneDroid product comes from the people who build it. There is no ticket
-portal and no bot. This page says where to write, what to include, and what to try first.
+Support for every OneDroid product is by email and on GitHub. This page says where to write,
+what to include, and what to try first.
 
 ## Where to write
 
 | What you need | Where | Who answers |
 |---|---|---|
-| Something is broken, a question the docs did not answer, a feature you need | Email [michal@onedroid.ai](mailto:michal@onedroid.ai?subject=OneDroid%20support) | The team that builds the product. We reply within one business day. |
+| Something is broken, a question the docs did not answer, a feature you need | Email [michal@onedroid.ai](mailto:michal@onedroid.ai?subject=OneDroid%20support) | The team that builds the product. We aim to reply within one business day. |
 | A problem in the Dark Factory kits (skills, agents, hooks) | [Open an issue](https://github.com/OneDro1d/dark-factory/issues) on the kits repository | The maintainers, in the open |
 | A mistake in these docs | [Open an issue](https://github.com/OneDro1d/onedroid-docs/issues) on the docs repository, or email | The docs maintainers |
-| A security vulnerability | Email [michal@onedroid.ai](mailto:michal@onedroid.ai?subject=OneDroid%20security%20disclosure) with "security disclosure" in the subject. Do not open a public issue for it. | Handled first, before anything else in the queue |
+| A security vulnerability | Email [michal@onedroid.ai](mailto:michal@onedroid.ai?subject=OneDroid%20security%20disclosure) with "security disclosure" in the subject. Do not open a public issue for it. | We aim to read these first |
 | Running OneDroid on your own infrastructure, SSO, procurement | See [Enterprise](https://onedroid.ai/enterprise) on onedroid.ai, or email | Same team |
 
 If your mail client does not open from the links, the address is **michal@onedroid.ai**.
@@ -35,8 +35,8 @@ majority of them:
 
 ## What to put in a report
 
-Every Synapse response carries an `X-Correlation-Id` header. Quote it: it lets us find the
-exact request in the hub's audit log without asking you for anything else.
+Every Synapse response carries an `X-Correlation-Id` header. Quote it, so that we can look up
+the exact request.
 
 - **Product**: Synapse, Engram, OneDroid Argus, or a kit, and the version if you have one.
 - **The correlation id** from the response, or the time in UTC if you do not have it.
@@ -49,8 +49,8 @@ exact request in the hub's audit log without asking you for anything else.
 
 ## What we will not ask for
 
-Your credentials for a connected service. Synapse holds those on your behalf; nothing in a
-support exchange needs them, and we will not ask you to send one.
+Do not send us your credentials for a connected service. Nothing in a support exchange needs
+them.
 
 ## Terms and privacy
 

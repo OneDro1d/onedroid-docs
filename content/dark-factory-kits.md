@@ -19,8 +19,8 @@ commands.** The whole of the setup is one sentence typed into Claude Code; every
 about what has to be true first.
 
 Three things must be on the machine you are setting up: **Claude Code**, **git**, and the
-**GitHub CLI** (`gh`), signed in to an account that can see the kit. `jq` and `python3` come with
-most systems and the installer tells you if they are missing.
+**GitHub CLI** (`gh`), signed in to an account that can see the kit. You also need `jq`, `bash` and
+`python3`; the check below lists any that are missing.
 
 Rather than checking by hand, open Claude Code on that machine and ask it:
 
@@ -79,7 +79,7 @@ works, while an organisation needs repo-creation rights there.
 
 These are the ones worth knowing in advance, because each presents as something else.
 
-**A 404 usually means the wrong identity, not a missing repo.** If your estates use different
+**A 404 often means the wrong identity, not a missing repo.** If your estates use different
 GitHub logins, a repo you know exists comes back as *"repository not found"* when `gh` is
 authenticated as the other account. When a repo you are certain about 404s, check
 `gh auth status` before you believe the repo is gone. `gh auth switch` moves between accounts.

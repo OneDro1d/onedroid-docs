@@ -13,22 +13,23 @@ stored.
 
 Words used below: a **library** holds a team's or a project's memory. A **namespace** is a subject
 area inside a library; the tools call it a `collection`. An **object** is one note, decision or
-runbook in a namespace.
+runbook in a namespace. Search returns **chunks**: the sections of an object.
 
 ## Start from your problem
 
-Find your role, then follow the one link. The last column says when another page fits better. The
+Find your role and your problem, then follow its link. The last column says when another case fits better. The
 table for all three products is on the [overview](/#start-from-your-problem).
 
 | You are | What you want | Use this instead when |
 |---|---|---|
-| **Software developer** | [An agent that remembers decisions between sessions](#developer-an-agent-that-remembers-decisions-between-sessions) | Your problem is an agent that says "done" when it is not: [Indie](/indie-use-cases#software-developer-catch-the-agent-saying-done-when-it-is-not). |
-| **Product owner** | [See who changed agent memory, and undo a bad change](#product-owner-see-who-changed-agent-memory-and-undo-a-bad-change) | You need a record of what agents claimed: [Indie](/indie-use-cases#product-owner-a-record-of-agent-work-that-someone-else-can-check). |
+| **Developer** | [An agent that remembers decisions between sessions](#developer-an-agent-that-remembers-decisions-between-sessions) | Your problem is an agent that says "done" when it is not: [Indie: catch the agent saying done when it is not](/indie-use-cases#developer-catch-the-agent-saying-done-when-it-is-not). |
+| **Product owner** | [See who changed agent memory, and undo a bad change](#product-owner-see-who-changed-agent-memory-and-undo-a-bad-change) | You need a record of what agents claimed: [Indie: a record of agent work that someone else can check](/indie-use-cases#product-owner-a-record-of-agent-work-that-someone-else-can-check). |
 | **Knowledge worker** | Check an AI report: Engram does not do this. Use the [claim witness](/claim-witness-use-cases#knowledge-worker-check-an-ai-report-against-its-sources). | |
-| **Agent builder** | [Answer from today's version of a page](#agent-builder-answer-from-todays-version-of-a-page) | You write the site and want agents to be able to check it: [claim witness](/claim-witness-use-cases#content-manager-write-so-agents-can-check-you). |
-| **Team lead** | [One shared memory, with permissions per team](#team-lead-one-shared-memory-with-permissions-per-team) | You want the same agent checks for every developer: [Indie](/indie-use-cases#team-lead-the-same-checks-for-every-developer-on-a-repository). |
-| **Security lead** | [Agent memory in a Postgres you own](#security-lead-agent-memory-in-a-postgres-you-own) | You want to stop your own keys reaching the model: [Indie](/indie-use-cases#security-lead-refuse-your-own-keys-before-the-model-sees-them). |
+| **Agent builder** | [Answer from today's version of a page](#agent-builder-answer-from-todays-version-of-a-page) | You write the site and want agents to be able to check it: [claim witness: write so agents can check you](/claim-witness-use-cases#content-manager-write-so-agents-can-check-you). |
+| **Team lead** | [One shared memory, with permissions per team](#team-lead-one-shared-memory-with-permissions-per-team) | You want the same agent checks for every developer: [Indie: the same checks for every developer on a repository](/indie-use-cases#team-lead-the-same-checks-for-every-developer-on-a-repository). |
+| **Security lead** | [Agent memory in a Postgres you own](#security-lead-agent-memory-in-a-postgres-you-own) | You want to stop your own keys reaching the model: [Indie: refuse your own keys before the model sees them](/indie-use-cases#security-lead-refuse-your-own-keys-before-the-model-sees-them). |
 
+Engram does not check whether what an agent says is true: see
 [What this page does not cover](#what-this-page-does-not-cover).
 
 ## Developer: an agent that remembers decisions between sessions
@@ -39,9 +40,9 @@ explain the same choices again, and on my other machine it knows nothing at all.
 **What Engram does about it.** The agent writes each decision to Engram once. Any later session,
 on any machine and with any MCP client, finds it again with a search by meaning.
 
-**How to do it**
+**How to do it.**
 
-1. Make a place to write into, in the web app. Sign in at **https://engram.onedroid.ai**. Open the
+1. In the web app, create a library and a namespace to write into. Sign in at **https://engram.onedroid.ai**. Open the
    library switcher and choose **Create Library** (a name is enough). Select that library, open
    **Namespaces**, choose **Create** and name it `product-decisions`
    ([Libraries](/engram-web-app#libraries), [Namespaces](/engram-web-app#namespaces)).
@@ -82,7 +83,7 @@ on any machine and with any MCP client, finds it again with a search by meaning.
                          collection: "product-decisions"
    ```
 
-**How you know it worked**
+**How you know it worked.**
 
 - The `engram_write` response shows `embedded_count` equal to `chunk_count`. That means every
   part of the object can be found by meaning, straight away.
@@ -93,14 +94,14 @@ on any machine and with any MCP client, finds it again with a search by meaning.
   from in `source`: `search`, `graph` or `both`. The response shows `graph_contributed: true` when
   the links changed the result.
 
-**Limits**
+**Limits.**
 
-- When the token expires, every call answers **HTTP 401** `Unauthorized`. Create a new library
+- When the token expires, every call fails with **HTTP 401** (see step 3). Create a new library
   token and put it in your client.
 - Results are sections, not whole objects, so one object can appear several times.
   Use `engram_read` with the `document_id` to get the whole object.
 - An empty result is not an error. `{"results": [], "total_results": 0}` means "nothing matched".
-  It also comes back when the namespace is empty. A misspelt namespace, by contrast, fails loudly
+  The same answer comes back when the namespace is empty. A misspelt namespace, by contrast, fails loudly
   with `collection "…" not found`.
 - If every result shows `vector_score: 0`, search has fallen back to keywords only, without a
   warning ([Searching it back](/engram-usage#searching-it-back)).
@@ -119,7 +120,7 @@ the way."
 You can compare two versions and restore an old one. A restore is itself a new version, so
 nothing is lost.
 
-**How to do it**
+**How to do it.**
 
 1. List the versions, newest first:
    ```
@@ -136,7 +137,7 @@ nothing is lost.
    engram_restore   object_id: "<the object's id>"   commit_sha: "<the good sha>"
    ```
 
-**How you know it worked**
+**How you know it worked.**
 
 - `engram_diff` shows the changed lines. Lines starting `-` were removed and lines starting `+`
   were added.
@@ -144,14 +145,15 @@ nothing is lost.
   `restore: <title> to <short sha>`, and the bad version is still listed below it.
 - `engram_read` returns the restored content, and `engram_search` finds the restored text.
 
-**Limits**
+**Limits.**
 
 - History covers changes to an object. Deleting an object (`engram_delete`) or a namespace
   (`engram_delete_namespace`) cannot be undone through the tools.
 - If an object had no history, Engram first saves its current content as a `baseline:` version,
   so there is always something to go back to.
 - For an audit trail of tool calls beside Engram's own history, reach Engram through a
-  [Synapse hub](/connections). Its calls are then governed and audited with your other tools.
+  [Synapse hub](/connections) (OneDroid's gateway to your tools). Every Engram call then goes through the hub and
+  is logged with your other tools.
 
 ## Agent builder: answer from today’s version of a page
 
@@ -161,7 +163,7 @@ ago. I want them to use what the page says today."
 **What Engram does about it.** Engram fetches a web page into a namespace, converts it to
 markdown, and fetches it again on a schedule. Agents search it like any other object.
 
-**How to do it**
+**How to do it.**
 
 1. In the web app, open the namespace and choose **Register Link**. Enter an `https://` address
    and an interval: 5 minutes, 15 minutes, 1 hour (the default), 6 hours or 24 hours. An agent
@@ -172,16 +174,16 @@ markdown, and fetches it again on a schedule. Agents search it like any other ob
    `fetch_interval_seconds` defaults to 3600 and must be at least 300.
 2. Have your agents search that namespace with `engram_search`.
 
-**How you know it worked**
+**How you know it worked.**
 
 - The link's card in the namespace moves from `pending` to `active`. It shows when the page was
   last fetched, the failure count, and whether the fetched object exists yet.
 
-**Limits**
+**Limits.**
 
 - Only `https://` addresses. `http://` is refused, and internal or private addresses are refused
   when the fetch runs.
-- No tool removes a link. Use the bin on the link card in the web app. Deleting a link also
+- No tool removes a link. Use the delete (bin) icon on the link card in the web app. Deleting a link also
   deletes the object it created.
 - A link in `failed` or `disabled` shows the error and a **Re-enable** button
   ([External links](/engram-web-app#external-links)).
@@ -197,7 +199,7 @@ they all use. Some may only read it, and an agent's key must not reach everythin
 people, by email. Each group gets `read` or `read-write` on the library. Each agent gets a
 **library token**, which reaches that one library and nothing else.
 
-**How to do it**
+**How to do it.**
 
 1. Create a group. You become its first owner:
    ```
@@ -217,23 +219,23 @@ people, by email. Each group gets `read` or `read-write` on the library. Each ag
    ```
    engram_create_token   name: "ci-pipeline"   library_id: "<library id>"   role: "read"
    ```
-   Without `role`, the token gets the role `owner`. Give `role: "read"` to an agent that should
-   only read. Keep the token's `id` from the response. You need it to revoke the token. The token
+   If you leave out `role`, the token gets the role `owner`, so always set it: `read` for an agent
+   that should only read. Keep the token's `id` from the response. You need it to revoke the token. The token
    expires after 30 days unless you set `expires_in_days`.
 
 In the web app the same steps are on **Sharing**: **New Access Group**, add members by email,
 then **Share this library → Grant access** ([Sharing](/engram-web-app#sharing)).
 
-**How you know it worked**
+**How you know it worked.**
 
 - `engram_list_library_grants   library_id: "<library id>"` lists the group with its role and
   member count. A library shared with nobody returns `[]`.
 - Through a library token, `engram_list_libraries` returns only that library. Naming a namespace
   in any other library answers `collection "…" not found`.
 
-**Limits**
+**Limits.**
 
-- Engram access groups and Synapse groups are separate systems. Membership of one grants
+- Engram access groups and Synapse groups (the user groups of OneDroid's gateway) are separate systems. Membership of one grants
   nothing in the other.
 - Only the library's owner can change sharing.
 - `engram_revoke_library_grant` and token revocation take effect on the next request.
@@ -254,32 +256,33 @@ chunks, embeddings and their history are rows in your Postgres. Content you add 
 does not pass through your agent's model. It is still sent to the library's embedding provider,
 which turns it into the vectors that search by meaning uses.
 
-**How to do it**
+**How to do it.**
 
 1. Make sure your Postgres has the **pgvector** extension available. Engram enables it at
-   registration, along with `uuid-ossp`. Postgres 16 is what OneDroid develops and tests against.
+   registration, along with `uuid-ossp`. OneDroid develops and tests against Postgres 16.
 2. In the web app, open **Settings → Database** and choose **Switch to BYOD**.
 3. Get a connection string. On Supabase: your project → **Connect** → **Transaction pooler** →
-   type **URI**. Neon or any PostgreSQL 15+ also works.
+   type **URI**. Neon, or any other Postgres 15 or newer, also works.
 4. Paste the string, and type the database password separately. It replaces `[YOUR-PASSWORD]`.
 5. Choose **Test Connection**. Once it succeeds, register the database with the button that
    appears.
 6. For sensitive material, add objects in the web app (namespace → **Add Object**), not with
    `engram_write`.
 
-**How you know it worked**
+**How you know it worked.**
 
 - **Test Connection** reports `Connected (pgvector OK)`. `Connected (pgvector missing!)` means
   the extension is not available.
-- The **Database** page shows the mode as BYOD rather than managed.
+- The **Database** page shows the mode as BYOD (your own database) rather than
+  managed (OneDroid's).
 - Your namespaces and objects can be read with SQL in your own database.
 
-**Limits**
+**Limits.**
 
 - The **library registry** (which libraries exist and who belongs to them) stays in the OneDroid
   platform database, not yours ([Bring your own database](/engram#bring-your-own-database)).
-- Schema changes are applied when you register, not afterwards. Registering again is idempotent
-  and brings the schema up to date.
+- Engram creates and updates its tables in your database when you register, not afterwards.
+  Registering again is safe and brings the tables up to date.
 - Embeddings are stored as `vector(1536)`. If you use your own embedding model, it must produce
   1536-dimension vectors. Otherwise search falls back to keywords only, with no error
   ([Embedding and credentials](/engram-web-app#embedding-and-credentials)).
@@ -296,6 +299,9 @@ an agent says is true.
   signed `SUPPORTED`, `NOT_SUPPORTED` or `CANNOT_WITNESS` record. For Claude Code sessions,
   [OneDroid Indie](/indie-use-cases) records what the agent did and turns what it said into claims you can
   check.
-- **Every tool and argument:** [Engram tool reference](/engram-tools). **Every screen:**
-  [The Engram web app](/engram-web-app). **Connecting and known issues:**
-  [Using Engram](/engram-usage).
+
+## See also
+
+- [Engram tool reference](/engram-tools): every tool and argument.
+- [The Engram web app](/engram-web-app): every screen.
+- [Using Engram](/engram-usage): connecting, and known issues.

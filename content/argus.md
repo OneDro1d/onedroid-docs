@@ -27,7 +27,7 @@ the running system with nothing mocked. Four things differ:
   verdict, and cannot read a scenario's expected values ([the holdout](#the-holdout)).
 - **Load and continuous runs come with it.** The same scenarios run under load against a
   message broker or an HTTP target ([Load testing](/argus-tester-guide#load-testing)), and on a
-  schedule ([the two modes](#the-two-modes)).
+  schedule ([the two ways to start a run](#the-two-ways-to-start-a-run)).
 
 ## Why it exists
 
@@ -262,7 +262,7 @@ These pages describe Argus v0.3.77. Each note below links to the section that ha
 - **A least-privilege AMQP load login, and metrics retention** (v0.3.53): `queues.load` sets the
   queue name prefix, and `observability.pushgateway.group_retention` limits how long a run's
   metrics stay. See [Load testing](/argus-tester-guide#load-testing) and
-  [How long a run's metrics are kept](/argus-tester-guide#how-long-a-runs-metrics-are-kept-v0353-or-later).
+  [How long a run's metrics are kept](/argus-tester-guide#how-long-a-run39s-metrics-are-kept-v0353-or-later).
 - **`argus doctor`** (v0.3.53): a working cloud tester no longer fails, and `sut-reachable` tells a
   fresh reading from a stale one. See the [Quickstart](/argus-quickstart#4-prove-read-access-before-wiring-anything-else).
 - **Proof page** (v0.3.53): certified releases first, filters and search, and an **Anchored** filter

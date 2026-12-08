@@ -111,7 +111,23 @@ single test. See **[Ledger and certificates](/argus-ledger)**.
 
 ## What changed recently
 
-These pages describe Argus v0.3.77. Each note below links to the section that has the detail.
+These pages describe Argus v0.3.78. Each note below links to the section that has the detail.
+
+- **Named sign-in identities, and Clerk values per tier** (v0.3.78):
+  - Update the executor first. An older executor ignores the new `identities:` block.
+  - A config can declare named Clerk users under a top-level `identities:` block. A check writes
+    `${identity.<name>}` where the application wants the token. A new type, `clerk_session_frontend`,
+    signs in through Clerk's Frontend API on development instances only. See
+    [Testing a system behind Clerk](/argus-tester-guide#testing-a-system-behind-clerk-v0372-or-later).
+  - On k3d and managed Kubernetes, Clerk values reach the executor only through
+    `argus secrets set --key <NAME> … --restart`. A Clerk value in `.env` is ignored, with a warning.
+    Docker compose keeps `.env`. `argus secrets set` now asks for the value with a hidden prompt.
+  - Before each run, every Clerk user in the config must have its values set and must sign in. A gap
+    stops the whole run before its first check, with one message.
+  - Fix: `type: clerk_session` got a `415` from Clerk when it asked for the token, so every check that
+    used it ended `error`. It now works.
+  - A Playwright run that dies before it writes its report now ends `error`, not `failed`.
+  - `report_note` now shows in the `argus run` output for any report note, not only one from stage 1.
 
 - **Name what a check tests, and see it on a Coverage tab** (v0.3.77):
   - A check can carry `- **Covers**: R4.1 Data export, Login page` in its `## Metadata`: the requirements, parts

@@ -104,7 +104,7 @@ The claim witness is a separate OneDroid service that reads the test output the 
 it. It is experimental, off by default, and costs credits.
 
 1. Make a claim witness key at https://evidence.onedroid.ai/account/api-keys (it asks you to sign in). It starts with
-   `odk_`. A new account starts with a credit balance, given once when the account is made.
+   `odk_`. A new account starts with 1,000 credits, given once when the account is made.
 2. Store the key. It is read from standard input and never printed or logged:
    ```sh
    printf '%s\n' 'odk_<your key>' | onedroid claims remote key

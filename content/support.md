@@ -13,7 +13,7 @@ what to include, and what to try first.
 
 | What you need | Where | Who answers |
 |---|---|---|
-| Something is broken, a question the docs did not answer, a feature you need | Email [michal@onedroid.ai](mailto:michal@onedroid.ai?subject=OneDroid%20support) | The team that builds the product. We aim to reply within one business day. |
+| Something is broken, a question the docs did not answer, a feature you need | Email [michal@onedroid.ai](mailto:michal@onedroid.ai?subject=OneDroid%20support) | OneDroid. |
 | A problem in the Dark Factory kits (skills, agents, hooks) | [Open an issue](https://github.com/OneDro1d/dark-factory/issues) on the kits repository | The maintainers, in the open |
 | A mistake in these docs | [Open an issue](https://github.com/OneDro1d/onedroid-docs/issues) on the docs repository, or email | The docs maintainers |
 | A security vulnerability | Email [michal@onedroid.ai](mailto:michal@onedroid.ai?subject=OneDroid%20security%20disclosure) with "security disclosure" in the subject. Do not open a public issue for it. | We aim to read these first |

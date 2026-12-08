@@ -87,7 +87,7 @@ every method with its slots, parameters and limits.
 
 ## Price
 
-Credits pay for checks. 1 credit is US$0.001. A new account starts with a credit balance, given once
+Credits pay for checks. 1 credit is US$0.001. A new account starts with 1,000 credits, given once
 when the account is made; to get more, email michal@onedroid.ai. You can
 also save your own OpenRouter key on the account's Model key page
 (https://evidence.onedroid.ai/account/model-key): when your credits cannot cover a judged check,

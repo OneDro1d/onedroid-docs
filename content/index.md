@@ -57,7 +57,7 @@ something else.
 OneDroid Argus is end-to-end testing for AI-written code. You describe checks as scenario
 files, and the runner executes them next to your system: HTTP, database state, message flow,
 log lines, load and the web UI. In the builder and tester method, a separate tester writes the
-tests and the builder never sees them.
+tests, and the builder's credential cannot read them.
 
 [What OneDroid Argus is](/argus) · [Set up a tester and a builder](/argus-session-setup) ·
 [Quickstart](/argus-quickstart) · [Tester guide](/argus-tester-guide) ·

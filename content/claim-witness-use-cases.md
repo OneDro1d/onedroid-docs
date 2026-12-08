@@ -24,7 +24,7 @@ three products is on the [overview](/#start-from-your-problem).
 | **Anyone with a witness record** | [Check a record yourself, offline](#anyone-with-a-witness-record-check-it-yourself-offline) | |
 
 **What you need.** Every case except "Anyone with a witness record" needs an account, credits and an API key. [Set up](/claim-witness-setup)
-takes about 10 minutes. A new account starts with a credit balance, given once when the account is made. Reading and
+takes about 10 minutes. A new account starts with 1,000 credits, given once when the account is made. Reading and
 checking public records needs none of these.
 
 **What a check costs.** A check with no AI model (`tests.pass`, `quote.in-source`, `compute.figure`) costs 1 credit. A

@@ -16,7 +16,7 @@ credits, keys and kept records live.
 ## 2. Get credits
 
 Open **Account → Credits** (https://evidence.onedroid.ai/account/credits). A new account starts
-with a credit balance, given once when the account is made. The page shows your balance. A check
+with **1,000 credits**, given once when the account is made. The page shows your balance. A check
 with no model costs 1 credit and a judged check with one listed model costs 12; a check can also
 pay a seal charge once its batch is anchored (see [Price](/claim-witness#price)). A check your
 credits cannot cover is refused before anything runs:

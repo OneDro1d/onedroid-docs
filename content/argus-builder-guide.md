@@ -16,15 +16,16 @@ the token table; the steps for your side are under
 
 ## Read this first: the holdout
 
-You will not be shown the scenarios, or what they expect. This is deliberate, and it is
-enforced twice, not once — so do not go looking for a workaround to either:
+You will not be shown the scenarios, or what they expect. This is deliberate, and it rests on
+two things — so do not go looking for a workaround to either:
 
 1. **Your credential can't reach author-scoped commands.** A runner token gets
    `not permitted for the product scope` from anything that would read scenario content —
-   `list-scenarios`, `read-scenario` — naming exactly which token it needed instead
-   (`ARGUS_EXECUTOR_SECRET`, formerly `ARGUS_AUTHOR_TOKEN`). This isn't a UI restriction; it's checked at the protocol layer.
-2. **Your own environment never holds a copy.** Scenarios live in the tester's folder and the
-   control plane's catalog — never in yours, even transiently. If you can see a scenario file
+   `list-scenarios`, `read-scenario` — and the answer names which token it needed instead
+   (`ARGUS_EXECUTOR_SECRET`, formerly `ARGUS_AUTHOR_TOKEN`). The refusal comes from the command
+   itself, not from the screen.
+2. **Your own environment is not given a copy.** Scenarios live in the tester's folder and the
+   control plane's catalog, not in yours. If you can see a scenario file
    on disk, something is misconfigured; say so rather than reading it.
 
 If you find yourself asking "what does this scenario actually check" — stop. That question
@@ -51,9 +52,8 @@ If you were given a runner id, you are on the first path.
 3. Check it: your tool list should show **only** `runner_*` tools. If it shows `author_*` tools,
    the token is the wrong kind: stop and say so.
 
-⛔ **Never use the Authenticate / sign-in button your MCP client offers for Argus.** A browser
-sign-in can grant a broader scope than a builder may hold. If the tools don't load, the fix is
-the token, not a sign-in.
+⛔ **Never use the Authenticate / sign-in button your MCP client offers for Argus.** The builder
+token is the connection. If the tools don't load, the fix is the token, not a sign-in.
 
 ### The tools
 

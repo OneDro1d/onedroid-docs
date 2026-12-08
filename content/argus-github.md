@@ -40,9 +40,8 @@ the run.
 | the run was cancelled | cancelled |
 | no result 3 hours after the deployment | timed out, saying there is no verdict |
 
-The check shows the verdict, the counts and a link to the run's report in Argus. It never shows a
-check's name, a failure reason or anything your system answered, because everyone who can see the
-commit can read a check, and that is usually more people than may read the report.
+The check shows the verdict, the counts and a link to the run's report in Argus. Everyone who can
+see the commit can read a check, and that is usually more people than may read the report.
 
 These start nothing: a push, a pull request, a merge, a deployment that failed or is still running,
 a deployment to an environment that is not linked.
@@ -56,11 +55,10 @@ For the Argus that OneDroid hosts, the app is **onedroid-argus**:
 
 Pick the organization or user that owns the repository, then choose all repositories or only the
 ones you will link. On an organization only an owner can install; anyone else gets a "request"
-button that asks the owners. Any GitHub account can install it.
+button that asks the owners.
 
-Installing starts nothing and reads no code. The app asks for three repository permissions and
-nothing else: **Checks: read and write**, **Deployments: read** and **Metadata: read**. It never
-reads code, and nothing runs until a workspace owner links a repository in Argus.
+Installing starts nothing: nothing runs until a workspace owner links a repository in Argus. GitHub
+lists the permissions the app asks for on the install screen. Read them there before you accept.
 
 ## Link a repository (the workspace owner)
 
@@ -82,7 +80,7 @@ access** to the repository on GitHub, and an Argus instance in your workspace to
    `Argus / ` followed by the environment name appeared on the commit.
 3. Press **Connect with GitHub**. GitHub asks you to authorize the Argus app. Argus uses that answer
    once, to check that you may use the installation and that you have push or admin access to the
-   repository, and does not keep it.
+   repository.
 4. You come back to the same page and the link is listed.
 
 Only the workspace owner, signed in on the website, can add or remove a link. Everyone in the

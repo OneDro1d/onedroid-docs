@@ -6,27 +6,35 @@ section: Argus
 order: 14
 ---
 
-A green test run is a claim. The Ledger turns it into evidence. Argus writes each step of a
-certification to a blockchain as it happens: what was being certified, the sealed set of tests,
-the verdict, and the moment the tests were revealed. Anyone can then check, with no Argus account
-and without seeing a single test, that:
+A green test run is a claim. The Ledger anchors it on a chain so that anyone can check how it
+was recorded. Argus writes each step of a certification to a chain as it happens: what was being
+certified, the sealed set of tests, the verdict, and the moment the tests were revealed. Anyone
+can then check, with no Argus account and without seeing a single test, that:
 
-- **the tests existed, sealed, before the run.** Nobody could have written them to fit the result.
-- **the verdict was recorded against exactly those tests**, and has not changed since.
-- **the tests stayed hidden until the result was in.** The reveal is itself recorded, so a leak
-  cannot be backdated.
+- **the tests were sealed before the run.** The sealed set is anchored as version 2, before any run against it.
+- **the verdict was anchored against those tests.** A certificate whose verdict, tallies, set hash,
+  artifact digest or time was edited afterwards fails the check.
+- **a reveal is recorded.** Once the tests are revealed, that fact is anchored too.
 
-Be precise about what that proves. The chain proves **priority**: when each piece existed and that
-it has not changed since. It does not prove **custody**: that nobody showed the tests to the
-builder in between. Custody is what the [holdout](/argus#the-holdout) enforces. The builder,
-whether a person or an AI agent, gets a credential that cannot read a test and an environment that
-never holds one. Together they make a verdict worth checking: tests the builder could not have seen,
-fixed before the build was judged, and a result that cannot be quietly rewritten.
+Be precise about what that proves. The chain proves **priority**: an anchor proves a statement
+existed no later than its block. It does not prove **custody**: that nobody showed the tests to the
+builder in between. Custody is what the [holdout](/argus#the-holdout) is for. The builder,
+whether a person or an AI agent, gets a credential that cannot read a test, and the tests are kept
+in the tester's environment. Together they make a verdict worth checking.
+
+## What the chain does not prove
+
+The runner is open source and evaluates the sealed checks itself, on the machine where it runs.
+The control plane signs and anchors what the runner reports, and does not re-run the checks. So a
+modified runner could report passes it did not earn, and the certificate would still be anchored and
+would still verify. Decoy checks, which are meant to catch such a runner, are not implemented yet.
+Treat a certificate as a signed, anchored statement by the runner's operator and the control plane,
+not as proof that nobody tampered with the runner.
 
 ## What goes on chain
 
-Only ids, hashes, digests, counts and the verdict. **Never a scenario, an expected value, an
-observed value, a workspace, an instance or a host.**
+Only ids, hashes, digests, counts and the verdict, never a scenario: a certificate is proof
+without the tests.
 
 | Record | Written when | What it carries |
 |---|---|---|
@@ -43,8 +51,7 @@ versions. Run results are separate, one record per run.
 
 Each Argus environment is configured with its chains. On an Ethereum-style chain every record is
 a transaction you can open. On **Bitcoin via OpenTimestamps**, only a hash is timestamped. It shows
-*Pending Bitcoin confirmation* until a Bitcoin block includes it, usually within a few hours, and
-then *Bitcoin block N*.
+*Pending Bitcoin confirmation* until a Bitcoin block includes it, and then *Bitcoin block N*.
 
 The Argus dev environment has three:
 
@@ -90,8 +97,7 @@ anchored and certification runs.
 **Runs that could not be anchored.** This section appears only when there is something in it: a
 run that finished but whose result did not land on every chain it was meant for, with the reason
 and the transactions that did land. Argus retries a run-result write that was interrupted. A run
-listed here has ended failed and is not retried. A run is never shown as anchored when it only
-partly is. A **verdict** that failed on one chain is a different case, and is retried: see step 5
+listed here has ended failed and is not retried. A **verdict** that failed on one chain is a different case, and is retried: see step 5
 under "For AI agents".
 
 ## For AI agents: certify a build
@@ -157,16 +163,15 @@ The order matters, and each step is refused by name if you skip one:
    `author_get_reveal` with `instance_id` and `run_id` returns the full reveal document: the
    sealed scenarios, their Merkle proofs, the per-scenario verdicts and the commands to replay
    them. The first call also anchors the reveal. If that anchor cannot be written, the reveal is
-   refused. The seal is never broken off the record.
+   refused.
 
 **Read the ledger.** `author_get_ledger_settings` (which chains get which records) and
 `author_list_ledger_anchors` (every anchor, newest first. Filter with `kind`: `commitment`,
 `set`, `verdict`, `reveal` or `run`. Page with `before` set to the previous call's
 `next_before`). The answer also carries `verdict_anchor_failures` (the newest 20): each run
 whose verdict failed to anchor on a chain, with `retrying`, `retry_until` and, once `retrying`
-is false, the reason in `error`. Both are read-only. **No agent can change a ledger setting or write to a chain
-directly.** Records are written by Argus as a side effect of the steps above, and settings are
-changed by the workspace owner on the Proof page.
+is false, the reason in `error`. Both are read-only. Records are written by Argus as a side effect
+of the steps above, and settings are changed by the workspace owner on the Proof page.
 
 ## For anyone: check a certificate
 
@@ -203,8 +208,8 @@ run's verdict anchors is `VERIFIED`. A reveal also carries `current_receipts` be
 bytes: an OpenTimestamps receipt that was pending when the reveal was assembled and a Bitcoin
 block has attested since. `anchor verify` uses the current receipt and says so on that line.
 `replay` runs one revealed scenario against a
-system **you deployed yourself** from the certified artefact, so you can see the verdict hold
-without trusting anyone's environment.
+system **you deployed yourself** from the certified artefact, and compares your outcome with the
+verdict the reveal declares.
 
 ## Where to go next
 

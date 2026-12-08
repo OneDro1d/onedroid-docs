@@ -16,8 +16,8 @@ Every app you test with Argus gets **two agent sessions**, and they must stay se
 | Its Argus credential | an **author token** | a **builder token** |
 
 **Why two:** the builder is judged by checks it cannot see. That's the
-[holdout](/argus): it has to make the app work, not make a known list of checks pass. So the
-checks must never be on the builder's disk, even briefly. **Run the tester in its own
+[holdout](/argus): it has to make the app work, not make a known list of checks pass. So keep the
+checks off the builder's disk, even briefly. **Run the tester in its own
 workspace or machine**, not as a second session next to the builder.
 
 ## The order
@@ -62,7 +62,7 @@ be treated as leaked.
   Microsoft; a test environment, so keep production data out of it). Create the workspace on the
   **Settings → My workspaces** page (**Create workspace**); everything for that app (instances, checks, runs, tokens) lives in it.
 - A cluster where the app's execution plane will run, ideally where the app lives. The execution
-  plane only needs outbound HTTPS to your app and to the control plane
+  plane connects out only: it needs no inbound route
   ([Installing into a Kubernetes cluster](/argus-tester-guide#installing-into-a-kubernetes-cluster)).
 - The `argus` CLI in the tester's environment ([Quickstart](/argus-quickstart#1-get-the-argus-cli)).
 
@@ -70,7 +70,7 @@ be treated as leaked.
 
 1. **Give it its own environment**: a workspace or machine that the builder does not share,
    with `kubectl` access to the cluster the execution plane goes in. It creates one namespace
-   there, `argus-inst-<instance-id>`, and nothing else.
+   there, `argus-inst-<instance-id>`.
 2. **Mint its author token.** In the Argus app, switch to the app's workspace, open **Settings → API Tokens**,
    and choose **Generate author token**, bound to that workspace. Set it as the environment variable
    `ARGUS_CP_AUTHOR_TOKEN` in the tester's environment yourself (a CLI at v0.3.39 or earlier reads

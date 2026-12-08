@@ -361,7 +361,7 @@ affected: they do not live in the pod.
 - **You cannot change a volume's class or size after it is bound.** Onboarding again with a
   different class is refused, and the message names both classes and the two ways out. The
   Pushgateway saves about once a minute, so a node crash can lose up to a minute of metrics.
-- **Teardown** of an instance never deletes anything outside the instance's own namespace.
+- **Teardown** of an instance deletes its own namespace, `argus-inst-<instance-id>`.
 
 ### Reading an environment's shared Loki (v0.3.74 or later)
 
@@ -630,8 +630,6 @@ targets:
   system. The message names a stage and a status, never a key or a token. `argus validate-config` also
   refuses a missing `secret_key_env` or `user_id_env`, a value written where a name belongs, and a
   variable that is unset.
-- **Never printed.** The secret key and the token appear in no log, report field or file in the
-  results directory.
 - **Limits.** The token is checked per scenario (per step in a ramp), not per request inside one JMeter
   plan. A single scenario or load step that runs longer than the token lives sends an expired token and
   gets 401s: use a `jwt_template` with a longer lifetime. A killed executor cannot revoke its session,
@@ -689,7 +687,6 @@ A chain `http` step then sends the token, for example as a cookie:
   with any is not valid. Add `--clerk-values-later` to list them without counting them, when the
   values will reach the executor after onboarding. `argus doctor` gives them their own line.
   `argus upgrade --apply` prints the `argus secrets set` lines.
-- **Never printed.** The secret key and every token of the run are removed from every report field.
 - **Limits.** `clerk_session_frontend` does not support production Clerk instances. A token is not
   filled in a URL, in a load check, or in a chain step that is not `http`.
 

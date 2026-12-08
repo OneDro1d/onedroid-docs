@@ -20,8 +20,9 @@ answers, skip to the explanation below it. If not, install it from a GitHub rele
 **No operator yet?** The runner and the CLI are open source. Build the CLI from
 [github.com/OneDro1d/argus-runner](https://github.com/OneDro1d/argus-runner) with
 `go build -o argus ./cmd/argus`, or pull the public image `ghcr.io/onedro1d/argus-runner:main`. That
-build has every command this page uses (`cloud-login`, `doctor`, `preflight`, `cloud-create-workspace`,
-`render-k8s`, `certificate`); it refuses only `serve --mode control`, which is the hosted part. Then skip to
+build has the commands this page uses (`cloud-login`, `doctor`, `preflight`, `cloud-create-workspace`,
+`render-k8s`, `certificate`). It does not include the hosted control plane (`serve --mode control` is
+refused) or the onboarding kit that `argus up`, `argus init` and `argus update` drive. Then skip to
 [step 3](#3-point-the-cli-at-your-control-plane).
 
 **Get access first** (the full release). The Argus release repository is private. Ask your Argus operator
@@ -45,8 +46,7 @@ The check must print `OK` for the archive before you unpack it. For another plat
 Mac, `sha256sum` is not installed by default: use `shasum -a 256 -c -` in its place.
 
 **Windows.** Releases are built for macOS and Linux only. On Windows, install WSL 2 and follow the
-Linux steps inside it. The open runner's source also compiles for Windows, but that build is not
-released and not tested, and the onboarding kit is a set of bash scripts.
+Linux steps inside it. The onboarding kit is a set of bash scripts.
 
 Once you hold a token or an enrolled instance, cross-check the install against the version your
 control plane recommends (`min_recommended_version` in the `author_get_executor_status` MCP tool;

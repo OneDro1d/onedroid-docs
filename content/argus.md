@@ -93,7 +93,7 @@ for the exact call — set `mode` to `"monitor"` on every schedule you create.
 ## Certify, and let anyone check it
 
 Beyond running and monitoring, a tester can **certify** a build: commit to what is being
-certified, write and seal a set of tests the builder never sees, then run them once as a `final`
+certified, write and seal a set of tests the builder's credential cannot read, then run them once as a `final`
 run. Argus anchors each step on a chain as it happens: the sealed set before the run, the
 verdict after it, and the moment the tests are revealed. The result is a **certificate** that a
 third party checks against the chain themselves, with no Argus account and without seeing a

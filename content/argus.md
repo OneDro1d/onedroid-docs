@@ -1,50 +1,40 @@
 ---
 title: Argus — automated end-to-end testing for AI-written code
 nav: What Argus is
-description: Automated end-to-end tests for AI-written code, run against your real, deployed system and judged on its own logs — written by a separate tester, never shown to the builder, and runnable under load and on a schedule.
+description: Automated end-to-end tests for AI-written code, run against your deployed system from a process next to it. A separate tester writes the checks, and the builder's credential cannot read them.
 section: Argus
 order: 10
 ---
 
 OneDroid Argus is automated end-to-end testing for AI-written code. It runs end-to-end tests
-against a real, deployed system — never a mock — and judges the result the way an operator
-would: by reading the system's own structured logs, its saga events, and its database state,
-from a process that sits next to it. The output is a report you can trust precisely because
-the agent fixing the system was never shown what would be checked.
+against a deployed system, from a process that runs next to it, and checks HTTP responses,
+database state, message flow and log lines. The agent fixing the system gets a report of what its
+system did. It is not shown what would be checked.
 
 ## Is it end-to-end testing?
 
-Yes, and it does more than a usual end-to-end suite. Like any end-to-end test, it exercises
-the running system with nothing mocked. Four things differ:
+Yes. It exercises the running system you point it at. Three things to know:
 
-- **Plain scenarios, not test scripts.** A [tester](/argus-tester-guide), your QA engineer or
+- **Plain scenarios.** A [tester](/argus-tester-guide), your QA engineer or
   an agent but never the builder, writes the scenarios from the ticket and the acceptance
-  criteria, before the build. They stay as regression checks.
-- **Faster and cheaper than end-to-end testing by hand.** No test scripts to write and keep
-  alive (except a spec file for a browser check), and nobody clicking through the app before each release. The scenarios are written
-  once per feature, before the build, and run as often as you need.
-- **The coding agent can't game it.** A builder's credential can ask for a run and read the
-  verdict, and cannot read a scenario's expected values ([the holdout](#the-holdout)).
-- **Load and continuous runs come with it.** The same scenarios run under load against a
+  criteria, before the build. A scenario is a Markdown file. They stay as regression checks.
+- **The builder cannot read the checks.** A builder's credential can ask for a run and read the
+  report, and cannot read a scenario or its expected values ([the holdout](#the-holdout)).
+- **Load and continuous runs use the same scenarios.** They run under load against a
   message broker or an HTTP target ([Load testing](/argus-tester-guide#load-testing)), and on a
   schedule ([the two ways to start a run](#the-two-ways-to-start-a-run)).
 
 ## Why it exists
 
-Testing was always the expensive part of building software, so it was the part that got cut.
-For years companies spent between 23% and 35% of their IT budget on quality assurance
-and testing, and when it was first measured at 18%, Capgemini's World Quality Report called
-that ["an indication of insufficient attention on quality"](https://www.capgemini.com/insights/expert-perspectives/15-years-of-world-quality-report-a-journey-in-quality-engineering-and-testing/).
-Coding agents now build a feature for a few dollars, and an agent that tests its own work tests
-its own reading of the ticket.
+Capgemini's World Quality Report found that 18% of IT budget was spent on testing when it first
+measured it, which it called
+["an indication of insufficient attention on quality"](https://www.capgemini.com/insights/expert-perspectives/15-years-of-world-quality-report-a-journey-in-quality-engineering-and-testing/).
+The same article says the spending on testing later rose sharply to 35% of IT budget. An agent
+that tests its own work tests its own reading of the ticket.
 
-Argus brings independent testing down to the same order of magnitude as the coding. In one
-measured experiment, Claude Code built a feature for $1.01 to $1.97 a run, and the tester's
-session, which wrote the checks once for the whole feature, cost about $5.30; the checks then
-stay as regression checks
-([the experiment and its limits](https://onedroid.ai/case-study-claude-code-alone-vs-tester)).
 No test proves code free of bugs. What Argus keeps fixed is the record: which checks ran,
-against which build, sealed before the build, and anyone can run them again.
+against which build, sealed before the run. Once the author reveals the checks, anyone can
+replay them against a build they deploy themselves.
 
 ## The holdout
 
@@ -55,12 +45,13 @@ Argus separates two roles, deliberately, and keeps them apart:
 - **A builder** — the agent (or person) who owns the system under test — fixes what's broken
   and re-runs the tests to check the fix. The builder gets a pass/fail report of what its system
   *actually did*: for a failed check, a description of the observed behaviour and, for an HTTP
-  check, the status it returned. It never gets the scenario's expected values, nor the log lines and response-body
-  excerpts a tester sees, since those can carry what the check looks for. It cannot read what it
+  check, the status it returned. It does not get the scenario's expected values, nor the log lines and response-body
+  excerpts a tester sees, since those can carry what the check looks for. Its credential cannot read what it
   is being judged against.
 
-This holdout is enforced twice, not once: by what a builder's credential is even allowed to
-call, and separately by what its own environment is allowed to hold a copy of. A builder that
+The holdout rests on two things. Argus enforces the first: what a builder's credential is allowed to
+call. The second is how you set it up: the checks are kept in the tester's own environment, not in
+the builder's ([Set up a tester and a builder](/argus-session-setup)). A builder that
 already knows the answer isn't proving anything by going green.
 
 If you write and run tests, start with the **[Tester guide](/argus-tester-guide)**. If you are
@@ -74,16 +65,15 @@ A scenario is a `TRIGGER` (what to do — an HTTP call, a message, a database re
 call), a `VERIFY` (where to look), and an `EXPECT` (what "healthy" means there). Argus judges
 across whichever of these layers your scenario declares: HTTP ingestion, message flow,
 database state, external delivery, error paths, rate limiting, and permissions — plus MCP
-tool-call testing and UI flows for systems that expose them. Nothing is mocked: the assertions
-run against your system's actual logs and actual state, correlated by a `correlation_id` that
+tool-call testing and UI flows for systems that expose them. The assertions
+run against your system's logs and state, correlated by a `correlation_id` that
 propagates through it.
 
 ## Two planes
 
 A **control plane** holds the scenario catalog, the run history, and the workspace that scopes
 who can see what. An **execution plane** runs next to your system — inside its own network or
-namespace — and is the only thing that ever calls it. The execution plane reaches the control
-plane outbound only: your system's network needs egress, never an inbound route.
+namespace — and calls it. The execution plane connects out only: it needs no inbound route.
 
 ## The two ways to start a run
 
@@ -103,11 +93,12 @@ for the exact call — set `mode` to `"monitor"` on every schedule you create.
 ## Certify, and let anyone check it
 
 Beyond running and monitoring, a tester can **certify** a build: commit to what is being
-certified, write and seal a set of tests the builder never sees, then run them once as a `final`
-run. Argus anchors each step on a blockchain as it happens: the sealed set before the run, the
+certified, write and seal a set of tests the builder's credential cannot read, then run them once as a `final`
+run. Argus anchors each step on a chain as it happens: the sealed set before the run, the
 verdict after it, and the moment the tests are revealed. The result is a **certificate** that a
 third party checks against the chain themselves, with no Argus account and without seeing a
-single test. See **[Ledger and certificates](/argus-ledger)**.
+single test. A certificate proves what was reported and anchored. It does not prove the runner
+was unmodified ([Ledger and certificates](/argus-ledger#what-the-chain-does-not-prove)). See **[Ledger and certificates](/argus-ledger)**.
 
 ## What changed recently
 

@@ -25,8 +25,7 @@ The same steps are in the Argus app, on **Settings → API Tokens**, in the sect
    - An **author token** opens the author tools (`author_list_runs` and the like). A tester uses it,
      and so does a hub.
    - A **builder token** opens only the `runner_*` tools and belongs to one workspace.
-3. **The token travels in a header, never in the address.** Argus refuses a token placed in the
-   address.
+3. **The token goes in a header, not in the address.**
 
 Never paste a token into a chat. A token that passes through an agent's transcript should be
 treated as leaked.
@@ -78,7 +77,8 @@ If the tools do not appear, reconnect your agent's connection to the hub.
 
 ### When the token expires
 
-A token you generate lasts 90 days, and the API Tokens page warns you 14 days before. Argus does
+You choose how long a token lasts when you generate it: 30 days, 90 days, 1 year or never. With no
+choice it lasts 90 days. The API Tokens page warns you 14 days before a token expires. Argus does
 not replace it for you. Generate a new one, paste it into the Argus row in Synapse, then revoke
 the old one in Argus. If the hub admin set a discovery token, that one needs replacing too.
 

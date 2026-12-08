@@ -22,9 +22,9 @@ choices are **30 days, 90 days, 1 year, or No expiration**.
 
 ![The Create API Token dialog: a Token Name field and an Expiration dropdown set to 90 days](/img/quickstart/create-token.png)
 
-> **Copy the token before dismissing the dialog.** The plaintext is shown once. If you lose
-> it you can **Reveal** it later from the tokens table, or **Rotate** to issue a new one —
-> but do not rely on that mid-setup.
+> **Copy the token before dismissing the dialog.** If you lose it you can **Reveal** it later
+> from the tokens table, or **Rotate** to issue a new one — but do not rely on that
+> mid-setup.
 
 ## 2. Add it to Claude Code
 

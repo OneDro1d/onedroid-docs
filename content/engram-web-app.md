@@ -12,9 +12,7 @@ mint tokens, share with a team, and choose where the data lives. Both work on th
 libraries, namespaces and objects.
 
 > **How these screenshots were made.** A demo account with a library called *Acme Research*,
-> driven on 2026-09-15 against the same web-app release that runs in production. Token values
-> are masked. On the API Tokens screenshots the hostname is shown as `engram.onedroid.ai`, which
-> is what production displays there — the page prints its own address. Nothing else is edited.
+> driven on 2026-09-15. Token values are masked. The screens may have changed since.
 
 ## Signing in
 
@@ -64,7 +62,7 @@ description is optional.
 
 The **Embedding Provider** section is optional. Leave the API key empty and the library uses the
 platform's managed embedding — our test library with no credential was searchable by meaning
-straight away. Keys you do enter are encrypted at rest, and you can add or change them later on
+straight away. You can add or change keys later on
 the [Embedding](#embedding-and-credentials) page.
 
 ## Namespaces
@@ -134,7 +132,7 @@ schedule, converted to markdown and searchable like any other object.
 
 ![The Register External Link dialog with a URL and a 1 hour fetch interval](/img/engram-web-app/register-link.png)
 
-- **Only `https://` URLs.** Internal and private addresses are refused when the fetch runs.
+- **Only `https://` URLs.** An `http://` URL is refused.
 - **Interval:** 5 minutes, 15 minutes, 1 hour (the default), 6 hours or 24 hours.
 
 Each link then gets a card showing its **status**, when it was **last fetched**, its interval,
@@ -189,12 +187,11 @@ There are two kinds, and the page recommends the first for good reason:
 | **Full-access token** | every library you own — *"equivalent to being logged in"* | a single client of your own that genuinely needs everything |
 
 - **Expiry**: 7, 30 (the default), 60 or 90 days. *Never expires* exists for headless agents;
-  rotate such a token at least every 90 days. You can mint at most five never-expiring tokens
-  in any 24 hours.
+  rotate such a token at least every 90 days. Minting never-expiring tokens is rate-limited.
 - **The token is shown once in the banner.** The eye icon in the table can show it again,
   for tokens stored that way; if it reports the token is not available, revoke it and mint a new
   one.
-- **The bin revokes it.** A revoked token is refused on its very next request.
+- **The bin revokes it.** A revoked token is refused.
 - The **Full-Access Token** section offers *Create Admin Token* only while you have none.
 - **Connect to MCP Client** shows the two addresses to give your client:
   `https://engram.onedroid.ai/mcp`, and the legacy `https://engram.onedroid.ai/mcp/sse`. Send
@@ -232,7 +229,7 @@ using **your own** embedding provider.
 
 **Credentials** stores API keys, once, for reuse by any of your libraries. Providers: OpenAI,
 Google AI, OpenRouter, or *Custom / Local (Ollama)* with your own base URL. **Test Connection**
-checks the key against a model before you save. Keys are encrypted at rest.
+checks the key against a model before you save.
 
 ![The Add Credential dialog with a name, OpenAI as provider, an API key and a test model](/img/engram-web-app/add-credential.png)
 
@@ -255,7 +252,7 @@ Pushes a namespace's objects to a GitHub repository you own, for your own copy o
 repository URL, a personal access token, a branch, and a push strategy — on every commit, in
 periodic batches, or manually.
 
-> **Known issue (2026-09-15):** the page currently lists *"No namespaces"* even when the
+> **Known issue (2026-09-15, not re-tested since):** the page lists *"No namespaces"* even when the
 > selected library has some, so there is nothing to connect. Tracked; this note goes when it is
 > fixed.
 
@@ -269,7 +266,8 @@ Shows where your content lives: **managed** by OneDroid, or **BYOD** — a Postg
 
 ![The BYOD form with instructions for getting a Supabase transaction pooler connection string, and fields for the connection string and database password](/img/engram-web-app/database-byod.png)
 
-1. Get a connection string from Supabase (or Neon, or any PostgreSQL 15+): your project →
+1. Get a connection string from Supabase (or Neon, or another Postgres that meets the
+   [requirements](/engram#bring-your-own-database)): your project →
    **Connect** → **Transaction pooler** → type **URI**.
 2. Paste it, and type the database password separately — it replaces `[YOUR-PASSWORD]` in the
    string.

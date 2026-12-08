@@ -54,11 +54,10 @@ something else.
 
 ## OneDroid Argus — end-to-end tests your builder can't see
 
-OneDroid Argus is automated end-to-end testing for AI-written code. It runs end-to-end tests
-against your real, deployed system, never a mock, and judges the result from the system's own
-logs, events and database state. A separate tester writes the tests, and the agent fixing the
-system is never shown what will be checked, so a green run means something. The same tests
-run under load and on a schedule.
+OneDroid Argus is end-to-end testing for AI-written code. You describe checks as scenario
+files, and the runner executes them next to your system: HTTP, database state, message flow,
+log lines, load and the web UI. In the builder and tester method, a separate tester writes the
+tests, and the builder's credential cannot read them.
 
 [What OneDroid Argus is](/argus) · [Set up a tester and a builder](/argus-session-setup) ·
 [Quickstart](/argus-quickstart) · [Tester guide](/argus-tester-guide) ·
@@ -66,10 +65,10 @@ run under load and on a schedule.
 
 ## Dark Factory — the same governed agent on every machine
 
-Dark Factory is how the agent itself gets onto a machine: the same skills, the same hooks,
-the same hard stops, on your laptop and on a cloud workspace, provably rather than by hand. A
-lockfile decides what exists, and taking an update is a one-line change. It is a method, not
-a service, and the method is a public repo.
+Dark Factory is how the agent itself gets onto a machine: the same skills and hooks, on your
+laptop and on a cloud workspace, installed from a record rather than by hand. A lockfile
+declares what an install contains, and taking an update is a one-line SHA bump. It is a
+method, not a service, and the method is a public repo.
 
 [What a Dark Factory is](/dark-factory) · [Install a kit](/dark-factory-kits) if somebody
 has handed you one
@@ -77,8 +76,8 @@ has handed you one
 ## OneDroid Synapse — one governed connection to your tools
 
 OneDroid Synapse is a governed MCP gateway. Your agents connect to one URL instead of holding
-a dozen sets of credentials, and every tool call is authenticated, policy-checked, and
-written to an audit log you own. Synapse has [its own section](/synapse): setting up a hub,
+a dozen sets of credentials, and the hub keeps an activity log that its admins can read.
+Synapse has [its own section](/synapse): setting up a hub,
 connecting your agent, giving it your credentials, running a hub for a team, and governing
 what agents can do.
 
@@ -88,9 +87,9 @@ what agents can do.
 
 ## OneDroid Engram — memory that outlives the session
 
-OneDroid Engram is versioned, permissioned agent memory that lives in a Postgres you
-control, reachable by any MCP client behind any model. Context written by one agent is
-there for the next, including the one you have not chosen yet.
+OneDroid Engram is versioned, permissioned agent memory, reachable by MCP clients over
+streamable HTTP. With your own database registered, it lives in a Postgres you control.
+Context written by one agent is there for the next.
 
 [What Engram is](/engram) · [Using Engram](/engram-usage) ·
 [The web app](/engram-web-app) · [Tool reference](/engram-tools)
@@ -98,12 +97,11 @@ there for the next, including the one you have not chosen yet.
 ## OneDroid Indie — see what your Claude Code agent did, and what it cost
 
 OneDroid Indie is one free binary, `onedroid`, under the Apache-2.0 licence, that records every
-Claude Code session on your machine in a signed record, turns an agent's claims into evidence a
-person can check, writes the token cost of each ticket into your commit messages, and watches for
-leaked credentials. Nothing leaves your machine unless you send it: by running a command, or by
-turning on the optional claim witness check, which then sends each turn's claims and their
-evidence to the claim witness. Every claim on these pages comes with the command to run and the
-output that proves it.
+Claude Code session on your machine in a signed record, once you turn claims on turns an agent's
+claims into evidence a person can check, writes the token cost of each ticket into your commit
+messages (opt-in per repository), and raises an alert on credentials it recognises. Nothing leaves
+your machine unless you run a command that sends it, or turn on the optional claim witness check,
+which then sends each turn's claims and their evidence to the claim witness.
 
 **v0.6.7, 8 Dec 2026, for Linux and macOS** (on Windows, use WSL and the Linux build):
 

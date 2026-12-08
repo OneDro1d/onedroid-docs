@@ -47,7 +47,7 @@ on any machine and with any MCP client, finds it again with a search by meaning.
    **Namespaces**, choose **Create** and name it `product-decisions`
    ([Libraries](/engram-web-app#libraries), [Namespaces](/engram-web-app#namespaces)).
 2. Open **API Tokens** and create a **library token** for that library. A library token reaches
-   one library only, which is the safe default. It is shown once, so copy it then. It expires
+   one library only. It is shown once, so copy it then. It expires
    after 30 days unless you choose 7, 60 or 90 days ([API tokens](/engram-web-app#api-tokens)).
 3. Point your MCP client at `https://engram.onedroid.ai/mcp` and send the token as the header
    `Authorization: Bearer engram_YOUR_TOKEN`. Use the same address and token on every machine.
@@ -116,9 +116,9 @@ on any machine and with any MCP client, finds it again with a search by meaning.
 what changed, who changed it, and put the old version back. I don't want to lose anything along
 the way."
 
-**What Engram does about it.** Every change to an object is a version with an author and a time.
-You can compare two versions and restore an old one. A restore is itself a new version, so
-nothing is lost.
+**What Engram does about it.** Each update to an object is saved as a version with an author and
+a time. You can compare two versions and restore an old one. A restore is itself a new version,
+so the version you restored over stays in the history.
 
 **How to do it.**
 
@@ -152,8 +152,8 @@ nothing is lost.
 - If an object had no history, Engram first saves its current content as a `baseline:` version,
   so there is always something to go back to.
 - For an audit trail of tool calls beside Engram's own history, reach Engram through a
-  [Synapse hub](/connections) (OneDroid's gateway to your tools). Every Engram call then goes through the hub and
-  is logged with your other tools.
+  [Synapse hub](/connections) (OneDroid's gateway to your tools). The hub's activity log can then
+  show Engram calls beside your other tools ([Tools & governance](/tools-and-governance)).
 
 ## Agent builder: answer from today’s version of a page
 
@@ -181,8 +181,7 @@ markdown, and fetches it again on a schedule. Agents search it like any other ob
 
 **Limits.**
 
-- Only `https://` addresses. `http://` is refused, and internal or private addresses are refused
-  when the fetch runs.
+- Only `https://` addresses. `http://` is refused.
 - No tool removes a link. Use the delete (bin) icon on the link card in the web app. Deleting a link also
   deletes the object it created.
 - A link in `failed` or `disabled` shows the error and a **Re-enable** button
@@ -238,7 +237,7 @@ then **Share this library → Grant access** ([Sharing](/engram-web-app#sharing)
 - Engram access groups and Synapse groups (the user groups of OneDroid's gateway) are separate systems. Membership of one grants
   nothing in the other.
 - Only the library's owner can change sharing.
-- `engram_revoke_library_grant` and token revocation take effect on the next request.
+- `engram_revoke_library_grant` removes the group's access, and a revoked token is refused.
 - `engram_global_search` returns nothing through a library token. Use `engram_search` with a
   `collection`.
 - To add another owner with `engram_add_access_group_owner`, that person must already have an
@@ -259,10 +258,12 @@ which turns it into the vectors that search by meaning uses.
 **How to do it.**
 
 1. Make sure your Postgres has the **pgvector** extension available. Engram enables it at
-   registration, along with `uuid-ossp`. OneDroid develops and tests against Postgres 16.
+   registration, along with `uuid-ossp`. Use Postgres 16 or newer. Postgres 15 works only when
+   the role in your connection string is a superuser or has `BYPASSRLS`, as Supabase's `postgres`
+   role does.
 2. In the web app, open **Settings → Database** and choose **Switch to BYOD**.
 3. Get a connection string. On Supabase: your project → **Connect** → **Transaction pooler** →
-   type **URI**. Neon, or any other Postgres 15 or newer, also works.
+   type **URI**. Neon or another Postgres that meets step 1 also works.
 4. Paste the string, and type the database password separately. It replaces `[YOUR-PASSWORD]`.
 5. Choose **Test Connection**. Once it succeeds, register the database with the button that
    appears.

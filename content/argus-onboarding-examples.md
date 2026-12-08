@@ -15,7 +15,7 @@ specific to its app. The general steps are in the [Tester guide](/argus-tester-g
 
 | App | What it is | Tier | Argus version | Last run |
 |---|---|---|---|---|
-| [Documenso v2.19.0](/argus-example-documenso) | open-source document signing (Node, Postgres) | local Docker Compose, registered with a control plane | 0.3.50 | 2026-10-02, 4 of 4 scenarios passed |
+| [Documenso v2.19.0](/argus-example-documenso) | open-source document signing (Node, Postgres) | local Docker Compose, registered with a control plane | 0.3.50 | 2026-10-02, 4 of 4 scenarios passed, as the contributor reports |
 
 ## Adding an example
 

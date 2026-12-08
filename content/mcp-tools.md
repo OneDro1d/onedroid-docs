@@ -9,14 +9,12 @@ order: 53
 The moment an agent connects to a hub it has a set of **baseline tools**, regardless of
 which upstreams are mounted. Everything else — Jira, Slack, Supabase, and so on — arrives
 from the connections an admin has added. This page documents the baseline set: what each
-tool is for, who may call it, and what it returns. The shapes below are from live calls
-against a running hub; example values are illustrative, not any real hub's inventory.
+tool is for, who may call it, and what it returns. Example values are illustrative, not any
+real hub's inventory.
 
-> **Every tool call carries your identity.** A tool runs as the user whose token or OAuth
-> session made the call, with that user's role and audit trail. Nothing here is a service
-> account. A tool visible in your list is not necessarily one you may invoke — the list is
-> filtered by role, and admin-only tools return a permission error for non-admins rather than
-> being hidden in every context.
+> **A tool call carries your identity.** A tool runs as the user whose token or OAuth
+> session made the call, with that user's role. The tool list is filtered by role, and
+> admin-only tools return a permission error for non-admins.
 
 ## Discovery
 
@@ -64,15 +62,16 @@ hub, each with your own authentication state. No arguments.
 ]
 ```
 
-**Branch on `ready`, or on `auth_status` — never on a bare `connected`.** `ready: true` means
+**Branch on `ready`, or on `auth_status` — not on a bare `connected`.** `ready: true` means
 mounted, enabled, credentialed, and the transport is up, i.e. its tools are callable right
-now. The six `auth_status` values, and who resolves each:
+now. The seven `auth_status` values, and who resolves each:
 
 | `auth_status` | Meaning | Who fixes it |
 |---|---|---|
 | `ready` | everything passes — the only value with `ready: true` | — |
 | `mount_disabled` | the hub has the connection but it is switched off | an admin |
 | `needs_credential` | switched on, but *you* have not supplied a credential | you |
+| `expired` | your credential is past its expiry and cannot refresh itself | you: reconnect |
 | `upstream_unreachable` | your credential is stored, but the upstream is not answering | wait, or report |
 | `not_configured` | the platform has no app for this service | the deployment |
 | `unknown` | the credential lookup itself failed — **not** a synonym for "disconnected" | try the tools |
@@ -97,9 +96,8 @@ admin-only.
 
 ## Credentials
 
-These let an agent bootstrap a hub over MCP without the web UI. **Credential *values* are
-UI-only by design** — you cannot read a stored token back through a tool — but everything
-else about a credential is here.
+These let an agent bootstrap a hub over MCP without the web UI. None of the tools on this
+page reads a stored credential back; everything else about a credential is here.
 
 | Tool | Role | What it does |
 |---|---|---|
@@ -112,14 +110,13 @@ else about a credential is here.
 | `synapse__toggle_connection` | admin | switch a connection on or off for the hub |
 | `synapse__import_api` | admin | import an OpenAPI spec as a hub connection |
 
-`verify_connection` is the one worth reaching for: it proves the credential works at call
-time, rather than that it was accepted once. A newly mounted connection takes effect on your
+`verify_connection` is the one worth reaching for: it checks that your saved credential works
+now, and returns the server name and tool count on success. A newly mounted connection takes effect on your
 **next** connection, so reconnect after an admin adds one.
 
 ## Memory — Engram
 
-Engram is versioned agent memory. Three baseline tools reach it through the hub, so it is
-governed and audited alongside everything else:
+Engram is versioned agent memory. Three baseline tools reach it through the hub:
 
 - **`engram_search`** — fans out across every Engram group you can reach and returns hits
   tagged by group. Hybrid vector + keyword match.
@@ -139,13 +136,14 @@ The Engram dispatchers forward their arguments verbatim to the upstream, so use 
 parameter names that upstream advertises (for example `object_id` on legacy Engram,
 `document_id` on newer). Engram has its own detailed pages: [What Engram is](/engram) and
 [Using Engram](/engram-usage). It is also reachable directly at
-`https://engram.onedroid.ai/mcp` — going through the hub is what gets it governed.
+`https://engram.onedroid.ai/mcp`; going through the hub puts it behind the hub's
+connections and roles.
 
 ## Administration
 
 Hub administration has a full MCP surface, so an agent can run it without the web UI. All are
-admin-only except where noted, and each returns a permission error (not a silent empty
-result) when the caller lacks the role.
+admin-only except where noted, and each returns a permission error when the caller lacks
+the role.
 
 | Tool | Does |
 |---|---|
@@ -156,7 +154,7 @@ result) when the caller lacks the role.
 | `synapse_toggle_tool` | enable or disable a tool hub-wide |
 | `synapse_transfer_hub_ownership` | hand the hub to another owner |
 | `synapse_list_groups`, `synapse_list_hub_grants`, `synapse_list_tool_toggles` | read (reader) |
-| `router_call_tool` | *admin* — audited passthrough to any upstream tool |
+| `router_call_tool` | *admin* — passthrough to any upstream tool |
 
 The web-UI equivalents of these are in [Members, groups & sharing](/hub-administration) and
 [Tools and governance](/tools-and-governance).
@@ -168,8 +166,7 @@ The web-UI equivalents of these are in [Members, groups & sharing](/hub-administ
   in the quotes: if it is an alias you did not expect, you credentialed a different row. Go to
   **Connect → Connections** and use **My credential** on that row. (The message still says
   "My Connections tab"; that name is stale.)
-- **A permission error on an admin tool** — expected for a non-admin; the tool is visible but
-  gated at invocation. Not an outage.
+- **A permission error on an admin tool** — expected for a non-admin. Not an outage.
 - **An empty result where you expected data** — check `auth_status` on the connection first;
   `unknown` means the check failed, not that you are disconnected.
 

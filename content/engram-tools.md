@@ -1,14 +1,15 @@
 ---
 title: Engram tool reference
 nav: Tool reference
-description: All 45 engram_* MCP tools, grouped by what they act on, with their arguments and the behaviour you only learn by calling them.
+description: The engram_* MCP tools, grouped by what they act on, with their arguments and the behaviour you only learn by calling them.
 section: Engram
 order: 43
 ---
 
-Every tool below was listed by a live `tools/list` against `https://engram.onedroid.ai/mcp` on
-2026-09-15 — **45 tools** — and, unless it says otherwise, called on that date. Where a tool's
-behaviour surprised us, the surprise is written next to it.
+This page describes the tools as of September 2026. Tools added since are not described here
+yet, for example `engram_set_library_visibility`. Send `tools/list` to
+`https://engram.onedroid.ai/mcp` for the current list. Where a tool's behaviour surprised us,
+the surprise is written next to it.
 
 New to Engram? Start with [Using Engram](/engram-usage); this page is for looking things up.
 
@@ -29,13 +30,13 @@ New to Engram? Start with [Using Engram](/engram-usage); this page is for lookin
 
 | Tool | Required | What it does, and what to know |
 |---|---|---|
-| `engram_create_library` | `name` | Creates a library; you are its owner. Optional `description`. New libraries start with on-chain audit **on**. |
+| `engram_create_library` | `name` | Creates a library; you are its owner. Optional `description`. |
 | `engram_list_libraries` | — | Libraries you belong to, with your `role` and a `namespace_count`. |
 | `engram_list_my_libraries` | — | Every library you have **any** role on — owned or shared with you — with the `effective_role` for each. |
 | `engram_my_role_on_library` | `library_id` | Your effective role on one library: `owner`, `read-write`, `read`, or an empty string for none. Ownership wins; otherwise the highest role across your access groups. |
 | `engram_delete_library` | `library_id` | Fails while the library still contains namespaces — move or delete them first. On a library we had no role on it failed with `access denied: no role on library`. |
 | `engram_transfer_library_ownership` | `library_id`, `new_owner_email`, `confirm: true` | Owner-only. You become `read-write`. The new owner must have signed in to OneDroid at least once, or it fails with `new owner has not signed in yet`. |
-| `engram_toggle_library_audit` | `library_id` | Owner-only. `policy`: `off`, `on`, or `forced_on` — on and locked, so it can no longer be relaxed. Setting the current value returns `noop: true`. The toggle is always audited, whatever you set. |
+| `engram_toggle_library_audit` | `library_id` | Owner-only. `policy`: `off`, `on`, or `forced_on` — on and locked, so it can no longer be relaxed. Setting the current value returns `noop: true`. |
 
 ## Namespaces
 
@@ -46,7 +47,7 @@ New to Engram? Start with [Using Engram](/engram-usage); this page is for lookin
 | `engram_list` | `collection` | One namespace's counts and its objects (id, title, kind, format, source, dates). Pages with `limit` (default 100, max 500) and `offset`. A wrong name returns `collection not found`. |
 | `engram_move_namespace` | `namespace_id`, `target_library_id` | You must own the target library or be an editor of it. **Pass the namespace's UUID:** a name fails with `invalid input syntax for type uuid`, even though the argument says "name or ID". Returns `{"status": "moved"}`. |
 | `engram_delete_namespace` | `collection` | Deletes the namespace and everything in it. No undo through the tools. |
-| `engram_reembed` | `collection` | Embeds chunks that have no embedding, 500 at a time, up to 100,000 per call; it stops early if a page makes no progress. It does not redo chunks that already have one. Returns counts, e.g. `{"embedded": 0, "failed": 0, "status": "ok"}` when nothing was missing. |
+| `engram_reembed` | `collection` | Embeds chunks that have no embedding, in batches; it stops early if a batch makes no progress. It does not redo chunks that already have one. Returns counts, e.g. `{"embedded": 0, "failed": 0, "status": "ok"}` when nothing was missing. |
 
 ## Objects
 
@@ -79,8 +80,7 @@ New to Engram? Start with [Using Engram](/engram-usage); this page is for lookin
 | `engram_traverse` | `start_id` | Paths outward to `max_depth` (default 2, max 5), optionally only one `relation`. Paths can loop back through the start object — de-duplicate by `object_id` using the top-level `nodes` list. |
 
 > **Engram links similar objects on its own.** Beside the links you make, you will see
-> relationships with `relation: "auto_similar"` and `created_by: "system:auto_link"` — in our
-> test, between a runbook and the decision it mentioned, at weight 0.81.
+> relationships with `relation: "auto_similar"` and `created_by: "system:auto_link"`.
 
 ## Access groups and sharing
 
@@ -99,15 +99,15 @@ library. The walk-through is in [Using Engram](/engram-usage#sharing-with-a-team
 | `engram_add_access_group_owner` | `group_id`, `user_id` | Owner-only. Takes an account user id (`user_…`). The person must already have an account: an id that does not exist is refused with `user "<id>" does not exist`. |
 | `engram_remove_access_group_owner` | `group_id`, `user_id` | Owner-only. It will not remove the last owner. |
 | `engram_grant_library` | `library_id`, `group_id`, `role` | Library-owner-only. `role` is `read` or `read-write`. Granting an existing pair again changes the role in place. |
-| `engram_revoke_library_grant` | `library_id`, `group_id` | Library-owner-only. Takes effect on the group members' next request. |
+| `engram_revoke_library_grant` | `library_id`, `group_id` | Library-owner-only. The group members lose that access. |
 | `engram_list_library_grants` | `library_id` | Every group with a grant on the library, with role, member count, and who granted it when. Needs at least `read` on the library. |
 
 ## Tokens
 
 | Tool | Required | What it does, and what to know |
 |---|---|---|
-| `engram_create_token` | `name` | `scope: "group"` (the default) binds the token to one library and **requires `library_id`**; `scope: "admin"` reaches every library you own. `expires_in_days` 1–90, default 30. `never_expires: true` is library-owner-only and limited to five in 24 hours. **The token is in the response once** — keep the `id` too, you need it to revoke. |
-| `engram_revoke_token` | `token_id` | Revokes one of your tokens; it is refused on its next request. Its description points at `engram_list_tokens`, which **does not exist** — take the id from `engram_create_token`'s response, or from the API Tokens page. |
+| `engram_create_token` | `name` | `scope: "group"` (the default) binds the token to one library and **requires `library_id`**; `scope: "admin"` reaches every library you own. `expires_in_days` 1–90, default 30. `never_expires: true` is library-owner-only and rate-limited. **The token is in the response once** — keep the `id` too, you need it to revoke. |
+| `engram_revoke_token` | `token_id` | Revokes one of your tokens; it is then refused. Its description points at `engram_list_tokens`, which **does not exist** — take the id from `engram_create_token`'s response, or from the API Tokens page. |
 
 ## Deprecated names
 

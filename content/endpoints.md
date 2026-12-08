@@ -7,7 +7,7 @@ order: 50
 ---
 
 Synapse has two authentication avenues, and which one you use determines which URL you use.
-Getting this backwards is the most common wiring mistake.
+Getting this backwards is an easy wiring mistake.
 
 | | Personal access token | Browser OAuth |
 |---|---|---|
@@ -24,15 +24,11 @@ resolves that hub server-side — you never type a slug.
 
 `/hub/<slug>/mcp` is a different route, used by OAuth clients where the slug in the path
 selects the hub. A token can reach it, but only if the slug matches the hub the token was
-bound to; a mismatch returns `ERR_SCOPE_UNAVAILABLE`. There is no reason to prefer it for a
-token client.
+bound to. There is no reason to prefer it for a token client.
 
-> **There is a third URL, and it is the quiet one.** A bare `https://synapse.onedroid.ai/mcp`
-> also answers — but it is **not hub-scoped**, and exposes only the baseline self-service
-> tools rather than your hub's connections. This fails in the most annoying way possible: no
-> error, no 401, just a much shorter tool list than you expected. If an agent connects
-> cleanly and then cannot see the tools you know are on your hub, check for a missing
-> `/agent` before anything else.
+> **There is a third URL.** A bare `https://synapse.onedroid.ai/mcp` also answers, but it has
+> no hub in its address. A token client should use `/agent/mcp`. If an agent connects cleanly
+> and then cannot see the tools you know are on your hub, check that the address has `/agent`.
 
 ## Why OAuth needs the slug and a token does not
 
@@ -55,19 +51,15 @@ has the hub inside it already, which is why it needs no slug.
 Both endpoints advertise RFC 9728 protected-resource metadata, and the authorization server
 supports dynamic client registration, PKCE `S256`, and the device-code grant.
 
-### Two guarantees that follow from how `/agent/mcp` works
+### How `/agent/mcp` works
 
-`/agent/mcp` is not a parallel implementation. It authenticates the token, resolves the hub
-from your own membership list, and then hands off to exactly the same hub-scoped path the
-OAuth route uses. Two consequences worth relying on:
+`/agent/mcp` authenticates the token, resolves the hub from your own membership list, and
+then hands off to the hub-scoped route the OAuth clients use. Two things follow:
 
-- **It fails closed.** The hub is resolved by scanning *your* memberships, not the token's
-  stored value. A token for a hub you have since left resolves to nothing and returns 403 —
-  there is no window where a stale token outlives the access it was granted.
-- **The audit log names you.** Calls arriving through a token are attributed to the user who
-  minted it, not to a synthetic "agent" principal. An agent acting on your behalf is
-  recorded as you acting through an agent, which is the only version that is any use in a
-  review.
+- **The hub comes from your memberships.** A token for a hub you have since left resolves to
+  nothing, and `/agent/mcp` answers 403.
+- **The call carries your identity.** A call made through your token carries your identity,
+  so an agent acting with your token is attributed to you.
 
 ## Engram
 
@@ -77,8 +69,8 @@ Engram is reachable directly, with a fixed URL:
 https://engram.onedroid.ai/mcp
 ```
 
-It is also available through Synapse as an upstream, which is how you get it governed and
-audited alongside everything else in the hub.
+It is also available through Synapse as an upstream, so it sits in the hub with your other
+connections.
 
 ## Finding us from a registry
 

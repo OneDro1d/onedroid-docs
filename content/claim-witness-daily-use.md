@@ -6,8 +6,8 @@ section: Claim witness
 order: 44.6
 ---
 
-Every example below was run against the live service. The tool arguments are what your agent
-sends to `claim_check`; you normally just ask your agent in words and it builds them.
+The tool arguments below are what your agent sends to `claim_check`; you normally just ask your
+agent in words and it builds them.
 
 ## Pick a check
 
@@ -61,7 +61,7 @@ Add `"params": {"expect_commit": "<git sha>"}` to also require the log to name t
  "options": {"allow_provider": true, "models": {"count": 1}}}
 ```
 
-`SUPPORTED`, `judged-supports`, 12 credits (the judgment's minimum 10 plus the run fee 2), about 2 seconds.
+`SUPPORTED`, `judged-supports`, 12 credits (the judgment's minimum 10 plus the run fee 2).
 
 - **`allow_provider: true` is required on a private check**, because the evidence is sent, through
   OpenRouter, to one or more AI models the witness has selected: commercial, publicly available or
@@ -87,8 +87,8 @@ Add `"params": {"expect_commit": "<git sha>"}` to also require the log to name t
  "evidence": [{"slot": "page", "kind": "url", "url": "https://example.org/", "capture": "page"}]}
 ```
 
-`SUPPORTED`, `live`, about 6 seconds. A fresh observation costs 5 credits; there is no free daily
-allowance. Reusing a page the witness already read is free.
+`SUPPORTED`, `live`. A fresh observation costs 5 credits; there is no free daily allowance.
+Reusing a page the witness already read costs 0.
 
 ## Retries are free; long checks come back later
 
@@ -105,7 +105,8 @@ allowance. Reusing a page the witness already read is free.
 
 ## Keep, share, delete
 
-A record is held for 24 hours, then only its fingerprint and seal stay with OneDroid. To keep it:
+A record is held for 24 hours. After that, a record you did not keep is only in the witness's signing
+log. To keep it:
 
 1. **Keep**: `claim_keep` with `record_id`, `envelope` and, for a private record, `disclosure`
    (all three come from the check's answer). The answer includes its page,
@@ -115,8 +116,7 @@ A record is held for 24 hours, then only its fingerprint and seal stay with OneD
    Whoever has it can read the private record. `claim_share_list` shows your shares (never the
    tokens); `claim_share_revoke` with `record_id` and `share_id` (the `token_id`) ends one.
 4. **Delete**: `claim_delete` deletes a private record's stored data and key. The signed envelope
-   (fingerprints only) and its seal stay and still verify, and copies people already took stay
-   with them. A public record is taken down instead, with `claim_takedown`.
+   and its seal stay, and copies people already took stay with them. A public record is taken down instead, with `claim_takedown`.
 
 ### Public records need your consent
 
@@ -168,7 +168,7 @@ takes one file or a folder whose files are all read (like a bundle's `evidence/`
 repeated.
 
 Once the seal is anchored (within about an hour), add `--rpc base=https://mainnet.base.org` to check
-the anchor transaction on the public chain too. Records sealed before 5 December 2026 are anchored on
+the anchor transaction on the public chain too. Older records are anchored on
 Base Sepolia: for those, add `--rpc base-sepolia=https://sepolia.base.org`. You can give both. Before that, the seal line is
 `SKIP seal: pending`, and the time of the record is not yet proven.
 

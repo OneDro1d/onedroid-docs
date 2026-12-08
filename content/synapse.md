@@ -1,36 +1,36 @@
 ---
 title: Synapse — one governed connection between your agents and your tools
 nav: What Synapse is
-description: A governed MCP gateway. Your agents connect to one URL, every tool call is authenticated and policy-checked, and every call is written to an audit log you own.
+description: A governed MCP gateway. Your agents connect to one URL, you choose which services and tools the hub offers and who can use them, and the hub keeps an activity log you can read.
 section: Synapse
 order: 30
 ---
 
 OneDroid Synapse is a governed MCP gateway. Your agents connect to **one URL** instead of holding a
-dozen sets of credentials, and every tool call that passes through it is authenticated,
-policy-checked, and written to an audit log you own.
+dozen sets of credentials. Calls go out under the signed-in user's own role and credentials, and
+the hub keeps an activity log that its admins can read.
 
-OneDroid Argus installs Synapse, and a [Dark Factory kit](/dark-factory-kits) is the usual way an
-agent ends up connected to a hub. You can also run Synapse on its own.
+You can add [OneDroid Argus](/argus-connect) to a hub as a connection. You can also run Synapse on
+its own.
 
 ## The problem it solves
 
 Agents are being wired to production databases, SaaS accounts and internal APIs one config
 file at a time, each with its own token, invisible to whoever has to answer for them. Ask
 what your agents did last week and the answer is an investigation. Synapse replaces those
-scattered connections with one gateway your team can see, scope, and prove.
+scattered connections with one gateway your team can see and scope.
 
 ## How it works
 
-- **Connect.** Agents point at one MCP URL. Claude Code, Claude Desktop, claude.ai and any
-  client that speaks MCP over HTTP connect without a custom integration. Which URL, and which
+- **Connect.** Agents point at one MCP URL. Any client that speaks MCP over streamable HTTP can
+  use it, and these docs cover Claude Code, Claude Desktop and claude.ai. Which URL, and which
   way of signing in, depends on the client: [Endpoints and authentication](/endpoints).
 - **Govern.** A **hub** is a workspace with its own members, roles and tool surface. You
-  decide which services the hub can reach, people connect their own accounts to it once, and
-  agents call tools under those grants without ever seeing the underlying tokens. An admin
-  can turn any single tool off for everyone on the hub.
-- **Prove.** Every call is logged: who, which tool, when, and how it ended. The log belongs to
-  the hub, so "what did our agents do?" is a query.
+  decide which services the hub can reach, and people connect their own accounts to it once.
+  An admin can turn any single tool off for everyone on the hub.
+- **Review.** **Admin → Activity Logs** lists the hub's events with the time, the actor, the
+  target and the details, and **Admin → Reporting** exports them. See
+  [Tools & governance](/tools-and-governance).
 
 ## Where to start
 

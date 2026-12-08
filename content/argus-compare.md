@@ -176,7 +176,7 @@ new set. A noise cell cannot be approved.
 
 The table holds hashes only. To see what differs, call `author_get_comparison_output` with the
 `check` and two run ids, `a` and `b`. The cell names the runs behind it. You get both outputs and
-their difference. The control plane keeps no response body: it reads each one from the execution
+their difference. The control plane reads each body from the execution
 plane that ran the check and shows it only if it matches the recorded hash. A masked field shows
 as `<masked>`. An execution plane keeps the outputs of its newest 20 comparison runs; after that
 only the hashes remain.
@@ -204,12 +204,10 @@ What it does not do:
 `author_revoke_approval` withdraws an approval. It stays listed as revoked, with who withdrew it
 and when.
 
-Who approved is always the signed-in author, never something you type.
-
 ## What is written to the ledger
 
 When your workspace certifies on a chain, a comparison is recorded there too. The chain carries
-hashes only: no title, no system name, no reason and no approver. The records are permanent. The
+hashes: not the reason you gave for an approval, and not who approved. The
 `anchoring` block of `author_get_comparison` lists them, and the **Proof** page shows them. See
 [Ledger and certificates](/argus-ledger) for how to look at a record.
 

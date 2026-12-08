@@ -8,13 +8,13 @@ order: 51
 
 ## Scope
 
-**One user, one hub.** Create a separate token per hub you need to reach. Five per user per
-hub.
+**One user, one hub.** Create a separate token per hub you need to reach. A hub limits how
+many tokens one user can hold: if Create token is refused, revoke one you no longer use.
 
 ## Permissions
 
 A token **inherits your current role in its hub**. It does not freeze your permissions at
-creation time — downgrade the role and the token loses that access immediately, with nothing
+creation time — downgrade the role and the token loses that access, with nothing
 to re-issue.
 
 The same applies to leaving a hub: a token bound to a hub you are no longer a member of
@@ -22,13 +22,14 @@ stops resolving. See [Endpoints and authentication](/endpoints) for why.
 
 ## Custody
 
-Stored as a hash plus an encrypted copy so **Reveal** can work.
+**Reveal** shows the token again from the tokens table.
 
-- **Rotate** invalidates the old token and keeps the remaining lifetime.
+- **Rotate** invalidates the old token and issues a new one with the same name and the
+  remaining lifetime (at least 24 hours).
 - **Revoke** kills it with no replacement.
 
 Treat it like a password: password manager or secret store, never chat, git, or a shared
-doc. If one leaks, **Revoke** is immediate.
+doc. If one leaks, **Revoke** it.
 
 ## Choosing an expiry
 

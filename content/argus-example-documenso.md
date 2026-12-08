@@ -14,9 +14,10 @@ order: 16
 ## What you end up with
 
 This guide takes Documenso v2.19.0, an open-source document-signing app, from nothing to an Argus
-instance whose test runs show on your control plane's web pages. Steps 1 to 6 were run on
-2026-10-01 and 2026-10-02 on a MacBook Air (Apple silicon, Docker Desktop) and worked. Where
-something was not run, the guide says so.
+instance whose test runs show on your control plane's web pages. The contributor reports running
+steps 1 to 6 on 2026-10-01 and 2026-10-02 on a MacBook Air (Apple silicon, Docker Desktop). Where
+something was not run, the guide says so. The runs are on a private control plane, so a reader
+cannot check them.
 
 At the end you have:
 

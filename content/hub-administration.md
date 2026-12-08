@@ -16,7 +16,7 @@ credentials are two separate gates, and both have to pass.
 
 ## How a role is decided
 
-Synapse resolves a person's role on a hub, then every tool checks against it. There are
+Synapse resolves a person's role on a hub, and tool calls are checked against it. There are
 three canonical roles, from least to most:
 
 | Role | Can |
@@ -49,8 +49,7 @@ accept it, sign in, and appear on the Members list.
 
 ![The Invite Member dialog: an email field and a role dropdown defaulting to "User — use tools per group permissions"](/img/hub-administration/invite-member.png)
 
-Pending invites live under **Admin → Invites** until they are accepted. Inviting the same
-person again, or before they accept, does not create a second membership.
+Pending invites live under **Admin → Invites** until they are accepted.
 
 ## Groups
 
@@ -75,8 +74,7 @@ read-only**); its members then resolve to at least that role here.
 ![The Grant a Group dialog: a group dropdown, a role dropdown, and the note "You cannot grant a role greater than or equal to your own"](/img/hub-administration/grant-group.png)
 
 > **You cannot grant a role greater than or equal to your own.** An admin cannot mint another
-> admin or an owner through this screen — that ceiling is deliberate, so sharing can widen
-> access but never escalate past the person doing the sharing.
+> admin or an owner through this screen.
 
 The Sharing table shows every group grant on the hub, who granted it and when. Revoke a
 grant to remove that group's inherited role; the people in it keep any role they hold by
@@ -84,9 +82,9 @@ another path (direct membership, or another group).
 
 ## Doing all of this from an agent
 
-Every gesture on these pages has an MCP equivalent, so an agent or a script can administer a
-hub without the web UI — `synapse__invite_member`, the `synapse_*` group and grant tools,
-and the membership listings. The tools and who may call each one are in
+Many of the gestures on these pages have an MCP equivalent, so an agent or a script can
+administer a hub without the web UI — `synapse__invite_member`, the `synapse_*` group and
+grant tools, and the membership listings. The tools and who may call each one are in
 [The MCP tools your hub exposes](/mcp-tools). The same role resolution applies: an agent
 acts as the user whose token it carries, with that user's role.
 

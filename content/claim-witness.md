@@ -32,16 +32,18 @@ HTTP API.
 | `NOT_SUPPORTED` | The method found the opposite: the quote is absent, a test failed, the files differ. |
 | `CANNOT_WITNESS` | The method could not decide, for example a test log in a format it cannot read. This is **not** a negative finding. |
 
-Every answer also carries a `finding` and a `reason` (for example `tests-failed`, `unreadable`)
-and one plain sentence saying what was checked.
+Every answer says in one plain sentence what was checked. A decided answer carries a `finding`
+(for example `tests-failed`). When the method cannot decide, there may be no finding, and a
+`reason` says why (for example `unreadable`).
 
 ## What it proves, and what it does not
 
-The witness checks **the bytes you send**. It never reads your repository, your machine or your
-accounts. So it catches a claim that does not match its evidence: the quoted line is not in the
-file, the test log shows a failure, the language models say the evidence does not support the
-sentence. It cannot tell whether the evidence itself is genuine: a test log your agent made up
-will be read like a real one. Each record says this in its `limits` field.
+The witness checks **the evidence you send**: the files you attach, or a web page you name. So it
+catches a claim that does not match its evidence: the quoted line is not in the file, the test log
+shows a failure, the language models say the evidence does not support the sentence. It cannot
+tell whether the evidence itself is genuine: a test log your agent made up will be read like a
+real one. A record's `limits` field says what its method did not check. For `tests.pass` it reads
+"The log's origin was not verified."
 
 ## The checks
 
@@ -69,35 +71,37 @@ every method with its slots, parameters and limits.
 ## Signed, sealed, and kept only if you ask
 
 - **Signed at once.** Every check returns a record signed by the witness key, in the in-toto/DSSE format.
-- **Sealed within about an hour.** The record's fingerprint goes into a batch. Batches are sealed about
-  once an hour. Since 5 December 2026 they are anchored on Base, a public chain; older records are
-  anchored on Base Sepolia. Until then the seal reads `pending`. Only the fingerprint goes on a chain,
-  never content. Every check is sealed, private records included, and this cannot be turned off. A
-  check paid from credits pays a seal charge for it (see [Price](#price)).
+- **Sealed in batches, about once an hour.** The record's fingerprint goes into a batch. A batch
+  closes when it holds 100,000 records or its oldest record is 3,600 seconds old. The witness's key
+  list names a Base sealer from 4 December 2026 and a Base Sepolia sealer for older records. Until the
+  batch is anchored the seal reads `pending`. What goes on a chain is the hash of the signed batch
+  header, never content. Every record the witness signs goes into a batch, private records included.
+  A check paid from credits can pay a seal charge for it (see [Price](#price)).
 - **Kept only when you ask.** The witness holds the answer, encrypted, for 24 hours so that a retry
-  gets the same answer. After that, only the record's fingerprint and its seal stay with OneDroid.
+  gets the same answer. After that, a record you did not keep is only in the witness's signing log.
   Your agent holds the record. To keep it with OneDroid (to share it or list it later), call
-  `claim_keep`. Evidence files are stored only if you ask for that as well.
-- **Private by default.** A private record shows anyone only fingerprints. You can share it with a
-  link, or publish it later. A public record is readable and searchable by anyone.
+  `claim_keep`. Evidence files are kept only if you ask for that as well.
+- **Private by default.** A private record's signed payload holds the outcome, finding, reason,
+  method and limits, and only commitments (fingerprints) of the claim and the evidence. You can share
+  it with a link, or publish it later. Search covers kept public records.
 
 ## Price
 
-Credits pay for checks. 1 credit is US$0.001. A new account gets 1,000 credits once, at sign-up; to get more,
-email michal@onedroid.ai. You can
+Credits pay for checks. 1 credit is US$0.001. A new account starts with 1,000 credits, given once
+when the account is made; to get more, email michal@onedroid.ai. You can
 also save your own OpenRouter key on the account's Model key page
 (https://evidence.onedroid.ai/account/model-key): when your credits cannot cover a judged check,
 the models run on your key and are not charged in credits, except one run fee of 2 per check when you name
-models that are not on the price list.
+models that are not on the price list. Prices are provisional.
 
 | What | Credits |
 | --- | --- |
 | A check with no model over files you send (`match.exact`, `quote.in-source`, `tests.pass`, …) | 1 |
 | A check with no model over a page or an observation (`page.live`, `match.text` on a url or an observation id) | only its fresh observations: 0 when it reuses an observation |
-| `judge.supports` | Priced per claim, not per model: twice what all of the claim's model calls cost on OpenRouter, with its 5.5% fee, at least 10 credits, plus a run fee of 2, that is max(10, ceil(sum of usage.cost × 1.055 × 2 / US$0.001)) + 2. Today's listed models usually cost the minimum, so a check costs 12 credits, with one model or with five, unless their calls together cost more than about US$0.0047. A model not on the list counts the same way; its share is never more than `max_credits_per_run`. A check that stops before any model is asked costs the run fee (2) |
+| `judge.supports` | Priced per claim, not per model: twice what all of the claim's model calls cost on OpenRouter, with its 5.5% fee, at least 10 credits, plus a run fee of 2, that is max(10, ceil(sum of usage.cost × 1.055 × 2 / US$0.001)) + 2. So a check costs 12 credits, with one model or with five, when their calls together cost less than about US$0.0047. A model not on the list counts the same way; its share is never more than `max_credits_per_run`. A check that stops before any model is asked costs the run fee (2) |
 | `match.image-text` | 1 (the transcription is not billed apart) |
-| A fresh page observation | 5. There is no free daily allowance. Reusing a page the witness already read is free |
-| The seal of a check paid from credits | 3 times its share of the Base chain fee, at least 1, taken once its batch is anchored. Private records pay it too. A check run on your own model key pays none |
+| A fresh page observation | 5. There is no free daily allowance. Reusing a page the witness already read costs 0 |
+| The seal | As the price list says: a public record sealed in a batch anchored on Base mainnet costs 3 times its exact share of the anchor's gas fee, at least 1 credit. Records sealed only on Base Sepolia or on OneDroid's own chain, and own-tier records, cost 0 for sealing |
 
 `claim_price` (or `GET https://evidence.onedroid.ai/api/witness/price`) gives the current list and
 the models a judged check can use.

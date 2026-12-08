@@ -9,25 +9,25 @@ order: 45.2
 OneDroid Indie checks what your Claude Code agents said they did against the record of what they did. In a
 repository that opts in, it also records what each ticket cost in AI tokens. It refuses a prompt or tool call that
 carries a key you registered, and raises an alert on other credentials it recognises. It runs on your own machine.
-Nothing leaves it unless you run a command that sends it, or turn on the optional claim witness check.
+Nothing leaves it unless you run a command that sends it, or turn on the optional claim witness check (a separate OneDroid service, described below).
 
 ## Start from your problem
 
-Find your role, then follow the one link. The last column says when another page fits better. The table for all
+Find your role and your problem, then follow its link. The last column says when another case fits better. The table for all
 three products is on the [overview](/#start-from-your-problem).
 
 | You are | What you want | Use this instead when |
 |---|---|---|
-| **Software developer** | [Catch the agent saying "done" when it is not](#software-developer-catch-the-agent-saying-done-when-it-is-not) | Your agent is not Claude Code: [check one claim at a time with the claim witness](/claim-witness-use-cases#software-developer-check-a-test-claim-before-you-believe-it). |
-| **Product owner** | [A record of agent work that someone else can check](#product-owner-a-record-of-agent-work-that-someone-else-can-check) | Your agents are not Claude Code, or reviewers should read the records online: [signed witness records](/claim-witness-use-cases#product-owner-a-signed-record-of-what-each-agent-claimed). |
-| **Knowledge worker** | [Check an AI report against its sources](/claim-witness-use-cases#knowledge-worker-check-an-ai-report-against-its-sources) (claim witness) | The report is published as a web page: [run `onedroid audit` on it](#knowledge-worker-check-a-report-that-is-published-on-the-web). |
-| **Content manager** | [Write so agents can check you](/claim-witness-use-cases#content-manager-write-so-agents-can-check-you) (claim witness) | Your agents should answer from today's version of a page: [Engram](/engram-use-cases#agent-builder-answer-from-todays-version-of-a-page). |
+| **Developer** | [Catch the agent saying "done" when it is not](#developer-catch-the-agent-saying-done-when-it-is-not) | Your agent is not Claude Code: [check one claim at a time with the claim witness](/claim-witness-use-cases#developer-check-a-test-claim-before-you-believe-it). |
 | **Developer** | [Get back a file the agent changed or deleted](#developer-get-back-a-file-the-agent-changed-or-deleted) | |
-| **Team lead** | [The same checks for every developer on a repository](#team-lead-the-same-checks-for-every-developer-on-a-repository) | Your team needs one shared agent memory: [Engram](/engram-use-cases#team-lead-one-shared-memory-with-permissions-per-team). |
-| **Engineering manager or finance** | [The AI token cost of each ticket](#engineering-manager-or-finance-the-ai-token-cost-of-each-ticket) | |
-| **Security lead** | [Refuse your own keys before the model sees them](#security-lead-refuse-your-own-keys-before-the-model-sees-them) | Agent memory must live in your own database: [Engram](/engram-use-cases#security-lead-agent-memory-in-a-postgres-you-own). |
+| **Product owner** | [A record of agent work that someone else can check](#product-owner-a-record-of-agent-work-that-someone-else-can-check) | Your agents are not Claude Code, or reviewers should read the records online: [claim witness: a signed record of what each agent claimed](/claim-witness-use-cases#product-owner-a-signed-record-of-what-each-agent-claimed). |
+| **Knowledge worker** | [Check an AI report against its sources](/claim-witness-use-cases#knowledge-worker-check-an-ai-report-against-its-sources) (claim witness) | The report is published as a web page: [check a report that is published on the web](#knowledge-worker-check-a-report-that-is-published-on-the-web). |
+| **Content manager** | [Write so agents can check you](/claim-witness-use-cases#content-manager-write-so-agents-can-check-you) (claim witness) | Your agents should answer from today's version of a page: [Engram: answer from today's version of a page](/engram-use-cases#agent-builder-answer-from-todays-version-of-a-page). |
+| **Team lead** | [The same checks for every developer on a repository](#team-lead-the-same-checks-for-every-developer-on-a-repository) | Your team needs one shared agent memory: [Engram: one shared memory, with permissions per team](/engram-use-cases#team-lead-one-shared-memory-with-permissions-per-team). |
+| **Engineering manager** | [The AI token cost of each ticket](#engineering-manager-the-ai-token-cost-of-each-ticket) | |
+| **Security lead** | [Refuse your own keys before the model sees them](#security-lead-refuse-your-own-keys-before-the-model-sees-them) | Agent memory must live in your own database: [Engram: agent memory in a Postgres you own](/engram-use-cases#security-lead-agent-memory-in-a-postgres-you-own). |
 
-Every case links to the detail page that shows each step's real output and the source code behind it.
+Each case ends with links to the detail pages that show each step's real output and the source code behind it.
 
 ## Before you start
 
@@ -60,23 +60,23 @@ recording.
 
 - `onedroid ui` prints `OneDroid Indie dashboard: http://127.0.0.1:<port>/`. The page has "Is it recording?",
   "Credential alerts" and "Sessions", and refreshes itself. `onedroid ui stop` stops it. The page has no login. It
-  answers on a loopback address only, but on a shared machine anyone who can reach the port can read it while it runs.
+  answers only on this computer (a loopback address such as 127.0.0.1), but on a shared machine anyone who can reach the port can read it while it runs.
 - `onedroid sessions` lists your recorded sessions. Use a session id from it wherever a step below says `<session>`.
 - `onedroid egress` shows what Indie itself sent, and where. On a new setup it prints `The kit opened no connections.`
-- `onedroid text short` (the default, the first 200 characters), `onedroid text full` or `onedroid text hash` (only a
-  sha256) sets how much prompt text the record keeps.
+- How much prompt text the record keeps: `onedroid text short` (the default, the first 200 characters),
+  `onedroid text full`, or `onedroid text hash` (only a sha256).
 - To remove Indie, run `onedroid uninstall --claude` before you delete the binary. `--purge` also deletes the record.
 
 Details: [Dashboard](/indie-dashboard), [Privacy](/indie-privacy).
 
-## Software developer: catch the agent saying done when it is not
+## Developer: catch the agent saying done when it is not
 
 **The problem.** "Claude Code tells me the work is done and the tests pass. Then I find the tests fail, or a file it
 named is not there. I can't read every tool call to find out."
 
 **What Indie does about it.** A *turn* is one prompt and everything the agent does until it replies. At the end of
 every turn that changed something, Indie checks each claim the agent makes against the session record. You see one
-line per claim with a mark. A claim the record contradicts, or does not back, goes back to the agent to fix, by itself.
+line per claim with a mark. A claim the record contradicts, or does not back, goes back to the agent automatically, to fix.
 
 **How to do it.**
 
@@ -114,7 +114,8 @@ it. It is experimental, off by default, and costs credits.
 4. Have your tests write output the witness reads: `go test -json`, `jest --json`, JUnit XML (`pytest --junitxml`) or
    the `pytest -rA` summary.
 5. The agent marks a claim about a test run with `expect: "pass"` (or `"fail"`) next to the test output it cites.
-   Indie never guesses it from the claim's words. Such a claim goes to the witness's `tests.pass` check: no AI model,
+   Indie never works out the expected result from the claim's words. Such a claim goes to the witness's test-log
+   check (`tests.pass`): no AI model,
    1 credit, and it names the failing tests. Any other claim goes to AI models, at least 12 credits.
 6. At the turn end each claim gets a witness line under Indie's own mark, for example:
 
@@ -137,108 +138,12 @@ reads the bytes it is sent: a test log the agent made up is read like a real one
 [Agent claims](/indie-claims), [The claim witness check at the turn end](/indie-claims#b9-with-onedroid-claims-remote-showfix-on-indie-sends-each-claim-of-the-claims-block-to-the-onedroid-claim-witness-at-the-turn-end-and-shows-its-answer-supported-not-supported-or-cannot-witness-beside-indie39s-own-mark-with-fix-a-claim-the-witness-does-not-support-goes-back-to-the-agent-experimental),
 [Known limits](/indie-limits).
 
-## Product owner: a record of agent work that someone else can check
-
-**The problem.** "I need our AI workflows to be accountable. When an agent says what it did, I want a record of it
-that I, or someone outside the team, can check without trusting the agent."
-
-**What Indie does about it.** You get one folder that holds a session's signed record and the claims the agent made at
-each turn end, exactly as written. Anyone can check that folder offline with the open `check.py`. Indie signs the
-record as it is written, so a changed byte shows.
-
-**How to do it.**
-
-1. Do [Before you start](#before-you-start), so claims are asked for.
-2. Find the session with `onedroid sessions`, then check its record:
-   ```sh
-   onedroid sessions verify <session>
-   ```
-   You should see `OK: every byte of the record and its manifests is signed, in one chain, by that key.`
-3. List the claims the agent made at each turn end:
-   ```sh
-   onedroid claims <session>
-   ```
-   Each turn end shows as `#<N> <time> claims block, 2 row(s), 2 valid, sha256 ...`, then the claims as written.
-4. Make one folder to hand over, for turn `<N>`:
-   ```sh
-   onedroid claims bundle <session> --seq <N> --dir <repo> --out bundle
-   ```
-5. Anyone can check it, with Python 3. `sha256sum -c` prints `check.py: OK` when the file is the one named here:
-   ```sh
-   curl -fsSLo check.py https://raw.githubusercontent.com/OneDro1d/onedroid-claims/b30d26ba8dc0651d7059d9086a7d82792944ad31/check.py
-   echo "9bf4ddbadef8c7b1b62fb3962293e38de84a33e598846b94ec31b37ff32eca9b  check.py" | sha256sum -c
-   python3 -I check.py bundle/<session>-<N>
-   ```
-6. Optional: a person can rule on each claim and sign the decision with their own SSH key before step 4. See
-   [Sign your decision on each claim](/indie-claims#b4-onedroid-witness-shows-each-claim-with-what-its-evidence-pointers-lead-to-and-records-your-decision-per-claim-signed-with-your-own-ssh-key).
-
-**How you know it worked.** `check.py` ends with `SUMMARY: 15 checks, 0 failed, 0 warnings: PASS`. If one byte of a
-file in the bundle is changed afterwards, it ends with `FAIL` and exits 1.
-
-`check.py` checks an Indie bundle. It is not the claim witness verifier (`verify.py`), which checks one witness record.
-
-**Limits.** The signature proves the record was not changed after it was written. It does not prove who wrote it: the
-signing key is a file in your Indie home. An unsigned decision file is "a claim, not a decision". A pointer nobody can
-open is shown as untestable, not as proven. Details: [Agent claims](/indie-claims),
-[Bundles and check.py](/indie-claims#b5-onedroid-claims-bundle-writes-the-block-your-witness-files-and-the-files-its-evidence-points-to-as-one-folder-in-the-onedroid-evidence-format-and-the-open-checkpy-checks-it-offline),
-[Known limits](/indie-limits).
-
-## Knowledge worker: check a report that is published on the web
-
-**If your report is a file on your computer, use the claim witness.** On a file, `onedroid audit` fetches no web
-page. The only evidence it can send is the lines of that same file the check cites, never the claim's own words. So it
-cannot check your report against the sources it relies on. Check such a report sentence by sentence with the claim
-witness: [Knowledge worker](/claim-witness-use-cases#knowledge-worker-check-an-ai-report-against-its-sources).
-
-**The problem.** "My AI agent's report is published as a web page. Before readers act on it, I want its most
-important claims checked for published evidence."
-
-**What Indie does about it.** `onedroid audit` reads the page, lists the claims it makes, ranks them by how much a
-reader would act on each, and checks the most important ones for published evidence. The claim witness then checks
-each one and keeps a record of each check.
-
-**How to do it.**
-
-1. Have `python3` 3.12 or newer and `claude` on your PATH. Without one, the command says which and stops.
-2. Make a claim witness key and store it, as in steps 1 and 2 of the
-   [witness option](#software-developer-catch-the-agent-saying-done-when-it-is-not) above.
-3. Optional: put the questions your reader will ask in `questions.txt`, one per line, at most 20. Claims that answer
-   them are checked first.
-4. Run the check on the page:
-   ```sh
-   onedroid audit https://example.com/report --questions questions.txt
-   ```
-   The first time, it asks for your consent in the terminal. Before it sends anything, it prints the least the run can
-   cost. Nothing is sent when the estimate, page observations included, is over `--max-credits` (default 330).
-5. Read `audit-report.md` or `audit-report.html` in the run's folder. Each checked claim is EVIDENCED, CONTRADICTED or
-   NO EVIDENCE PUBLISHED, with the witness's answer.
-6. If the run stopped before its report, `onedroid audit resume <run id>` goes on from where it stopped.
-
-**How you know it worked.** The report lists each checked claim with its verdict. Each witness record is saved in the
-run folder as `records/<record id>.json`, with a share link that is private unless you pass `--public`.
-
-**What it costs.** A default run costs at least 330 credits: 25 claims, each with a quote check (1 credit) and a judged
-claim (at least 12), plus one fresh observation of the page (5). A judged claim costs more when its models cost more
-than the minimum.
-
-**Limits.** Only the top claims are checked: by default those of high importance, at most 25 (`--max`,
-`--importance`). A witness "yes" means the evidence shows the claim, not that it is true. The judge rarely settles
-prose from the cited passages alone, so expect many "judged-silent" answers. Pages behind a sign-in, in other
-languages or outside the run's source list are not read. Native Windows is not supported. Details:
-[onedroid audit](/indie-claims#b10-onedroid-audit-urlfile-lists-the-claims-a-page-or-a-file-makes-checks-the-most-important-ones-for-published-evidence-and-has-the-claim-witness-check-each-it-says-what-it-can-cost-before-anything-is-sent-and-the-records-are-private-unless-you-choose-otherwise),
-[Known limits](/indie-limits).
-
-## Content manager: write so agents can check you
-
-Writing site content that agents can check is one case, on the claim witness page:
-[Content manager: write so agents can check you](/claim-witness-use-cases#content-manager-write-so-agents-can-check-you).
-It uses `onedroid audit` from Indie.
-
 ## Developer: get back a file the agent changed or deleted
 
 **The problem.** "The agent rewrote or deleted a file I needed, and I had not committed it."
 
-**What Indie does about it.** When a recorded session starts in a git worktree, Indie takes a snapshot of it.
+**What Indie does about it.** When a recorded session starts in a git worktree, Indie takes a snapshot of it (the commands call it a
+checkpoint).
 You can bring a file back as it was when that session started.
 
 **How to do it.**
@@ -262,6 +167,99 @@ repositories are not captured; `onedroid checkpoints` lists them. `VALOR_CHECKPO
 index, HEAD, branches and stash are not touched. Details:
 [Worktree snapshots](/indie-credentials#d5-a-worktree-snapshot-is-taken-when-a-recorded-session-starts-and-onedroid-restore-brings-a-file-back-as-it-was).
 
+## Product owner: a record of agent work that someone else can check
+
+**The problem.** "I need our AI workflows to be accountable. When an agent says what it did, I want a record of it
+that I, or someone outside the team, can check without trusting the agent."
+
+**What Indie does about it.** You get one folder that holds a session's signed record and the claims the agent made at
+each turn end, exactly as written. Anyone can check that folder offline with the open `check.py`. Indie signs the
+record as it is written, so a changed byte shows.
+
+**How to do it.**
+
+1. Do [Before you start](#before-you-start), so claims are asked for.
+2. Find the session with `onedroid sessions`, then check its record:
+   ```sh
+   onedroid sessions verify <session>
+   ```
+   You should see `OK: every byte of the record and its manifests is signed, in one chain, by that key.`
+3. List the claims the agent made at each turn end:
+   ```sh
+   onedroid claims <session>
+   ```
+   Each turn end shows as `#<N> <time> claims block, 2 row(s), 2 valid, sha256 ...`, then the claims as written.
+4. Optional: a person can rule on each claim and sign the decision with their own SSH key. See
+   [Sign your decision on each claim](/indie-claims#b4-onedroid-witness-shows-each-claim-with-what-its-evidence-pointers-lead-to-and-records-your-decision-per-claim-signed-with-your-own-ssh-key).
+5. Make one folder to hand over, for turn `<N>`:
+   ```sh
+   onedroid claims bundle <session> --seq <N> --dir <repo> --out bundle
+   ```
+6. Anyone can check it, with Python 3. `sha256sum -c` prints `check.py: OK` when the file is the one named here:
+   ```sh
+   curl -fsSLo check.py https://raw.githubusercontent.com/OneDro1d/onedroid-claims/b30d26ba8dc0651d7059d9086a7d82792944ad31/check.py
+   echo "9bf4ddbadef8c7b1b62fb3962293e38de84a33e598846b94ec31b37ff32eca9b  check.py" | sha256sum -c
+   python3 -I check.py bundle/<session>-<N>
+   ```
+
+**How you know it worked.** `check.py` ends with `SUMMARY: 15 checks, 0 failed, 0 warnings: PASS`. If one byte of a
+file in the bundle is changed afterwards, it ends with `FAIL` and exits 1.
+
+`check.py` checks an Indie bundle. It is not the claim witness verifier (`verify.py`), which checks one witness record.
+
+**Limits.** The signature proves the record was not changed after it was written. It does not prove who wrote it: the
+signing key is a file in your Indie home. An unsigned decision file is "a claim, not a decision". Evidence nobody can
+open is shown as "untestable", not as proven. Details: [Agent claims](/indie-claims),
+[Bundles and check.py](/indie-claims#b5-onedroid-claims-bundle-writes-the-block-your-witness-files-and-the-files-its-evidence-points-to-as-one-folder-in-the-onedroid-evidence-format-and-the-open-checkpy-checks-it-offline),
+[Known limits](/indie-limits).
+
+## Knowledge worker: check a report that is published on the web
+
+**If your report is a file on your computer, use the claim witness.** On a file, `onedroid audit` fetches no web
+page: the only evidence it can send is lines of that same file, so it cannot check your report against the sources it
+relies on. Check such a report sentence by sentence with the claim
+witness: [Knowledge worker](/claim-witness-use-cases#knowledge-worker-check-an-ai-report-against-its-sources).
+
+**The problem.** "My AI agent's report is published as a web page. Before readers act on it, I want its most
+important claims checked for published evidence."
+
+**What Indie does about it.** `onedroid audit` reads the page, lists the claims it makes, ranks them by how much a
+reader would act on each, and looks for published evidence for the most important ones. The claim witness then judges
+each one and keeps a record of each check.
+
+**How to do it.**
+
+1. Install Python 3.12 or newer (`python3`) and Claude Code (`claude`), so both run from your terminal. If one is
+   missing, the command names it and stops.
+2. Make a claim witness key and store it, as in steps 1 and 2 of the
+   [witness option](#developer-catch-the-agent-saying-done-when-it-is-not) above.
+3. Optional: put the questions your reader will ask in `questions.txt`, one per line, at most 20. Claims that answer
+   them are checked first.
+4. Run the check on the page:
+   ```sh
+   onedroid audit https://example.com/report --questions questions.txt
+   ```
+   The first time, it asks for your consent in the terminal. Before it sends anything, it prints the least the run can
+   cost. Nothing is sent when the estimate, page observations included, is over `--max-credits` (default 330).
+5. Read `audit-report.md` or `audit-report.html` in the run's folder. Each checked claim is `EVIDENCED`, `CONTRADICTED` or
+   `NO EVIDENCE PUBLISHED`, with the witness's answer.
+6. If the run stopped before its report, `onedroid audit resume <run id>` goes on from where it stopped.
+
+**How you know it worked.** The report lists each checked claim with its verdict. Each witness record is saved in the
+run folder as `records/<record id>.json`, with a share link that is private unless you pass `--public`.
+
+**What it costs.** A default run costs at least 330 credits: 25 claims, each with a quote check (1 credit) and a judged
+claim (at least 12), plus one fresh observation of the page (the witness's own signed copy of it, 5). A judged claim costs
+more than 12 when its AI models cost more.
+
+**Limits.** Only the top claims are checked: by default those of high importance, at most 25 (`--max`,
+`--importance`). A witness `SUPPORTED` means the evidence shows the claim, not that it is true. The AI models that
+judge a claim rarely settle prose from the cited passages alone, so expect many "judged-silent" answers (the
+passages do not say). Pages behind a sign-in, in other
+languages or outside the run's source list are not read. Native Windows is not supported. Details:
+[onedroid audit](/indie-claims#b10-onedroid-audit-urlfile-lists-the-claims-a-page-or-a-file-makes-checks-the-most-important-ones-for-published-evidence-and-has-the-claim-witness-check-each-it-says-what-it-can-cost-before-anything-is-sent-and-the-records-are-private-unless-you-choose-otherwise),
+[Known limits](/indie-limits).
+
 ## Team lead: the same checks for every developer on a repository
 
 **The problem.** "Each developer on my team uses Claude Code. I want every one of them to get the same checks."
@@ -272,41 +270,42 @@ change.
 
 **How to do it.**
 
-1. Put this note in your `CONTRIBUTING.md` or README:
+1. Put this setup block in your `CONTRIBUTING.md` or README:
    ```sh
    onedroid init --claude --claims-ask   # once per developer: your Claude Code settings and your own record
    onedroid init                         # once per clone: the git hooks
    onedroid doctor                       # is it recording? exit 1 when something is wrong
    onedroid ui                           # one link to your own dashboard
    ```
-2. Each developer installs Indie ([Before you start](#before-you-start)) and runs the note.
+2. Each developer installs Indie ([Before you start](#before-you-start)) and runs the setup block.
 3. Do not commit Indie's recording hooks to the project's `.claude/settings.json`. They would name one machine's
    binary path, and every event would be recorded twice. `onedroid init --claude` warns when it finds them.
-4. If you want one policy, write it in the note. For example, `onedroid text hash` keeps only a hash of each prompt,
+4. If you want one policy, add it to the setup block. For example, `onedroid text hash` keeps only a hash of each prompt,
    and `onedroid claims fix off` shows the marks without sending claims back. Each developer runs it: Indie has no way
    to set it for others.
 
-**How you know it worked.** After a developer runs the note, `git status --short` prints nothing: the repository is
+**How you know it worked.** After a developer runs the setup block, `git status --short` prints nothing: the repository is
 unchanged. Each developer's `onedroid doctor` prints `OK: every hook is installed and runs, ...`. At each turn end,
 each developer sees the claim marks in their own Claude Code.
 
 **Limits.** There is no shared dashboard: each developer's page shows only their own record. If a developer deletes
 the binary without `onedroid uninstall --claude` first, Claude Code refuses every prompt and tool call on that machine.
 The team's AI cost per ticket is the one setting that lives in the repository: see the
-[engineering manager case](#engineering-manager-or-finance-the-ai-token-cost-of-each-ticket). Details:
+[engineering manager case](#engineering-manager-the-ai-token-cost-of-each-ticket). Details:
 [What Indie is](/indie), [Known limits](/indie-limits).
 
-## Engineering manager or finance: the AI token cost of each ticket
+## Engineering manager: the AI token cost of each ticket
 
 **The problem.** "We pay for AI tokens, but I can't see what each ticket, repository or day cost."
 
-**What Indie does about it.** In a repository that opts in, each commit gets a cost line that starts with `Valor:`.
+**What Indie does about it.** In a repository that opts in, each commit gets a cost line that starts with `Valor:`
+(Valor is Indie's internal name, also used in `.github/valor.yml`).
 It holds the tokens per model and the ticket key, read from Claude Code's own transcripts. `onedroid report` totals
 them at dated list prices.
 
 **How to do it.**
 
-1. One person, once per repository:
+1. One person runs this once per repository:
    ```sh
    onedroid init --opt-in
    git add .github/valor.yml
@@ -314,12 +313,13 @@ them at dated list prices.
    git push
    ```
    The opt-in commit itself carries no `Valor:` line; the commits after it do.
-2. Each developer, in each clone: `onedroid init`. A fresh clone has the file but not the git hooks.
+2. Each developer runs `onedroid init` in each clone. A fresh clone has the file but not the git hooks.
 3. Commit as usual. For a commit `ABC-7 add hello.txt`, `git log -1 --format=%B` shows a line such as
-   `Valor: id=... ticket=ABC-7 model=claude-sonnet-5-5 in=4000 out=500 cr=20000 cw5=3000 cw1h=0`.
+   `Valor: id=... ticket=ABC-7 model=claude-sonnet-5-5 in=4000 out=500 cr=20000 cw5=3000 cw1h=0`:
+   input and output tokens, cache reads, and cache writes kept 5 minutes and 1 hour.
    How the ticket key is found is set in `.github/valor.yml` (`ticket.patterns`).
    Before a commit, `onedroid status` shows the spend that is not in a commit yet.
-4. After `git pull`, total it:
+4. After `git pull`, total the cost:
    ```sh
    onedroid report
    ```

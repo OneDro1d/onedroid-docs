@@ -8,22 +8,23 @@ order: 1
 
 ## Start from your problem
 
-Find your role, then follow the one link. Each link opens a case: the problem, the exact steps, how you know it
-worked, and the limits. The last column says when another case fits better.
+Find your role and your problem, then follow its link. Each link opens a case: the problem, what the product does about it,
+the exact steps, how you know it worked, and the limits. The last column says when another case fits better.
 
 | You are | Your problem | Start here | Use this instead when |
 |---|---|---|---|
-| **Software developer** | Claude Code says "done" or "the tests pass" when it is not | [Indie: catch the agent saying done](/indie-use-cases#software-developer-catch-the-agent-saying-done-when-it-is-not) | Your agent is not Claude Code: [claim witness, one test claim at a time](/claim-witness-use-cases#software-developer-check-a-test-claim-before-you-believe-it). |
+| **Developer** | Claude Code says "done" or "the tests pass" when it is not | [Indie: catch the agent saying done](/indie-use-cases#developer-catch-the-agent-saying-done-when-it-is-not) | Your agent is not Claude Code: [claim witness, one test claim at a time](/claim-witness-use-cases#developer-check-a-test-claim-before-you-believe-it). |
+| **Developer** | The agent changed or deleted a file you had not committed | [Indie: get back a file](/indie-use-cases#developer-get-back-a-file-the-agent-changed-or-deleted) | |
+| **Developer** | Your agent forgets decisions between sessions and machines | [Engram: an agent that remembers decisions](/engram-use-cases#developer-an-agent-that-remembers-decisions-between-sessions) | |
 | **Product owner** | You need a record of agent work that someone else can check | [Indie: a record someone else can check](/indie-use-cases#product-owner-a-record-of-agent-work-that-someone-else-can-check) | Your agents are not Claude Code, or reviewers should read records online: [claim witness: signed records](/claim-witness-use-cases#product-owner-a-signed-record-of-what-each-agent-claimed). |
-| **Knowledge worker** | An AI report must be checked against its sources before you send it | [Claim witness: check a report against its sources](/claim-witness-use-cases#knowledge-worker-check-an-ai-report-against-its-sources) | The report is published as a web page: [Indie: `onedroid audit`](/indie-use-cases#knowledge-worker-check-a-report-that-is-published-on-the-web). |
-| **Content manager** | You want agents to be able to check what your site says | [Claim witness: write so agents can check you](/claim-witness-use-cases#content-manager-write-so-agents-can-check-you) | Your own agents should answer from today's version of a page: [Engram](/engram-use-cases#agent-builder-answer-from-todays-version-of-a-page). |
-| **Team lead** | Every developer on a repository should get the same agent checks | [Indie: the same checks for every developer](/indie-use-cases#team-lead-the-same-checks-for-every-developer-on-a-repository) | The team needs one shared agent memory: [Engram: shared memory with permissions](/engram-use-cases#team-lead-one-shared-memory-with-permissions-per-team). |
-| **Security lead** | Your own keys must not reach the model | [Indie: refuse your own keys](/indie-use-cases#security-lead-refuse-your-own-keys-before-the-model-sees-them) | Agent memory must live in your own database: [Engram: memory in your Postgres](/engram-use-cases#security-lead-agent-memory-in-a-postgres-you-own). |
-| **Engineering manager or finance** | You cannot see what each ticket cost in AI tokens | [Indie: token cost per ticket](/indie-use-cases#engineering-manager-or-finance-the-ai-token-cost-of-each-ticket) | |
-| **Developer** (memory) | Your agent forgets decisions between sessions and machines | [Engram: an agent that remembers decisions](/engram-use-cases#developer-an-agent-that-remembers-decisions-between-sessions) | |
-| **Product owner** (memory) | An agent wrote something wrong into shared memory | [Engram: see who changed it, and undo it](/engram-use-cases#product-owner-see-who-changed-agent-memory-and-undo-a-bad-change) | |
+| **Product owner** | An agent wrote something wrong into shared memory | [Engram: see who changed it, and undo it](/engram-use-cases#product-owner-see-who-changed-agent-memory-and-undo-a-bad-change) | |
+| **Knowledge worker** | An AI report must be checked against its sources before you send it | [Claim witness: check a report against its sources](/claim-witness-use-cases#knowledge-worker-check-an-ai-report-against-its-sources) | The report is published as a web page: [Indie: check a report published on the web](/indie-use-cases#knowledge-worker-check-a-report-that-is-published-on-the-web). |
+| **Content manager** | You want agents to be able to check what your site says | [Claim witness: write so agents can check you](/claim-witness-use-cases#content-manager-write-so-agents-can-check-you) | Your own agents should answer from today's version of a page: [Engram: answer from today's version of a page](/engram-use-cases#agent-builder-answer-from-todays-version-of-a-page). |
 | **Agent builder** | Your agents answer from an old copy of a web page | [Engram: answer from today's version of a page](/engram-use-cases#agent-builder-answer-from-todays-version-of-a-page) | |
-| **Anyone given a witness record** | You want to check it yourself, without taking anyone's word | [Claim witness: check a record offline](/claim-witness-use-cases#anyone-check-a-record-yourself-offline) | |
+| **Team lead** | Every developer on a repository should get the same agent checks | [Indie: the same checks for every developer](/indie-use-cases#team-lead-the-same-checks-for-every-developer-on-a-repository) | The team needs one shared agent memory: [Engram: shared memory with permissions](/engram-use-cases#team-lead-one-shared-memory-with-permissions-per-team). |
+| **Engineering manager** | You cannot see what each ticket cost in AI tokens | [Indie: token cost per ticket](/indie-use-cases#engineering-manager-the-ai-token-cost-of-each-ticket) | |
+| **Security lead** | Your own keys must not reach the model | [Indie: refuse your own keys](/indie-use-cases#security-lead-refuse-your-own-keys-before-the-model-sees-them) | Agent memory must live in your own database: [Engram: memory in your Postgres](/engram-use-cases#security-lead-agent-memory-in-a-postgres-you-own). |
+| **Anyone with a witness record** | You want to check it yourself, without taking anyone's word | [Claim witness: check a record offline](/claim-witness-use-cases#anyone-with-a-witness-record-check-it-yourself-offline) | |
 
 ## What these docs are
 

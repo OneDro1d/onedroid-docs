@@ -7,45 +7,46 @@ order: 44.1
 ---
 
 The claim witness checks one claim against the evidence you send. It gives back a signed record that says
-`SUPPORTED`, `NOT_SUPPORTED` or `CANNOT_WITNESS`. Anyone can check that record later on their own computer, with
+`SUPPORTED`, `NOT_SUPPORTED` or `CANNOT_WITNESS` (the witness could not decide). Anyone can check that record later on their own computer, with
 open code and no account.
 
 ## Start from your problem
 
-Find your role, then follow the one link. The last column says when another page fits better. The table for all
+Find your role and your problem, then follow its link. The last column says when another case fits better. The table for all
 three products is on the [overview](/#start-from-your-problem).
 
 | You are | What you want | Use this instead when |
 |---|---|---|
-| **Software developer** | [Check a test claim before you believe it](#software-developer-check-a-test-claim-before-you-believe-it) | You use Claude Code and want every turn checked by itself: [Indie](/indie-use-cases#software-developer-catch-the-agent-saying-done-when-it-is-not). |
-| **Product owner** | [A signed record of what each agent claimed](#product-owner-a-signed-record-of-what-each-agent-claimed) | Your agents are Claude Code and you want the whole session record in one folder: [Indie](/indie-use-cases#product-owner-a-record-of-agent-work-that-someone-else-can-check). |
-| **Knowledge worker** | [Check an AI report against its sources](#knowledge-worker-check-an-ai-report-against-its-sources) | The report is published as a web page: [run `onedroid audit` on it](/indie-use-cases#knowledge-worker-check-a-report-that-is-published-on-the-web). |
-| **Content manager** | [Write so agents can check you](#content-manager-write-so-agents-can-check-you) | Your agents should answer from today's version of a page: [Engram](/engram-use-cases#agent-builder-answer-from-todays-version-of-a-page). |
-| **Anyone given a record** | [Check a record yourself, offline](#anyone-check-a-record-yourself-offline) | |
+| **Developer** | [Check a test claim before you believe it](#developer-check-a-test-claim-before-you-believe-it) | You use Claude Code and want every turn checked automatically: [Indie: catch the agent saying done when it is not](/indie-use-cases#developer-catch-the-agent-saying-done-when-it-is-not). |
+| **Product owner** | [A signed record of what each agent claimed](#product-owner-a-signed-record-of-what-each-agent-claimed) | Your agents run on Claude Code and you want the whole session record in one folder: [Indie: a record of agent work that someone else can check](/indie-use-cases#product-owner-a-record-of-agent-work-that-someone-else-can-check). |
+| **Knowledge worker** | [Check an AI report against its sources](#knowledge-worker-check-an-ai-report-against-its-sources) | The report is published as a web page: [Indie: check a report that is published on the web](/indie-use-cases#knowledge-worker-check-a-report-that-is-published-on-the-web). |
+| **Content manager** | [Write so agents can check you](#content-manager-write-so-agents-can-check-you) | Your agents should answer from today's version of a page: [Engram: answer from today's version of a page](/engram-use-cases#agent-builder-answer-from-todays-version-of-a-page). |
+| **Anyone with a witness record** | [Check a record yourself, offline](#anyone-with-a-witness-record-check-it-yourself-offline) | |
 
-**What you need.** Every case except the last needs an account, credits and an API key. [Set up](/claim-witness-setup)
+**What you need.** Every case except "Anyone with a witness record" needs an account, credits and an API key. [Set up](/claim-witness-setup)
 takes about 10 minutes. A new account gets 1,000 credits once, at sign-up. Reading and checking public records needs
 none of these.
 
 **What a check costs.** A check with no AI model (`tests.pass`, `quote.in-source`, `compute.figure`) costs 1 credit. A
-`judge.supports` check costs at least 12 (10, plus a run fee of 2). Every check paid from credits is also sealed and
-pays a seal charge: 3 times its share of the Base chain fee, at least 1 credit, taken once its batch is anchored. Private records
+`judge.supports` check costs at least 12 (10, plus a run fee of 2). Every check paid from credits is also sealed: about once an hour, a batch of
+records is written to Base, a public chain, which proves when each existed. That costs a seal charge: 3 times the
+check's share of the Base chain fee, at least 1 credit, taken once the batch is written. Private records
 pay it too. A check run on your own model key pays no seal charge. The live prices are at
 https://evidence.onedroid.ai/api/witness/price, readable with no key.
 
 **Words used below.** A *slot* is the name of one piece of evidence in a check, such as `log` or `source`. An
 *observation* is the witness's own signed copy of a web page.
 
-## Software developer: check a test claim before you believe it
+## Developer: check a test claim before you believe it
 
 **The problem.** "My coding agent tells me it is done and the tests pass. Sometimes they don't."
 
 **What the claim witness does about it.** It reads the test log you send and decides, with no AI model, whether the
 log shows at least one test and no failures. A failing log gets `NOT_SUPPORTED` and the names of the failing tests.
 
-**With Claude Code, at every turn end.** OneDroid Indie sends each test claim to the witness by itself, and sends a
+**With Claude Code, at every turn end.** OneDroid Indie sends each test claim to the witness automatically at the end of each turn (one prompt and the agent's reply), and sends a
 claim back to the agent when the witness does not support it. Follow the
-[Indie developer case](/indie-use-cases#software-developer-catch-the-agent-saying-done-when-it-is-not).
+[Indie developer case](/indie-use-cases#developer-catch-the-agent-saying-done-when-it-is-not).
 
 **With any MCP agent, one claim at a time.**
 
@@ -71,7 +72,7 @@ claim back to the agent when the witness does not support it. Follow the
 | --- | --- |
 | `===== 5 passed in 0.31s =====` | `SUPPORTED`, finding `tests-passed` |
 | `===== 1 failed, 4 passed in 0.40s =====` | `NOT_SUPPORTED`, finding `tests-failed`, the failing tests named in `failing_tests` |
-| `Tests: 5 passed, 5 total` (npm text) | `CANNOT_WITNESS`, reason `unreadable`, no finding (`finding` is null): not a format this method reads |
+| `Tests: 5 passed, 5 total` (Jest's plain-text summary) | `CANNOT_WITNESS`, reason `unreadable`, no finding (`finding` is null): not a format this method reads |
 
 **What it costs.** 1 credit, plus the seal charge.
 
@@ -99,19 +100,19 @@ share, delete) gets its own signed receipt.
    with Indie, or `ssh-keygen -t ed25519 -N "" -f ~/.config/onedroid/agent_ed25519`). Paste the `.pub` line at
    https://evidence.onedroid.ai/account/agent-keys. The private key never leaves the agent's machine. See
    [Agent keys](/claim-witness-agent-keys).
-3. Have the agent send each claim it makes to `claim_check`, with its evidence, a `label` that names the workflow and
-   an `idempotency_key`, signed with its agent key if it has one. The arguments are `method`, `params`, `statement`
+3. Have the agent send each claim it makes to `claim_check`. Include its evidence, a `label` that names the workflow,
+   and an `idempotency_key` (one per check, so a retry is charged once). Sign it with the agent key if there is one. The arguments are `method`, `params`, `statement`
    (`judge.supports` only), `evidence`, `options`, `label` and `idempotency_key`.
 4. Keep the records you need: `claim_keep` with `record_id`, `envelope` and, for a private record, `disclosure`, all
-   from the check's answer. Without it the witness keeps only the fingerprint and the seal after 24 hours, and your
-   agent holds the record.
+   from the check's answer. Without `claim_keep`, the witness keeps only the fingerprint and the seal after 24 hours, and only
+   your agent holds the record.
 5. Share a private record with a reviewer: `claim_share_create` with `record_id` and `days`. The link and token
-   are shown once. To end a share, call `claim_share_revoke` with `record_id` and `share_id`: the `token_id`
-   (`tok_...`) that `claim_share_create` returned.
+   are shown once. To end a share, call `claim_share_revoke` with `record_id` and `share_id`. The `share_id` is the
+   `token_id` (`tok_...`) that `claim_share_create` returned.
 6. List your kept private records with `claim_records`. Read a record's receipts with `claim_record`, part `actions`.
 
 **How you know it worked.** The record page `https://onedroid.ai/evidence/r/<record_id>` shows the outcome, the
-seal and the list of actions. The offline verifier ([below](#anyone-check-a-record-yourself-offline)) prints
+seal and the list of actions. The offline verifier ([below](#anyone-with-a-witness-record-check-it-yourself-offline)) prints
 `PASS agent-signature: ak_…` for a signed record and a `PASS action-signature` line for each receipt.
 
 **What it costs.** The check's own price (1 credit with no model, 12 or more with models), plus the seal charge.
@@ -147,7 +148,7 @@ signed answer per sentence.
     "idempotency_key": "report-<N>-sentence-<M>"}
    ```
 
-   Quote word for word. The match keeps letter case.
+   Quote word for word. The match is case-sensitive.
 4. For a figure, use `compute.figure`, with the table as a CSV file (the first row is the header) in slot `table`.
    The params are `operation` (`sum`, `difference`, `ratio`, `percentage`, `average` or `count`), `stated` (the figure
    as written), `columns`, and optionally `rows`, `decimals` or `significant`. For a table with `Q1` = 100 and
@@ -188,8 +189,8 @@ signed answer per sentence.
 - `SUPPORTED` means the source you sent backs the sentence. It does not mean the source is right.
 - The models often answer `judged-silent` (`CANNOT_WITNESS`) on prose. Quote checks and figure checks carry
   more weight. Send the passage that settles the sentence, not the whole document.
-- Evidence that looks like instructions to a model is not sent to one: `CANNOT_WITNESS`, `possible-injection`, and
-  you pay the run fee (2 credits), not the models.
+- If the evidence looks like instructions to an AI model, it is not sent to one. The answer is `CANNOT_WITNESS` with
+  finding `possible-injection`, and you pay the run fee (2 credits), not the models.
 - `compute.figure` recomputes from the cells you name. It does not check that the table is right, or that
   these are the cells the sentence means.
 
@@ -198,24 +199,27 @@ signed answer per sentence.
 **The problem.** "AI agents read our website and repeat what it says. I want our pages written so that an agent can
 check our claims, not just take our word or ignore us."
 
-**What OneDroid does, and does not do.** OneDroid does not write or rewrite your pages, and it cannot make an agent
-trust them. It does two things. `onedroid audit`, from OneDroid Indie, reads a public page, lists the claims it makes,
-checks the most important ones for published evidence, and has the claim witness check each one. Its report shows the
-claims with no published evidence, which you then fix. And a public witness record has its own page that agents can
-read as HTML, markdown or JSON, and check offline. You can link it next to the claim.
+**What the claim witness and Indie do about it.** They do not write or rewrite your pages, and they cannot make an
+agent trust them. They do two things:
+
+1. `onedroid audit`, from OneDroid Indie, reads a public page, lists the claims it makes, looks for published evidence
+   for the most important ones, and has the claim witness judge each one. Its report shows the claims with no
+   published evidence, which you then fix.
+2. A public witness record has its own page that agents can read as HTML, markdown or JSON, and check offline. You
+   can link it next to the claim.
 
 **Write so agents can check you.** Each rule below follows from what the audit does.
 
 - **Publish the evidence where a reader can open it.** Pages behind a sign-in, in other languages, or outside the
   run's source list are not read.
 - **Back a claim with something other than the claim.** A claim's own words are never sent as its evidence. A claim
-  with no published evidence is marked NO EVIDENCE PUBLISHED and is not judged.
+  with no published evidence is marked `NO EVIDENCE PUBLISHED` and is not judged.
 - **Back every part of a sentence.** A sentence that holds several facts can be split into parts. Then it is
-  EVIDENCED only when every part is, and CONTRADICTED when any part is.
+  `EVIDENCED` only when every part is, and `CONTRADICTED` when any part is.
 - **Keep facts apart from opinions, goals and forecasts.** Those are listed as "not a fact" and never checked. A
   promise about your conduct ("we never sell your data") is still a claim that can be checked.
 - **Name the third party a claim rests on** ("certified by Acme Labs"). For a claim with no evidence, the report names
-  that third party as the one who could publish it, else "the publisher".
+  that third party as the one who could publish it, or "the publisher" when none is named.
 - **Answer your readers' questions on the page.** A question no claim on the page answers shows as "not shown on these
   pages".
 - **Say who the product is not for.** The report has a "Who this is not for" line, which says "not stated by the
@@ -224,7 +228,7 @@ read as HTML, markdown or JSON, and check offline. You can link it next to the c
 **How to do it.**
 
 1. Install OneDroid Indie ([Before you start](/indie-use-cases#before-you-start)). `onedroid audit` also needs
-   `claude` (Claude Code, signed in) and `python3` 3.12 or newer on your PATH. Native Windows is not supported.
+   Claude Code (`claude`, signed in) and Python 3.12 or newer (`python3`), both runnable from your terminal. Native Windows is not supported.
 2. Make a claim witness key ([Set up](/claim-witness-setup)) and store it:
    `printf '%s\n' 'odk_<your key>' | onedroid claims remote key`.
 3. Write the questions your readers ask in `questions.txt`, one per line, at most 20.
@@ -246,7 +250,7 @@ read as HTML, markdown or JSON, and check offline. You can link it next to the c
    https://onedroid.ai/evidence/agents explains the address patterns to agents.
 
 **How you know it worked.** In the new report, the claims you fixed show `EVIDENCED`, and your questions show the
-claims that answer them. The record page answers with the outcome, the method, the seal and "What this does not
+claims that answer them. The record page shows the outcome, the method, the seal and "What this does not
 prove". `https://onedroid.ai/evidence/search?q=<words>` finds it by the words of its claim.
 
 **What it costs.** A default run costs at least 330 credits: 25 claims, each with a quote check (1 credit) and a judged
@@ -259,9 +263,9 @@ over `--max-credits`.
 - "Not shown on these pages" means no claim the audit found answers the question. It is not a finding that you do not
   do it.
 - A public check may not hold personal data (`422 personal-data`) or an image or PDF (`422 media-not-allowed`).
-- On prose the judge often answers `judged-silent`. The quote and page checks carry the weight.
+- On prose the AI models often answer `judged-silent`. Quote checks carry more weight.
 
-## Anyone: check a record yourself, offline
+## Anyone with a witness record: check it yourself, offline
 
 **The problem.** "Someone sent me a witness record, or an agent cited one. I don't want to take their word that it
 says what they say."
@@ -289,7 +293,7 @@ different program: it checks an Indie claims bundle.)
    python3 onedroid-witness/claim_witness/verify.py --bundle bundle
    ```
 
-4. To also read the anchor on the public chain, add the chain's RPC: `--rpc base=https://mainnet.base.org` for
+4. To also read the anchor on the public chain, add a public node address for the chain (its RPC address): `--rpc base=https://mainnet.base.org` for
    records sealed on Base (from 5 December 2026), `--rpc base-sepolia=https://sepolia.base.org` for older records
    sealed on Base Sepolia. You can give both.
 5. For a private record that was shared with you, also give the disclosure and the evidence files:
@@ -305,7 +309,8 @@ different program: it checks an Indie claims bundle.)
 - Without the evidence bytes the verifier cannot re-run the method (`SKIP method-rerun`). It still checks the
   signature, the ids and the seal.
 - A record less than about an hour old shows `SKIP seal: pending`.
-- The signature is checked against the witness's key list that comes in the bundle.
+- The signature is checked against the witness's key list that comes in the bundle. It shows the record matches
+  that list, not that the list came from the witness.
 - A valid record proves what the witness found in the evidence it was sent, not that the evidence is genuine.
 
 ## See also

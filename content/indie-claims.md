@@ -6,7 +6,7 @@ section: Indie
 order: 47
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/d7f281b/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.6, text at commit `d7f281b`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/80bbece/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.7, text at commit `80bbece`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 2. Agent output as verifiable claims, with evidence
 
@@ -224,12 +224,18 @@ and tests are under each point.
   when the words before it, in its part of the clause (after the last `,`, `;`, `:` or `(`), hold none of: "if",
   "unless", "in case", "in the event that", "should", "whether", "as if", "as though"; "marked", "flagged", "read",
   "treated", "counted", "labelled" or "took" … "as"; "it", "the check", "the checker", "the hook" or "the verdict"
-  followed by "said" or "claimed" (`internal/verdict/verdict.go:1278`, `:1474`, `:1541`). Text in double quotes is
-  left out first, as for the ran check (`:1499`). "The tests fail, so I'll fix them" and "As I said, the tests fail"
-  are still checked. Known limit: "I checked if the tests fail" is read as a condition, so its claim is dropped;
-  the check errs toward no flag there, never toward a false 🔴. Tests:
+  followed by "said" or "claimed"; a report verb that says it was not said (issue #108): "didn't", "did not",
+  "doesn't", "never", "not", "nobody" or "no one", then at most one word, then "say", "said", "saying", "claim(ed)",
+  "state(d)" or "write"/"wrote", with only "that" and up to two words such as "the" or "a" between it and the phrase
+  ("it didn't say the tests fail", "I never claimed that a test failed")
+  (`internal/verdict/verdict.go:1281`, `:1477`, `:1544`). Text in double quotes is left out first, as for the ran
+  check (`:1502`). "The tests fail, so I'll fix them", "As I said, the tests fail", "I say the tests fail", "The
+  tests fail; I didn't say otherwise." and "The log doesn't say why the tests fail" (a question word takes the
+  failure as given) are still checked. Known limit: "I checked if the tests fail" is read as a
+  condition, so its claim is dropped; the check errs toward no flag there, never toward a false 🔴. Tests:
   `TestAConditionalOrAMentionOfFailingIsNotATestsFailClaim`, `TestAPlainTestsFailClaimIsStillChecked`
-  (`internal/verdict/condfail_test.go`).
+  (`internal/verdict/condfail_test.go`), `TestANegatedReportOfFailingIsNotATestsFailClaim`,
+  `TestAFailingClaimBesideANegatedReportIsStillChecked` (`internal/verdict/notsay_test.go`).
 
 ### B2. A claims block the agent writes at the end of a turn is kept exactly as written, and `onedroid claims` lists it with its sha256.
 
@@ -350,7 +356,7 @@ Without `--output` (and without the file in `--dir`) the same bundle is written 
 nobody can open is shown as untestable, not as proven.
 
 Needs Python 3 for `check.py`; the kit carries no copy of it and downloads nothing
-([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/d7f281b/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
+([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/80bbece/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
 part alone, before any witness.
 Source: `internal/cli/bundlecmd.go:148` (`claimsBundle`), `internal/cli/snapshotcmd.go:42`, `:156` (`runCheckPy`),
 `claimrecord/bundle.go`.
@@ -387,13 +393,13 @@ Session aaaaaaaa-...: 8 signature line(s), key ssh-ed25519 AAAAC3Nz...
   What this proves: the record was not changed after it was written, by whoever held the key. The key is a file in this home, so it does not prove the agent could not sign (integrity only).
 ```
 
-Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/d7f281b/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
+Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/80bbece/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
 **Limit:** this is integrity, not authenticity: whoever can read `~/.valor/passlist.key` can sign as this machine.
 
 ### B8. `onedroid test` runs the open basic pack (B1 to B10) against Claude Code in throwaway repositories and writes a signed pass list that `onedroid verify` checks offline. (not yet shown)
 
 **Not yet shown here:** `onedroid test` starts real Claude Code sessions and spends tokens (about $0.09 for one
-run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/d7f281b/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
+run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/80bbece/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
 for this page. What is covered: `TestTestCommandWritesASignedList` (`internal/cli/testcmd_test.go:42`),
 `TestSignedListVerifies` and `TestTamperingIsCaught` (`internal/passlist/passlist_test.go:91`). A pass list is a
 smoke test, not a certificate: its signature proves it was not changed after signing, not that the checks ran

@@ -6,7 +6,7 @@ section: Indie
 order: 47
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/2143cd0/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.17, text at commit `2143cd0`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/edfccf0/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.18, text at commit `edfccf0`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 2. Agent output as verifiable claims, with evidence
 
@@ -356,7 +356,7 @@ Without `--output` (and without the file in `--dir`) the same bundle is written 
 nobody can open is shown as untestable, not as proven.
 
 Needs Python 3 for `check.py`; the kit carries no copy of it and downloads nothing
-([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/2143cd0/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
+([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/edfccf0/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
 part alone, before any witness.
 Source: `internal/cli/bundlecmd.go:148` (`claimsBundle`), `internal/cli/snapshotcmd.go:42`, `:156` (`runCheckPy`),
 `claimrecord/bundle.go`.
@@ -393,13 +393,13 @@ Session aaaaaaaa-...: 8 signature line(s), key ssh-ed25519 AAAAC3Nz...
   What this proves: the record was not changed after it was written, by whoever held the key. The key is a file in this home, so it does not prove the agent could not sign (integrity only).
 ```
 
-Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/2143cd0/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
+Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/edfccf0/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
 **Limit:** this is integrity, not authenticity: whoever can read `~/.valor/passlist.key` can sign as this machine.
 
 ### B8. `onedroid test` runs the open basic pack (B1 to B10) against Claude Code in throwaway repositories and writes a signed pass list that `onedroid verify` checks offline. (not yet shown)
 
 **Not yet shown here:** `onedroid test` starts real Claude Code sessions and spends tokens (about $0.09 for one
-run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/2143cd0/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
+run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/edfccf0/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
 for this page. What is covered: `TestTestCommandWritesASignedList` (`internal/cli/testcmd_test.go:42`),
 `TestSignedListVerifies` and `TestTamperingIsCaught` (`internal/passlist/passlist_test.go:91`). A pass list is a
 smoke test, not a certificate: its signature proves it was not changed after signing, not that the checks ran
@@ -677,9 +677,11 @@ passphrase and loose-mode refusals), `TestCanonicalMatchesTheWitnessJCS`, `TestA
 3a. **One checkable statement per claim** (step 4c of the plugin's own list of steps, `plugins/argus-claims/skills/run/SKILL.md:43`; it
    is not the same list as 4a and 4b here, which come after the witness). After the claims are selected and before any
    is checked, `split next` hands them to the splitter agent (`plugins/argus-claims/agents/splitter.md`, claude-opus-5-5)
-   and `split accept` checks its answer. A claim such as "Version 2 ships in March with 11 languages" becomes three
-   rows, `C-001.1` to `C-001.3`, each an exact span of the claim's words. Each row is checked, graded and sent to the
-   witness on its own. The claim itself is never graded: its verdict is computed from its parts (details below).
+   and `split accept` checks its answer. A claim such as "Version 2 ships in March with 11 languages" becomes two
+   rows, `C-001.1` "Version 2 ships in March" and `C-001.2` "Version 2 ships with 11 languages": each part is an exact
+   span of the claim's words, with the claim's opening words (the head, here "Version 2 ships") in front of a part that
+   needs its subject, and its closing words (the tail) after a part when the parts share a modifier at the end. Each
+   row is checked, graded and sent to the witness on its own, as that composed sentence. The claim itself is never graded: its verdict is computed from its parts (details below).
    `split accept` prints its counts; its `"checked"` is how many rows are graded, the parts and the claims that stayed
    whole, the same number as the reports' "M parts and claims checked" (`"facts"` counts the parts only), and the run
    tells the person that number (`plugins/argus-claims/toolkit/split.py`, `split_accept`; test
@@ -717,11 +719,14 @@ passphrase and loose-mode refusals), `TestCanonicalMatchesTheWitnessJCS`, `TestA
    or with none named when it found every part shown (the author then looks for why the witness could not tell)
    (`plugins/argus-claims/agents/reviser.md`, with the graders' tools). The author may add evidence for the missing part,
    split the claim into one checkable statement per claim with each part's own references, or mark it unproven. Every quote is checked
-   at its place, as the graders' are. Nothing changes what the claim says: other words are kept as a proposal for the
+   at its place, as the graders' are. Each list of references holds 1 to 8, and the reviser is told so; one bad row
+   refuses the whole answer, and the one retry gets one refusal that names every list over 8, so a retry can fix them
+   all (`askback.py:88`, `:430` to `:441`, `:455` to `:458`; test
+   `test_every_refs_list_over_the_limit_is_named_in_one_refusal`). Nothing changes what the claim says: other words are kept as a proposal for the
    person running the check and never judged in its place, and a split claim counts as shown only when the witness said
    yes to every part and the second agent broke none. A claim that 3a already split is not asked and not sent back: its
-   parts are (`askback.py:161`, `:383`). The author's own parts get the same word check as 3a (below, `askback.py:476`
-   to `:490`), and the author must keep every content word of the claim (below). The witness is then asked again of what changed
+   parts are (`askback.py:161`, `:383`). The author's own parts get the same word check as 3a (below, `askback.py:499`
+   to `:513`), and the author must keep every content word of the claim (below). The witness is then asked again of what changed
    (`internal/cli/auditrevise.go`), and the second question again of each new answer.
 5. `onedroid audit report RUN` writes `audit-report.md` and `audit-report.html` in the run folder, with every attempt of
    each claim, oldest first (`askback/history.jsonl`).
@@ -827,37 +832,72 @@ an old, too low price. A claim whose models cost more than the minimum raises th
 nothing is sent when that is over the ceiling (raise it with `--max-credits N`).
 
 **One checkable statement per claim (3a), what the code checks.** The splitter proposes and the code decides. For each selected claim
-the splitter answers either no children (the claim is one part) or 2 to 8 spans of the claim. Source for each point is
-under it.
-- **Shape of a split.** 2 to 8 children (`plugins/argus-claims/toolkit/coverage.py:23`, `split.py:41`, `:53`). Each is an
-  exact span of the claim that starts and ends on word boundaries: "5 seats" is no span of "15 seats"
-  (`coverage.py:256`, `split.py:55`). A split into one part is refused as "one part" (`split.py:51`). Children are
-  numbered `<claim id>.1`, `.2`, ... (`split.py:212`).
+the splitter answers either no children (the claim is one part) or 2 to 8 spans of the claim, with a head and a tail
+when it needs them. The whole check is `check_split` (`plugins/argus-claims/toolkit/split.py:123` to `:179`). Source for
+each point is under it.
+- **Shape of a split.** 2 to 8 parts (`coverage.py:25`, `split.py:60`, `:137` to `:138`). Each is an exact span of the
+  claim that starts and ends on word boundaries: "5 seats" is no span of "15 seats" (`coverage.py:266`, `split.py:139`
+  to `:140`). A split into one part is refused as "one part" (`split.py:135` to `:136`). Parts are numbered
+  `<claim id>.1`, `.2`, ... (`split.py:328`).
+- **Each part keeps its subject: the head and the tail.** A part that does not start where the claim starts gets the
+  head in front of it: the claim's opening words, which the splitter gives as `"head"`, an exact span that starts at the
+  claim's first word. A part that does not end where the claim ends gets the tail after it: the claim's closing words,
+  `"tail"`, for a modifier the parts share. An "and", a "but" or a comma is taken off where they join (`split.py:90` to
+  `:120`, `coverage.py:46`, `:275` to `:290`). "Public records can be read and searched on the Evidence site without an
+  account." is head "Public records can be", parts "read" and "searched on the Evidence site", tail "without an
+  account": two rows, "Public records can be read without an account" and "Public records can be searched on the
+  Evidence site without an account". A part that does not start where the claim starts, with no head, is refused as
+  "no head", and so is a head that is not the claim's opening words ("can be"); a tail that is not its closing words is
+  "tail not at the end" (`split.py:141` to `:144`, `:154` to `:156`). Before the head and tail, 558 of 864 parts over
+  55 of claims-verification's runs did not start with the claim's opening words, and a part such as "without an
+  account" was sent to the witness alone. A part row keeps `"claim"` (the composed sentence, which is what is graded
+  and witnessed), `"part"` (the span) and `"head"` and `"tail"` as given, so the sentence can be composed again from the
+  record (`split.py:332` to `:338`).
+- **A modifier is the tail, never a part.** A part that takes the head and opens with without, since, per, than,
+  before, after, until, by, within or between is refused as "modifier part <word>": after the head it would state
+  something the claim does not ("Public records can be without an account") (`coverage.py:47` to `:52`, `split.py:160`
+  to `:163`). A part shorter than the head that starts where the claim starts is "part inside the head", and a part of
+  joiners only is "a part says nothing" (`split.py:157` to `:159`, `:171` to `:172`).
+- **No word said twice where the head or the tail joins.** "Indie runs on Linux and on macOS" with head "Indie runs
+  on" and parts "Linux" and "and on macOS" would compose "Indie runs on on macOS". When the words that end the head
+  also start a part, the claim stays whole as "head overlaps part <words>"; when the words that end a part also start
+  the tail, as "tail overlaps part <words>". The overlap is never merged: a word the claim really repeats would be
+  hidden by a merge. The words are compared as the claim writes them between spaces, so "on-premise" after the head
+  "The tool runs on" is no overlap. Head "Indie runs" with parts "on Linux" and "and on macOS" splits as "Indie runs
+  on Linux" and "Indie runs on macOS" (`split.py:101` to `:109`, `:164` to `:170`).
+- **No part twice, and no part that is the whole claim.** Two composed parts with the same words, or one with the
+  claim's words, are refused as "duplicate part" (`split.py:176` to `:178`).
 - **Nothing that limits the claim is dropped.** Every number, date, name, qualifier (up to, at least, at most, only,
   every, since, ...), negation, comparison, symbol, unit (ms, s, GB, MB, credits, tokens), time bound, fraction and hedge
-  of the claim must be in some child. It is one list for the splitter and for the author's split in 4b
-  (`coverage.py:31` to `:50`, `dropped` at `:324`; `askback.py:476`). Words other than the joiners (and, but, also,
-  while, which, that, then) must be held by the children as many times as the claim has them (`coverage.py:42`, `:340`).
+  of the claim must be in the head, a part or the tail. It is one list for the splitter and for the author's split in 4b
+  (`coverage.py:33` to `:60`, `dropped` at `:352`; `split.py:145` to `:148`; `askback.py:499`). Words other than the
+  joiners (and, but, also, while, which, that, then) must be held as many times as the claim has them
+  (`coverage.py:44`, `:368`).
 - **An "or" is never dropped or cut.** "Exports CSV or PDF" is one part: a split that drops the "or", ends or starts a
-  part on it, or states one side of it alone is refused as "cut at or" (`coverage.py:44`, `:349`, `split.py:60`).
-- **No child ends on a word that limits what follows.** A child that ends on a negation, qualifier, comparison, time
-  bound, fraction or hedge word is refused as "dangling <word>" (`coverage.py:286`, `split.py:62`). Only, first, all and
-  fully, and a comparison word other than "than" (more, less, ...), may end a child, and only where the claim itself
-  closes the phrase there (`coverage.py:81` to `:82`, `_closed_in` at `:265`). "At most" is a qualifier like "at least"
-  (`coverage.py:31`). In the author's own parts there is no claim text to read, so only, first, all and fully may end a
-  part anywhere and a comparison word never may (`coverage.py:289` to `:290`, `:301` to `:303`).
+  part on it, or states one side of it alone is refused as "cut at or", on the spans and on the composed parts
+  (`coverage.py:54`, `:377`, `split.py:149` to `:150`, `:174` to `:175`).
+- **No part ends on a word that limits what follows.** A composed part that ends on a negation, qualifier, comparison,
+  time bound, fraction or hedge word is refused as "dangling <word>" (`coverage.py:314`, `split.py:151` to `:153`).
+  Only, first, all and fully, and a comparison word other than "than" (more, less, ...), may end a part, and only where
+  the claim itself closes the phrase there (`coverage.py:91` to `:92`, `_closed_in` at `:293`). "At most" is a
+  qualifier like "at least" (`coverage.py:33`). In the author's own parts there is no claim text to read, so only,
+  first, all and fully may end a part anywhere and a comparison word never may (`coverage.py:317` to `:318`, `:329` to
+  `:331`).
 - **Mixed-case names are whole words.** macOS, iOS and eBay are read as one word, so a claim with macOS can be split
-  and "an iOS app" is not held by "an OS app" (`coverage.py:58`).
+  and "an iOS app" is not held by "an OS app" (`coverage.py:68`).
 - **A refused split keeps the claim whole.** The claim is checked as one and the run records "not split: <reason>", for
-  coverage exactly "not split: coverage <word>" (`split.py:207` to `:211`). The reasons are "one part", the child count,
-  "a child is not a span of the claim", "coverage <word>", "cut at or" and "dangling <word>" (`split.py:52` to `:64`).
+  coverage exactly "not split: coverage <word>" (`split.py:323` to `:326`). The reasons are "one part", the part
+  count, "a child is not a span of the claim", "no head", "tail not at the end", "coverage <word>", "cut at or",
+  "dangling <word>", "part inside the head", "modifier part <word>", "head overlaps part <words>", "tail overlaps
+  part <words>", "a part says nothing" and "duplicate part"
+  (`split.py:135` to `:178`).
 - **The author's split keeps every content word.** When an author splits a claim the witness could not tell (4b), every
   content word of the claim must be in some part, as it is or in another tense or plural: "exports" holds "export", a
   synonym does not. Stop words (a, the, of, is, ...) need not be kept, and a stop word of a part holds nothing: "of"
   never holds "off". A word with a mark or a digit in it (a possessive, S3, v2, 99.9) is only lower-cased, so it must
   appear letter for letter, case aside. Irregular forms (ran for run) do not match, so such a split is refused and the claim stays whole
-  (`coverage.py:188` for `stem`, `:222` for `STOP`, `:229` for `content_words`, `:242` for `unheld_content`;
-  `askback.py:481`).
+  (`coverage.py:198` for `stem`, `:232` for `STOP`, `:239` for `content_words`, `:252` for `unheld_content`;
+  `askback.py:504`).
 - **The claim's verdict is computed, never graded.** EVIDENCED only when every part is, CONTRADICTED when any is, else
   NO EVIDENCE PUBLISHED, naming the first part not shown (`not_shown`) (`plugins/argus-claims/toolkit/verdict.py:142`;
   after the ask-back, `register.py:295`). The witness judges the parts and never the claim
@@ -874,10 +914,21 @@ under it.
 Limits of 3a:
 - **It reads words, not meaning.** A split is refused when a word is lost; a split that keeps every word and still
   changes the sense is not caught. A refusal costs nothing but the split: the claim is checked whole.
+- **It checks the head's place, not that it is the subject.** A head must be the claim's opening words, so "can be"
+  from the middle of a claim is refused; but opening words that stop inside the verb ("Public records can", composing
+  "Public records can searched on ...") or that belong to one of two subjects ("Tokens" for "Tokens can lose value, and
+  on-chain transactions cannot be reversed", composing "Tokens on-chain transactions cannot be reversed") are accepted.
+  A shared modifier that opens with another word than those of "modifier part" ("for free", "in 11 languages") and is
+  given as a part, not as the tail, is put after the head unchecked. The splitter is told each of these
+  (`plugins/argus-claims/agents/splitter.md`); tests `test_the_named_limit_a_prefix_head_that_cuts_the_verb_is_accepted`
+  and `test_the_named_limit_a_claim_of_two_subjects_given_a_head_composes_nonsense`.
+- **A claim of two subjects is checked whole.** "Tokens can lose value, and on-chain transactions cannot be reversed"
+  has no opening words both parts share, so it has no head and stays whole ("no head"); before the head and tail it was
+  split.
 - **The cost line printed before the run counts claims up to the `--max` limit, not their parts**
   (`internal/cli/auditselect.go:157` to `:191`). The witness step prints its own estimate of the checks actually pending, parts included, and stops when it
   is over `--max-credits` (`auditwitness.go:847`, `:859`). One splitter launch is made for each shard of up to 100
-  selected claims (`split.py:38`).
+  selected claims (`split.py:57`).
 
 3b. **Your questions** (`onedroid audit <url|file> --questions FILE`). The file is UTF-8 text, one question to a line;
    blank lines are skipped, and there are at most 20. A missing or empty file, a file that is not UTF-8 and more than 20

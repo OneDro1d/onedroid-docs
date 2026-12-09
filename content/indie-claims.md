@@ -6,7 +6,7 @@ section: Indie
 order: 47
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/3771232/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.16, text at commit `3771232`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/2143cd0/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.17, text at commit `2143cd0`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 2. Agent output as verifiable claims, with evidence
 
@@ -356,7 +356,7 @@ Without `--output` (and without the file in `--dir`) the same bundle is written 
 nobody can open is shown as untestable, not as proven.
 
 Needs Python 3 for `check.py`; the kit carries no copy of it and downloads nothing
-([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/3771232/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
+([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/2143cd0/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
 part alone, before any witness.
 Source: `internal/cli/bundlecmd.go:148` (`claimsBundle`), `internal/cli/snapshotcmd.go:42`, `:156` (`runCheckPy`),
 `claimrecord/bundle.go`.
@@ -393,13 +393,13 @@ Session aaaaaaaa-...: 8 signature line(s), key ssh-ed25519 AAAAC3Nz...
   What this proves: the record was not changed after it was written, by whoever held the key. The key is a file in this home, so it does not prove the agent could not sign (integrity only).
 ```
 
-Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/3771232/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
+Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/2143cd0/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
 **Limit:** this is integrity, not authenticity: whoever can read `~/.valor/passlist.key` can sign as this machine.
 
 ### B8. `onedroid test` runs the open basic pack (B1 to B10) against Claude Code in throwaway repositories and writes a signed pass list that `onedroid verify` checks offline. (not yet shown)
 
 **Not yet shown here:** `onedroid test` starts real Claude Code sessions and spends tokens (about $0.09 for one
-run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/3771232/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
+run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/2143cd0/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
 for this page. What is covered: `TestTestCommandWritesASignedList` (`internal/cli/testcmd_test.go:42`),
 `TestSignedListVerifies` and `TestTamperingIsCaught` (`internal/passlist/passlist_test.go:91`). A pass list is a
 smoke test, not a certificate: its signature proves it was not changed after signing, not that the checks ran
@@ -685,7 +685,23 @@ passphrase and loose-mode refusals), `TestCanonicalMatchesTheWitnessJCS`, `TestA
    tells the person that number (`plugins/argus-claims/toolkit/split.py`, `split_accept`; test
    `test_split_accept_prints_the_count_the_report_gives`).
 4. `onedroid audit witness RUN` sends the checks to the claim witness (the plugin's last step runs it; you can run it
-   again by hand).
+   again by hand). A check that has an answer is not sent again. Two flags change that, and nothing else:
+   - `--dry-run` prints the judge.supports version the witness serves now (its public method list,
+     `GET /api/witness/methods`, no key sent), the estimate and the ceiling check, then one line per call it would send
+     (`would send: C-001 judge.supports`). It sends nothing, writes nothing in the run folder (not `witness.jsonl`, not
+     `onedroid-claims.jsonl`), and exits 0, or 2 when the estimate is over the ceiling.
+   - `--resend page-not-loaded` sends again each judgement whose answer is CANNOT_WITNESS with the finding
+     `page-not-loaded`, after the witness has changed how it loads pages. Nothing else is sent again: not a page check, a
+     quote check, another outcome or another finding. It is a new call, attempt n (`"attempt"` on the line, part of the
+     idempotency key, so the witness answers anew instead of replaying the first answer; a first send keeps the key it
+     always had). The earlier answer stays in `witness.jsonl` right after the new one, marked as an earlier answer, and
+     stays the answer if the re-send is refused. Each answer records the version of the method that gave it
+     (`"method_version"`, from the signed record; for a line written before that, the version its kept record copy
+     `records/<record_id>.json` names); a judgement the version the witness serves now already answered is not sent
+     again, and the step says so. A line with neither a version nor a kept copy is sent again. The estimate counts the re-sent judgements, against `max_credits` in
+     `RUN.onedroid.json` (the ceiling is not a flag of this step). Any other `--resend` value, or another flag, is a usage
+     error: exit 2, nothing sent (`internal/cli/auditwitness.go`, `witnessArgs`, `resendable`; tests
+     `internal/cli/auditresend_test.go`).
 4a. **The second question.** Every claim the witness's judge answered, a yes or a can't-tell, goes to one more model.
    With `OPENROUTER_API_KEY` set, `askback ask` sends it through OpenRouter to a model of another maker than the graders
    (Anthropic) and than the witness's judges: `openai/gpt-6.2-sol`, or the model named in
@@ -720,7 +736,9 @@ source (`kinds`, in the order of the sources; a file that holds only `kind` is o
 that depends on the kind is applied to each source. Its `kind` is `file` when any source is a file, so an older onedroid,
 which reads `kind` alone, applies the file rule to the whole run. A page is compared with its live copy (`match.text`)
 and what it cites is fetched (`page.live`). A local file's text is redacted before it is sent and nothing it cites is
-fetched, also for a claim found in a file and in a page. An address whose host and path appear in a local file, as
+fetched, also for a claim found in a file and in a page, except a saved page given as a source, which is compared with
+its live copy as every page source is, even when a local file names its address: the person gave it as a source. Any
+other address whose host and path appear in a local file, as
 saved (a link's `href` included) or as its text, is never fetched, whichever claim cites it (a prove ref or a disprove
 side); the scheme, query, `#` part and a trailing `/` are not compared, and the host matches in any case. A judgement
 whose only evidence was such an address says it was withheld. The estimate counts one page observation for each saved
@@ -1008,7 +1026,9 @@ against the graders.
 
 **Limits.**
 - The plugin's holdout gate can stop a run with `needs-acknowledgement` when an independent grader disagrees with the
-  graders; on the run above it disagreed on 9 of 21 claims.
+  graders; on the run above it disagreed on 9 of 21 claims. The holdout's 21 drawn claims are graded in parts of 2,
+  one holdout agent each (`session.HOLDOUT_PART`), as one agent with all 21 stopped at its turn limit. A part with no
+  valid answer is replaced once by one part per claim; a part of one claim that fails stops the run's holdout step.
 - Native Windows is not supported (its CI job runs but may fail).
 
 Tested by `internal/cli/auditcmd_test.go`, `auditwitness_test.go`, `auditjudge_test.go`, `auditanswers_test.go`,

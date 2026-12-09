@@ -96,19 +96,21 @@ Context written by one agent is there for the next.
 
 ## OneDroid Indie — see what your Claude Code agent did, and what it cost
 
-OneDroid Indie is one free binary, `onedroid`, under the Apache-2.0 licence, that records every
-Claude Code session on your machine in a signed record, once you turn claims on turns an agent's
-claims into evidence a person can check, writes the token cost of each ticket into your commit
-messages (opt-in per repository), and raises an alert on credentials it recognises. Nothing leaves
+OneDroid Indie is one free binary, `onedroid`, under the Apache-2.0 licence. It records every
+Claude Code session on your machine in a signed record, turns an agent's claims into evidence a
+person can check, writes the token cost of each ticket into your commit messages (opt-in per
+repository), and raises an alert on credentials it recognises. It checks the claims an agent hands
+over at the turn end; asking the agent for them at every turn that changed something is off by
+default (`onedroid claims ask on`). Nothing leaves
 your machine unless you run a command that sends it, or turn on the optional claim witness check,
 which then sends each turn's claims and their evidence to the claim witness.
 
-**v0.6.14, 9 Dec 2026, for Linux and macOS** (on Windows, use WSL and the Linux build):
+**v0.6.15, 9 Dec 2026, for Linux and macOS** (on Windows, use WSL and the Linux build):
 
 ```sh
 brew install --cask OneDro1d/tap/onedroid
 # or, with Go 1.24 or newer:
-go install github.com/OneDro1d/onedroid-indie/cmd/onedroid@v0.6.14
+go install github.com/OneDro1d/onedroid-indie/cmd/onedroid@v0.6.15
 ```
 
 Source and releases: [github.com/OneDro1d/onedroid-indie](https://github.com/OneDro1d/onedroid-indie).

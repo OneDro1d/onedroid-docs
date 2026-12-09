@@ -6,7 +6,7 @@ section: Indie
 order: 45
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/3771232/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.16, text at commit `3771232`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/2143cd0/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.17, text at commit `2143cd0`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 What can I do with it? See [What you can do](/indie-use-cases).
 
@@ -232,7 +232,7 @@ which hooks can refuse, and why they fail closed), `:181` (`cmd["onFailure"] = "
 Tests: `internal/cli/initclaims_test.go`, `internal/install` package tests.
 
 The other side: with the binary gone, Claude Code refuses every prompt and tool call until you
-run `onedroid uninstall --claude` ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/3771232/SECURITY.md), boundary 1).
+run `onedroid uninstall --claude` ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/2143cd0/SECURITY.md), boundary 1).
 `onedroid doctor` reports the missing binary. Not run here (it needs Claude Code to hit the
 missing hook): `TestScenarioMissingBinary`, `internal/cli/scenario_test.go:266`.
 
@@ -495,8 +495,8 @@ or a private instance's key from its operator, given with the instance's address
 Source: `internal/cli/claimsremote.go:42` (`keyEnv`), `:67-72` (`remoteURL`), `:76-94` (`remoteKey`), `:97-140` (`odkKey`,
 `privateInstanceKey`, `publicWitnessRefusal`, `onPublicWitnessHost`, `witnessHost`), `:203-227` (the status), `:262`
 (which keys are stored), `:279-317` (`remoteOn`, `--url`, the private key check), `internal/cli/remotecheck.go:370`,
-`internal/cli/auditwitness.go:681` and `:704` (the witness step's key and address),
-`internal/claimcheck/claimcheck.go:167` and `:181-197` (`checkURL`), `internal/cli/egresscmd.go:26`.
+`internal/cli/auditwitness.go:883` and `:906` (the witness step's key and address),
+`internal/claimcheck/claimcheck.go:171` and `:185-201` (`checkURL`), `internal/cli/egresscmd.go:26`.
 Tests: `TestTheAddressMustBeHTTPSOrThisMachine` (`internal/claimcheck/claimcheck_test.go:303`),
 `TestRemoteKeyIsStoredPrivatelyAndNeverPrinted` (`internal/cli/claimsremote_test.go:289`),
 `TestRemoteShowAndFixNeedAKeyAndConsent` (`:347`), `TestRemoteEgressNamesTheWitnessOnlyWhenOn` (`:964`),

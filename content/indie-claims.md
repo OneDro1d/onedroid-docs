@@ -6,7 +6,7 @@ section: Indie
 order: 47
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/b26426a/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.9, text at commit `b26426a`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/5c53d6f/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.10, text at commit `5c53d6f`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 2. Agent output as verifiable claims, with evidence
 
@@ -356,7 +356,7 @@ Without `--output` (and without the file in `--dir`) the same bundle is written 
 nobody can open is shown as untestable, not as proven.
 
 Needs Python 3 for `check.py`; the kit carries no copy of it and downloads nothing
-([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/b26426a/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
+([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/5c53d6f/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
 part alone, before any witness.
 Source: `internal/cli/bundlecmd.go:148` (`claimsBundle`), `internal/cli/snapshotcmd.go:42`, `:156` (`runCheckPy`),
 `claimrecord/bundle.go`.
@@ -393,13 +393,13 @@ Session aaaaaaaa-...: 8 signature line(s), key ssh-ed25519 AAAAC3Nz...
   What this proves: the record was not changed after it was written, by whoever held the key. The key is a file in this home, so it does not prove the agent could not sign (integrity only).
 ```
 
-Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/b26426a/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
+Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/5c53d6f/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
 **Limit:** this is integrity, not authenticity: whoever can read `~/.valor/passlist.key` can sign as this machine.
 
 ### B8. `onedroid test` runs the open basic pack (B1 to B10) against Claude Code in throwaway repositories and writes a signed pass list that `onedroid verify` checks offline. (not yet shown)
 
 **Not yet shown here:** `onedroid test` starts real Claude Code sessions and spends tokens (about $0.09 for one
-run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/b26426a/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
+run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/5c53d6f/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
 for this page. What is covered: `TestTestCommandWritesASignedList` (`internal/cli/testcmd_test.go:42`),
 `TestSignedListVerifies` and `TestTamperingIsCaught` (`internal/passlist/passlist_test.go:91`). A pass list is a
 smoke test, not a certificate: its signature proves it was not changed after signing, not that the checks ran
@@ -666,6 +666,14 @@ passphrase and loose-mode refusals), `TestCanonicalMatchesTheWitnessJCS`, `TestA
    go on: by default those of high importance, at most 25 (`--max N`, `--importance high|medium|low`; the smaller limit
    wins). Then each selected claim is split into one checkable statement per claim (3a, below), and prove and disprove graders give
    each claim, or each part of a split claim, a verdict: EVIDENCED, CONTRADICTED or NO EVIDENCE PUBLISHED.
+   The graders' tools are read-only (`plugins/argus-claims/toolkit/grade_tools.py`). `http_get {url}` fetches an https page
+   on the run's hosts, once per URL per run, and shows its text as the corpus reads it, but only the first 8 KB.
+   `http_grep {url, pattern}` searches the whole of that same text for a regular expression (the same rules as
+   `repo_grep`: no backreference, lookaround, atomic group or possessive repeat, and the same time limit). It takes the
+   same URLs, shares `http_get`'s one fetch, and answers the status line, then at most 50 lines `L<n>: <text>` (up to 300
+   characters around the match; "(+N more)" counts the rest), so a grader can find a passage anywhere in a long page
+   and cite the URL as it cites an `http_get` page. "The whole" is the first 256 KB, as the corpus reads a page: on a
+   larger page every answer, a "no match" included, says so, since a passage past it is not seen.
 3a. **One checkable statement per claim** (step 4c of the plugin's own list of steps, `plugins/argus-claims/skills/run/SKILL.md:43`; it
    is not the same list as 4a and 4b here, which come after the witness). After the claims are selected and before any
    is checked, `split next` hands them to the splitter agent (`plugins/argus-claims/agents/splitter.md`, claude-opus-5-5)
@@ -718,6 +726,25 @@ line, not only the first; the witness reads the first one's file for its checks.
 
 `onedroid audit resume RUN-ID` starts Claude Code again on a run that stopped. Implemented in
 `internal/cli/auditcmd.go` (`auditCmd`, `auditResume`), `auditwitness.go` (`auditWitness`) and `auditreport.go`.
+
+`onedroid audit resume RUN-ID --regrade-ended` grades again, once, the grading units that ended. A unit whose answer
+fails VR-04 twice in one attempt ends `incomplete` (`PASS_INCOMPLETE`); a unit refused twice, or over its turn limit,
+ends too. Rule S-35 (`_ending`, `plugins/argus-claims/toolkit/grade_run.py`) then fails the run on every resume before
+anything is sent, so one slip by the grading model lost the run. The exit-4 message now names the flag.
+- Without the flag a resume is as it was: the same exit 4, nothing sent, the ledgers unchanged.
+- With it, the command lists the units that ended and says what grading them again costs (it covers only those units:
+  no OneDroid credits, since the graders are Claude Code agents on your own plan; the witness step that follows is
+  as the run was started and stops as before when over `--max-credits` or on a 401, 402 or 403). It asks in a terminal
+  before anything is sent; with no terminal, or an answer other than yes, nothing is sent. With no unit ended it
+  sends nothing and says so (exit 2).
+- Only the units that ended are graded again. Every other unit's rows stay byte for byte, in the ledger and in the
+  report. Each attempt of a regraded unit stays in its ledger (`RUN/grade/<pass>/<unit>.json`) with
+  `"superseded": "<token>"`; it is never deleted, `_ending` ignores it, and attempt numbers keep counting up.
+- One regrade for each use of the flag. The command writes a fresh token to `<id>.onedroid.json` as `regrade_token`;
+  the toolkit's `grade next` uses it once (it records the token in `RUN/regrade.json`), and the command removes it when
+  Claude Code ends, and removes a left-over one at the start of any resume. If a regraded unit ends again the run
+  fails again; nothing is sent again without a new `--regrade-ended`.
+Tests: `internal/cli/auditregrade_test.go`, `plugins/argus-claims/toolkit/tests/test_regrade.py` (named by gate).
 
 The consent question, asked once in a terminal (with no terminal and no consent on record, nothing is sent):
 

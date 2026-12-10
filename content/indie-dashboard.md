@@ -6,7 +6,7 @@ section: Indie
 order: 46
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/edfccf0/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.18, text at commit `edfccf0`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/7771a47/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.19, text at commit `7771a47`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 1. Local dashboard of sessions and tests (`onedroid ui`)
 
@@ -99,7 +99,7 @@ The second command printed `421`. The first exited 2 with
 `onedroid ui: the page is served on a loopback address only (127.0.0.1, ::1 or localhost): "0.0.0.0"`
 (refused before a socket opens). The Pause and Resume button needs a token made fresh for
 each run of `onedroid ui`; the page has no login, so anyone who can reach that port on the
-machine can read it ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/edfccf0/SECURITY.md), boundary 3).
+machine can read it ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/7771a47/SECURITY.md), boundary 3).
 
 Source: `internal/ui/ui.go:46` (`Loopback`), `:50` (listen refuses), `:109-110` (421).
 Tests: `TestListenLoopbackOnly` (`internal/ui/ui_test.go:185`), `TestOtherHostRefused` (`:236`),

@@ -6,7 +6,7 @@ section: Indie
 order: 45
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/8b80514/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.21, text at commit `8b80514`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/cea8bd7/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.21, text at commit `cea8bd7`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 What can I do with it? See [What you can do](/indie-use-cases).
 
@@ -232,7 +232,7 @@ which hooks can refuse, and why they fail closed), `:181` (`cmd["onFailure"] = "
 Tests: `internal/cli/initclaims_test.go`, `internal/install` package tests.
 
 The other side: with the binary gone, Claude Code refuses every prompt and tool call until you
-run `onedroid uninstall --claude` ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/8b80514/SECURITY.md), boundary 1).
+run `onedroid uninstall --claude` ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/cea8bd7/SECURITY.md), boundary 1).
 `onedroid doctor` reports the missing binary. Not run here (it needs Claude Code to hit the
 missing hook): `TestScenarioMissingBinary`, `internal/cli/scenario_test.go:266`.
 
@@ -290,8 +290,8 @@ hooks that can refuse (`PreToolUse`, `UserPromptSubmit`) are installed to fail c
 agent is not asked for claims (B3). Run again later without the flag, `init --claude` keeps the choice.
 
 Source: `internal/cli/main.go:453-469` (the `--claude` branch), `internal/cli/blackbox.go:90-126` (`claudeInstall`),
-`:45-88` (`claimsSetup`), `internal/recorder/claude.go:21` (`ClaudeSettingsPath`), `internal/recorder/skillsinstall.go:42`
-(skills beside the settings file), `internal/recorder/store.go:39` (`Home`).
+`:45-88` (`claimsSetup`), `internal/recorder/claude.go:23` (`ClaudeSettingsPath`), `internal/recorder/skillsinstall.go:42`
+(skills beside the settings file), `internal/recorder/store.go:40` (`Home`).
 Tests: `TestInitClaudeInstallsTheClaimsProcess` (`internal/cli/initclaims_test.go:23`).
 
 ### T2. Indie has no project-level Claude Code setup: `init --claude` writes only the user's settings, and a project that commits recording hooks of its own is warned that every event would be recorded twice.
@@ -348,7 +348,7 @@ The file opens with a warning of its own saying the same, then `enabled: true` a
 repository can read each author's token counts in `git log` (C1).
 
 Source: `internal/cli/main.go:564-582`, `internal/install/optin.go:13` (`OptInFile`), `:18` (`AuthorWarning`),
-`:20` (`OptInTemplate`), `:207-215` (`WriteOptIn`, which never commits), `:55-57` (`OptedIn`: only what HEAD has counts).
+`:21` (`OptInTemplate`), `:207-215` (`WriteOptIn`, which never commits), `:55-57` (`OptedIn`: only what HEAD has counts).
 Tests: `TestOptInMustBeCommitted` (`internal/install/install_test.go:479`), `TestParseOptIn` (`:456`).
 
 ### T4. The git hooks are per clone and are not committed: a fresh clone has the file but no hooks, so each developer runs `onedroid init` in each clone.

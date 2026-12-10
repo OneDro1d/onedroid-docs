@@ -6,7 +6,7 @@ section: Indie
 order: 47
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/7771a47/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.19, text at commit `7771a47`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/24d1456/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.20, text at commit `24d1456`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 2. Agent output as verifiable claims, with evidence
 
@@ -356,7 +356,7 @@ Without `--output` (and without the file in `--dir`) the same bundle is written 
 nobody can open is shown as untestable, not as proven.
 
 Needs Python 3 for `check.py`; the kit carries no copy of it and downloads nothing
-([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/7771a47/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
+([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/24d1456/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
 part alone, before any witness.
 Source: `internal/cli/bundlecmd.go:148` (`claimsBundle`), `internal/cli/snapshotcmd.go:42`, `:156` (`runCheckPy`),
 `claimrecord/bundle.go`.
@@ -393,13 +393,13 @@ Session aaaaaaaa-...: 8 signature line(s), key ssh-ed25519 AAAAC3Nz...
   What this proves: the record was not changed after it was written, by whoever held the key. The key is a file in this home, so it does not prove the agent could not sign (integrity only).
 ```
 
-Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/7771a47/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
+Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/24d1456/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
 **Limit:** this is integrity, not authenticity: whoever can read `~/.valor/passlist.key` can sign as this machine.
 
 ### B8. `onedroid test` runs the open basic pack (B1 to B10) against Claude Code in throwaway repositories and writes a signed pass list that `onedroid verify` checks offline. (not yet shown)
 
 **Not yet shown here:** `onedroid test` starts real Claude Code sessions and spends tokens (about $0.09 for one
-run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/7771a47/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
+run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/24d1456/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
 for this page. What is covered: `TestTestCommandWritesASignedList` (`internal/cli/testcmd_test.go:42`),
 `TestSignedListVerifies` and `TestTamperingIsCaught` (`internal/passlist/passlist_test.go:91`). A pass list is a
 smoke test, not a certificate: its signature proves it was not changed after signing, not that the checks ran
@@ -657,7 +657,11 @@ passphrase and loose-mode refusals), `TestCanonicalMatchesTheWitnessJCS`, `TestA
    by `plugins/plugins.go`). The plugin fetches the page (or reads the file), lists every claim in it, and ranks them.
    A web page is read as its text: the `<head>`, the content of each `<script>`, `<style>` and `<noscript>` element,
    and each HTML comment are not (`Source._hidden`, `plugins/argus-claims/toolkit/locate.py`), as the witness reads it.
-   So the title, structured data such as JSON-LD, and text shown only without JavaScript are not audited. `<template>`,
+   So the title, structured data such as JSON-LD, and text shown only without JavaScript are not audited. For the same
+   reason a URL that answers with a script (`text/javascript`, `application/javascript` or another JavaScript or
+   ECMAScript type) is not read, as a URL that answers with anything but text is not: its source is recorded as
+   `error:not-text` (`SCRIPT` and `TEXT`, `plugins/argus-claims/toolkit/fetch.py`). To audit a script, save it and
+   name the file. `<template>`,
    `<svg>` and `<iframe>` text, and elements marked
    hidden, are still read here, though the witness drops them: a claim found only there comes back from the witness
    with its quote absent.
@@ -968,9 +972,15 @@ Limits of 3a:
   - A cited saved page goes as the witness's own observation of it.
   - A cited web page the run did not save gets a `page.live` check first, and the judgement cites the observation that
     check made (`judge.supports` takes no url item).
+  - The items are taken in the order of the claim's references, and the references its author added at ask-back go
+    first, those on a page not sent before ahead of those that cite a sent page again, so the 5-item limit never cuts a
+    new page in favour of the earlier ones (`applyRevisions`, `internal/cli/auditrevise.go`). When they change nothing
+    the judge is sent (a page already sent whole), the earlier answer stands, and the witness step says why, ref by ref:
+    it prints it, keeps it on the judgement's line in `witness.jsonl` (`"stands"`), and the report shows it under the
+    claim.
   - **The page a claim is made on is never its own evidence:** from it only the cited lines go, exactly, and never the
     claim's own words. The item is named `<file>.txt#L<a>-L<b> sha256:<whole saved copy>`, the same bytes
-    `match.text` checked (`judgeClaim`, `internal/cli/auditwitness.go:1131`).
+    `match.text` checked (`judgeClaim`, `internal/cli/auditwitness.go:1372`).
 - **A NO EVIDENCE PUBLISHED claim is not judged,** since its only evidence would be its own sentence; its line says so.
 - **A claim split into parts is not judged itself:** each of its parts is, and its line says so. Its own words are
   still looked for in the page (`quote.in-source`); a part's are not, since they are not the page's words

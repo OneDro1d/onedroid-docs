@@ -6,7 +6,7 @@ section: Indie
 order: 47
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/8b80514/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.21, text at commit `8b80514`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/cea8bd7/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.21, text at commit `cea8bd7`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 2. Agent output as verifiable claims, with evidence
 
@@ -142,7 +142,7 @@ reply that ended turn N (the `#N` that `onedroid claims` lists), on what had hap
 read up to that turn end, plus the turn's own last text when Claude Code wrote it after the Stop hook ran, and stops
 at the next user line (a prompt or the Stop hook's feedback). A later turn's commands are left out. A transcript line
 with no readable time cannot be placed: it is left out, and the verdict says how many.
-Source: `internal/verdict/verdict.go:305` (`Build`), `:317` (`BuildUntil`), `:151` (`Contradicted`), `:200-203` (a
+Source: `internal/verdict/verdict.go:306` (`Build`), `:318` (`BuildUntil`), `:152` (`Contradicted`), `:200-203` (a
 command's `OK`/`Failed`).
 Tests: `TestVerdictWrittenAtStop` (`internal/recorder/stopverdict_test.go:35`), `TestVerdictSeqJudgesAnEarlierTurn`
 (`internal/cli/verdictseq_test.go:22`), the edge cases in `internal/cli/verdictseq_adv_test.go`, and the cases in
@@ -356,7 +356,7 @@ Without `--output` (and without the file in `--dir`) the same bundle is written 
 nobody can open is shown as untestable, not as proven.
 
 Needs Python 3 for `check.py`; the kit carries no copy of it and downloads nothing
-([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/8b80514/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
+([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/cea8bd7/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
 part alone, before any witness.
 Source: `internal/cli/bundlecmd.go:148` (`claimsBundle`), `internal/cli/snapshotcmd.go:42`, `:156` (`runCheckPy`),
 `claimrecord/bundle.go`.
@@ -393,14 +393,14 @@ Session aaaaaaaa-...: 8 signature line(s), key ssh-ed25519 AAAAC3Nz...
   What this proves: the record was not changed after it was written, by whoever held the key. The key is a file in this home, so it does not prove the agent could not sign (integrity only).
 ```
 
-Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/8b80514/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
+Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/cea8bd7/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
 **Limit:** this is integrity, not authenticity: whoever can read `~/.valor/passlist.key` can sign as this machine.
 
 ### B8. `onedroid test` runs the open basic pack (B1 to B10) against Claude Code in throwaway repositories and writes a signed pass list that `onedroid verify` checks offline. (not yet shown)
 
 **Not yet shown here:** `onedroid test` starts real Claude Code sessions and spends tokens (about $0.09 for one
-run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/8b80514/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
-for this page. What is covered: `TestTestCommandWritesASignedList` (`internal/cli/testcmd_test.go:42`),
+run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/cea8bd7/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
+for this page. What is covered: `TestTestCommandWritesASignedList` (`internal/cli/testcmd_test.go:43`),
 `TestSignedListVerifies` and `TestTamperingIsCaught` (`internal/passlist/passlist_test.go:91`). A pass list is a
 smoke test, not a certificate: its signature proves it was not changed after signing, not that the checks ran
 as written.
@@ -620,12 +620,12 @@ not proof that the claim is true.
 
 Source: `internal/cli/claimsremote.go:170` (the command), `internal/cli/remotecheck.go:251` (the check at a Stop),
 `internal/claimcheck/claimcheck.go` (the client), `internal/cli/audit.go` (`render`, `fixReason`),
-`internal/ui/audits.go`. Tests: `TestRemoteKeyIsStoredPrivatelyAndNeverPrinted` (`internal/cli/claimsremote_test.go:244`),
-`TestRemoteShowAndFixNeedAKeyAndConsent` (`:302`), `TestRemoteOffConnectsNowhere` (`:379`),
-`TestRemoteShowAnswersEachRowAndTheDifferences` (`:415`), `TestRemoteFixSendsTheWitnessFindingBack` (`:489`),
-`TestRemoteFixIsCappedAtTheRoundsAndCachesIdenticalChecks` (`:534`), `TestRemoteRowsThatAreNotSent` (`:584`),
-`TestRemoteEvidenceIsCappedAtFiveAndWindowed` (`:618`), `TestRemote402StopsTheTurnsRemainingSends` (`:693`),
-`TestRemoteHungWitnessEndsWithinTheBudget` (`:754`), `TestRemoteKeepsRecordsLogsEgressAndNeverStoresTheKey` (`:773`),
+`internal/ui/audits.go`. Tests: `TestRemoteKeyIsStoredPrivatelyAndNeverPrinted` (`internal/cli/claimsremote_test.go:289`),
+`TestRemoteShowAndFixNeedAKeyAndConsent` (`:347`), `TestRemoteOffConnectsNowhere` (`:454`),
+`TestRemoteShowAnswersEachRowAndTheDifferences` (`:490`), `TestRemoteFixSendsTheWitnessFindingBack` (`:564`),
+`TestRemoteFixIsCappedAtTheRoundsAndCachesIdenticalChecks` (`:656`), `TestRemoteRowsThatAreNotSent` (`:706`),
+`TestRemoteEvidenceIsCappedAtFiveAndWindowed` (`:740`), `TestRemote402StopsTheTurnsRemainingSends` (`:816`),
+`TestRemoteHungWitnessEndsWithinTheBudget` (`:891`), `TestRemoteKeepsRecordsLogsEgressAndNeverStoresTheKey` (`:910`),
 `TestRemoteCachesOnlyAnswersThatWouldNotChange` (`internal/cli/remotecache_test.go:14`),
 `TestRemoteQuotesIndexTheCanonicalText` (`internal/cli/remotequotes_test.go:16`),
 `TestDashboardShowsTheWitnessAnswerNextToIndiesMark` (`internal/ui/audits_witness_test.go:16`).
@@ -839,7 +839,7 @@ The ceiling is held against the claims and the page observations together: the c
 observations can cost. The same test printed `held against the ceiling: 28 + at most 20 for page observations = 48
 credits (ceiling 300)`, and with a ceiling of 47 it sent nothing and said `the estimate, 48 credits (28 for the claims +
 at most 20 for page observations), is over the ceiling, 47. Nothing was sent.` (`internal/cli/auditwitness.go:856`,
-`:859`; `TestAuditWitnessRefusesOverTheCeilingBeforeSendingAnything`, `internal/cli/auditwitness_test.go:1219`).
+`:859`; `TestAuditWitnessRefusesOverTheCeilingBeforeSendingAnything`, `internal/cli/auditwitness_test.go:1256`).
 
 The default `--max-credits` is 330 (`internal/cli/auditcmd.go:48`): the default 25 claims, each with a quote check and a
 judged claim, at their least cost (25 x 13 = 325), plus the one page observation of a page checked by URL (5). So a
@@ -994,11 +994,11 @@ Limits of 3a:
     claim.
   - **The page a claim is made on is never its own evidence:** from it only the cited lines go, exactly, and never the
     claim's own words. The item is named `<file>.txt#L<a>-L<b> sha256:<whole saved copy>`, the same bytes
-    `match.text` checked (`judgeClaim`, `internal/cli/auditwitness.go:1372`).
+    `match.text` checked (`judgeClaim`, `internal/cli/auditwitness.go:1382`).
 - **A NO EVIDENCE PUBLISHED claim is not judged,** since its only evidence would be its own sentence; its line says so.
 - **A claim split into parts is not judged itself:** each of its parts is, and its line says so. Its own words are
   still looked for in the page (`quote.in-source`); a part's are not, since they are not the page's words
-  (`claimQuestions`, `internal/cli/auditanswers.go:72`).
+  (`claimQuestions`, `internal/cli/auditanswers.go:56`).
 - **A claim the run's `verdicts.jsonl` marks `"to_judge": false` is not judged either:** a low-confidence contradiction, or
   a partly proven claim, that no person has ruled on. Its words are still looked for in the page (`quote.in-source`), its
   line says why, and the report prints the verdict as `CONTRADICTED (low confidence)` or `EVIDENCED (partly proven)`.
@@ -1054,7 +1054,7 @@ unless you pass `--public`, and a file audit fetches no page.
 **From another agent or a script.** Any program that can run a command can start a check. Three conditions, and one flag:
 1. **Consent on record, per store.** A person answers yes once in a terminal (`auditConsent`,
    `internal/cli/auditcmd.go:654`). It is kept as `audit_consent` in the config of that store (`$VALOR_HOME`, else
-   `~/.valor`: `Home`, `internal/recorder/store.go:39`), so another user or another `VALOR_HOME` needs its own. With none
+   `~/.valor`: `Home`, `internal/recorder/store.go:40`), so another user or another `VALOR_HOME` needs its own. With none
    on record and no terminal, none of the page is sent, Claude Code is not started, and the exit is 2 (the price list is
    read, to print the cost). `--public` needs a terminal every time, or `--confirm-public` on the command line: without
    either, the run is refused (exit 2) and nothing is sent.

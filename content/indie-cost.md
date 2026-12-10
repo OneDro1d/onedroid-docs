@@ -6,7 +6,7 @@ section: Indie
 order: 48
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/8b80514/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.21, text at commit `8b80514`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/cea8bd7/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.21, text at commit `cea8bd7`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 3. Token burn and cost
 
@@ -34,9 +34,9 @@ The transcript here was the replayed one (A0 note); the counting code reads the 
 Code writes.
 Source: `internal/valorline/valorline.go:38` (`String`, the line format), `:63` (`Parse`), `internal/account/account.go:47` (`Run`),
 `internal/transcript/scan.go:37` (`Scan`), hooks in `internal/hook`.
-Tests: `internal/cli/scenario_test.go` (`TestScenarioAmend` `:79`, `TestScenarioOptInCommitWritesNothing` `:418`,
-`TestScenarioTicketFromFirstPromptAndExtraPattern` `:514`). How a commit is counted:
-[COST-LINES.md](https://github.com/OneDro1d/onedroid-indie/blob/8b80514/docs/COST-LINES.md).
+Tests: `internal/cli/scenario_test.go` (`TestScenarioAmend` `:79`, `TestScenarioOptInCommitWritesNothing` `:423`,
+`TestScenarioTicketFromFirstPromptAndExtraPattern` `:519`). How a commit is counted:
+[COST-LINES.md](https://github.com/OneDro1d/onedroid-indie/blob/cea8bd7/docs/COST-LINES.md).
 
 **Limit:** opting in shows spend per author in `git log` to anyone who can read the repository.
 
@@ -64,7 +64,7 @@ a source URL each in `internal/prices/prices.json`; they are not your bill (on a
 costs nothing until the limit).
 Source: `internal/report/report.go:77` (`Build`), `internal/prices/prices.go:96` (`Parse`: every entry dated and checked), `:141` (`At`: the price in force on a date).
 Tests: `TestBuildCountsOnceAndPrices` (`internal/report/report_test.go:18`), `TestNoTicketBucketAndEstimates` (`:85`),
-`TestScenarioReportCSV` (`internal/cli/scenario_test.go:543`).
+`TestScenarioReportCSV` (`internal/cli/scenario_test.go:548`).
 
 ### C3. `onedroid init --backfill` counts this checkout's past spend as local-only estimates that `onedroid report` shows apart from commit lines.
 
@@ -79,7 +79,7 @@ Backfill: 19,910 tokens from 2026-10-19 to 2026-11-18 10:29, kept locally as est
 
 and the JSON has an `estimates` array (`"estimate": true`, `"commit": ""`) and an `estimate_total`, next to the
 commit rows; the estimates are in no commit and no git note. `--no-estimates` leaves them out.
-Source: `internal/cli/main.go:591` (`backfillCmd`), `internal/mark/mark.go:397-402`.
+Source: `internal/cli/main.go:592` (`backfillCmd`), `internal/mark/mark.go:397-402`.
 Test: `TestNoTicketBucketAndEstimates` (`internal/report/report_test.go:85`).
 
 ### C4. `onedroid report --by commit|repo|day|session` groups spend by that key; `--repo PATH` (repeatable) covers several repositories.
@@ -138,4 +138,4 @@ In the fixture both give `$14.60 +unpriced` per day and per session, and `$9.00`
 ### C6. Posting a PR comment with the cost needs GitHub. (not yet shown)
 
 `onedroid post --dry-run` builds the comment; sending it calls GitHub. Not run here (no GitHub repository
-in the isolated home). Tests: `internal/post`, `TestScenarioPost` (`internal/cli/scenario_test.go:602`).
+in the isolated home). Tests: `internal/post`, `TestScenarioPost` (`internal/cli/scenario_test.go:607`).

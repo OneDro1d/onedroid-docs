@@ -6,7 +6,7 @@ section: Indie
 order: 47
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/cea8bd7/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.21, text at commit `cea8bd7`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/4ba5741/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.22, text at commit `4ba5741`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 2. Agent output as verifiable claims, with evidence
 
@@ -356,7 +356,7 @@ Without `--output` (and without the file in `--dir`) the same bundle is written 
 nobody can open is shown as untestable, not as proven.
 
 Needs Python 3 for `check.py`; the kit carries no copy of it and downloads nothing
-([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/cea8bd7/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
+([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/4ba5741/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
 part alone, before any witness.
 Source: `internal/cli/bundlecmd.go:148` (`claimsBundle`), `internal/cli/snapshotcmd.go:42`, `:156` (`runCheckPy`),
 `claimrecord/bundle.go`.
@@ -393,13 +393,13 @@ Session aaaaaaaa-...: 8 signature line(s), key ssh-ed25519 AAAAC3Nz...
   What this proves: the record was not changed after it was written, by whoever held the key. The key is a file in this home, so it does not prove the agent could not sign (integrity only).
 ```
 
-Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/cea8bd7/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
+Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/4ba5741/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
 **Limit:** this is integrity, not authenticity: whoever can read `~/.valor/passlist.key` can sign as this machine.
 
 ### B8. `onedroid test` runs the open basic pack (B1 to B10) against Claude Code in throwaway repositories and writes a signed pass list that `onedroid verify` checks offline. (not yet shown)
 
 **Not yet shown here:** `onedroid test` starts real Claude Code sessions and spends tokens (about $0.09 for one
-run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/cea8bd7/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
+run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/4ba5741/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
 for this page. What is covered: `TestTestCommandWritesASignedList` (`internal/cli/testcmd_test.go:43`),
 `TestSignedListVerifies` and `TestTamperingIsCaught` (`internal/passlist/passlist_test.go:91`). A pass list is a
 smoke test, not a certificate: its signature proves it was not changed after signing, not that the checks ran
@@ -963,6 +963,28 @@ Limits of 3a:
      importance label, and `--max` still cuts the list (`plugins/argus-claims/toolkit/rank.py`, `merge` and `select`).
      With `--max` smaller than the number of questions the page answers, some questions get no checked claim, and the
      report names the claims that answer them as not checked.
+   - **Pinned words.** A question that ends with the exact words it asks about, in brackets and double quotes
+     (`What does the README say you see ("You see one line per claim")?`), pins those words. Typographic quotes
+     (`“…”`) pin as well, and two spans that differ only in whitespace are one pin. The question must END with the pin:
+     in `Q ("A") and ("B")?` only `B` is pinned. Only ASCII whitespace may stand between the closing bracket, the `?` and
+     the end (a no-break space there is no pin end), the same on the Go side and in the plugin.
+     - The cost shown before the run prices the larger of `--max` and the number of pins, and says the pins are always
+       checked (`internal/cli/auditquestions.go`, `auditPinnedSpans`; `auditselect.go`, `auditMaxCostOf`).
+     - Before the lister runs, `list next` refuses the run when a pinned span is not word for word on any saved page:
+       `PIN_NOT_ON_PAGE`, naming the question's number and the words, and nothing is written that marks the run listed.
+     - `list accept` lists each pinned span as a claim of its own, whatever the lister proposed; a pin that is already a
+       kept or reworded claim is that claim, with no lister reject. A span it adds gets kind `process`
+       and checkability `A`: `A` because the words are on the publisher's own saved pages and are checked against them;
+       a fact kind because only fact kinds are ranked, graded and sent to the witness (never `N` or `not-for`).
+       **A pinned span is always a checked fact:** whatever row holds a pin's words (new, kept or reworded), a kind that
+       is not a fact kind (an opinion, goal, forecast or `not-for`) or checkability `N` becomes `process` / `A`. Only a
+       fact kind the lister proposed, or the last run carried, is kept as it is.
+     - `select` always selects every pinned claim, first, in rank order, whatever its label and whatever `--max` says:
+       `--max` cuts only the claims after them, so a pinned span is never dropped by `--max`, and with `--max` at the
+       number of pins exactly the pinned spans are checked.
+     - A run without pins is unchanged.
+     (`plugins/argus-claims/toolkit/lister.py`, `pinned_questions`, `pins_not_on_a_page` and `assemble`; `session.py`,
+     `list_next`; `rank.py`, `select`.)
    - **What the report says.** A first section, "Your questions", lists each question in your order with the claims that
      answer it and their verdicts beside each. A question that only claims the maximum cut would answer shows "N listed
      claim(s) answer it but were not checked (cut by --max M)" and those claims, each marked "not checked". A question

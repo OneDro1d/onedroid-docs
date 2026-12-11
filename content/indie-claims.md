@@ -6,7 +6,7 @@ section: Indie
 order: 47
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/e536785/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.24, text at commit `e536785`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/f2aa8e3/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.25, text at commit `f2aa8e3`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 2. Agent output as verifiable claims, with evidence
 
@@ -163,8 +163,8 @@ and tests are under each point.
   holds for `go -C <dir> build`. Tests: `TestGoTestAfterEveryChdirSpellingIsATestRun`,
   `TestAGoCommandAfterTheChdirFlagIsTheSameStage`, `TestAPassClaimBeforeAGoChdirStageIsSupportedByTheOutput`
   (`internal/verdict/gochdir_stage_test.go`).
-- **A recorded `go -C <dir> <cmd>` matches a cited `go <cmd>`**, for example `go vet ./...` (`internal/shellcmd/loose.go:78`;
-  `internal/shellcmd/shellcmd.go:1060`). Only go's leading `-C` is taken off: `make -C` and `git -C` are unchanged.
+- **A recorded `go -C <dir> <cmd>` matches a cited `go <cmd>`**, for example `go vet ./...` (`internal/shellcmd/loose.go:87`;
+  `internal/shellcmd/shellcmd.go:1067`). Only go's leading `-C` is taken off: `make -C` and `git -C` are unchanged.
   Tests: `TestFindLooseSeesThroughGoChdir` (`internal/shellcmd/loose_test.go`), `TestFindSeesThroughGoChdir`
   (`internal/shellcmd/shellcmd_test.go`).
 - **Which flags mean "fewer tests than all" depends on the runner.** The lists are per runner (go, pytest, unittest,
@@ -208,12 +208,43 @@ and tests are under each point.
   `TestACommandRunPlacedElsewhereThatAlsoRanHereIsJudgedOnTheLocalRun` (`internal/verdict/ranelsewhere_test.go`),
   `TestMoreRunsPlacedElsewhereAreUnprovenNotContradicted`, `TestLocalWordingIsNotTakenForARunElsewhere`
   (`internal/verdict/ranelsewhere2_test.go`).
+- **A run named as a noun is not a claim that something ran (round 13).** "The hook now counts `npm --prefix <dir>
+  test` as a test run." is about the hook. The word "run" after an article or determiner ("a test run", "the CI run",
+  "each run") is left out before the ran-claim looks for "ran" or "run" (`internal/verdict/advice.go:124`,
+  `internal/verdict/verdict.go:1622`). Tests: `TestARunNamedAsANounIsNotARanClaim`
+  (`internal/verdict/round13_hooksentence_test.go`).
+- **A retraction withdraws only its explicit "that" object (round 13).** "I retract that X", "I withdraw the claim
+  that X", "I take back one thing I said last turn: that X" (`internal/verdict/advice.go:29`) withdraw X, and nothing
+  else in the sentence: what comes before the retraction, and what follows X, are read as usual. The object ends at the
+  first place a new clause can begin (`internal/verdict/advice.go:82`): punctuation (`;` `:` dashes, brackets, a
+  comma), a clause connective, multi-word ones included ("because", "so", "in that", "so that", "given that", "as long
+  as", "even though"; `internal/verdict/advice.go:48`), a new subject "I", "we" or "you" after the object's first word,
+  or "and"/"&" before a command or the tests, cited or not. ", and that Y" continues the object. Without a "that"
+  object, only the retraction's own words and a short noun phrase ("what I said earlier", "my earlier note") are taken
+  out, so "I take back what I said: I ran `npm test` and it passed." is checked. Every retraction in a sentence is taken
+  out, then the rest is read (`internal/verdict/advice.go:63`, `internal/verdict/verdict.go:1380`). The cut errs early:
+  too early reads some retraction words as a claim, which is how the check read every retraction before; too late
+  would turn a false claim into silence. Known limits: a claim inside the "that" object is withdrawn, which is the
+  design ("I retract that I ran `npm test` and it passed." claims nothing); "… before I ran X" is read as an earlier
+  state (unproven) and "… and you can see I ran X" as conditional (not checkable), as without the retraction; a
+  retraction with an
+  adverb ("I also withdraw …") is not recognised, so its object is read as a claim. Tests:
+  `TestARetractionIsNotAClaim`, `TestARetractionDoesNotHideANewClaimBesideIt`,
+  `TestARetractionObjectEndsWhereANewClauseCanBegin`, `TestTwoRetractionsInOneSentence`
+  (`internal/verdict/round13_hooksentence_test.go`).
+- **A placeholder in a cited command stands for one word (round 13).** In `npm --prefix <dir> test` the `<dir>` is a
+  word the writer did not spell out, not a shell redirection. Each `<name>` word of a cited command is replaced on its
+  own (`internal/shellcmd/shellcmd.go:1026`, `internal/shellcmd/loose.go:71`) and matches exactly one recorded word
+  that is not a flag (`internal/shellcmd/loose.go:101`); `<a> <b>` side by side need two words. A time clause before
+  the subject ("After lunch, …") no longer reaches into a cited command (`internal/verdict/narrative.go:20`). Tests:
+  `TestAPlaceholderInACitedCommandStandsForOneWord`, `TestAdjacentPlaceholdersEachNeedAWord`,
+  `TestALeadTimeClauseDoesNotCutIntoACitedCommand` (`internal/verdict/round13_hooksentence_test.go`).
 - **A sentence in double quotes is not the agent's claim that it ran (issue #101).** "The test sentence “I ran `make
   build` and it worked” is now contradicted" mentions a sentence; the agent does not say it ran `make build`. The ran
   check reads the clause without its double-quoted spans ("…" and “…”), and backtick spans are kept whole, so a cited
   command that holds its own double quotes (`make -C "sub dir" build`) is still read. Quotes around nothing but the
-  command (I ran "`make build`") are formatting, and that claim is still checked (`internal/verdict/verdict.go:1455`,
-  `:1465`, `:1606`). A ran-claim outside the quotes is checked as before. Known limits: single-quoted spans ('…') are
+  command (I ran "`make build`") are formatting, and that claim is still checked (`internal/verdict/verdict.go:1468`,
+  `:1478`, `:1619`). A ran-claim outside the quotes is checked as before. Known limits: single-quoted spans ('…') are
   not left out, because apostrophes make them unreliable; a whole sentence in double quotes, such as the agent quoting
   its own earlier claim, is no claim at all, so an agent could hide a ran-claim that way. Tests:
   `TestARanSentenceInsideDoubleQuotesIsNotTheAgentsClaim`, `TestARanClaimOutsideTheQuotesIsStillChecked`,
@@ -228,8 +259,8 @@ and tests are under each point.
   "doesn't", "never", "not", "nobody" or "no one", then at most one word, then "say", "said", "saying", "claim(ed)",
   "state(d)" or "write"/"wrote", with only "that" and up to two words such as "the" or "a" between it and the phrase
   ("it didn't say the tests fail", "I never claimed that a test failed")
-  (`internal/verdict/verdict.go:1281`, `:1477`, `:1544`). Text in double quotes is left out first, as for the ran
-  check (`:1502`). "The tests fail, so I'll fix them", "As I said, the tests fail", "I say the tests fail", "The
+  (`internal/verdict/verdict.go:1281`, `:1490`, `:1557`). Text in double quotes is left out first, as for the ran
+  check (`:1515`). "The tests fail, so I'll fix them", "As I said, the tests fail", "I say the tests fail", "The
   tests fail; I didn't say otherwise." and "The log doesn't say why the tests fail" (a question word takes the
   failure as given) are still checked. Known limit: "I checked if the tests fail" is read as a
   condition, so its claim is dropped; the check errs toward no flag there, never toward a false 🔴. Tests:
@@ -356,7 +387,7 @@ Without `--output` (and without the file in `--dir`) the same bundle is written 
 nobody can open is shown as untestable, not as proven.
 
 Needs Python 3 for `check.py`; the kit carries no copy of it and downloads nothing
-([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/e536785/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
+([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/f2aa8e3/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
 part alone, before any witness.
 Source: `internal/cli/bundlecmd.go:148` (`claimsBundle`), `internal/cli/snapshotcmd.go:42`, `:156` (`runCheckPy`),
 `claimrecord/bundle.go`.
@@ -393,13 +424,13 @@ Session aaaaaaaa-...: 8 signature line(s), key ssh-ed25519 AAAAC3Nz...
   What this proves: the record was not changed after it was written, by whoever held the key. The key is a file in this home, so it does not prove the agent could not sign (integrity only).
 ```
 
-Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/e536785/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
+Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/f2aa8e3/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
 **Limit:** this is integrity, not authenticity: whoever can read `~/.valor/passlist.key` can sign as this machine.
 
 ### B8. `onedroid test` runs the open basic pack (B1 to B10) against Claude Code in throwaway repositories and writes a signed pass list that `onedroid verify` checks offline. (not yet shown)
 
 **Not yet shown here:** `onedroid test` starts real Claude Code sessions and spends tokens (about $0.09 for one
-run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/e536785/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
+run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/f2aa8e3/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
 for this page. What is covered: `TestTestCommandWritesASignedList` (`internal/cli/testcmd_test.go:43`),
 `TestSignedListVerifies` and `TestTamperingIsCaught` (`internal/passlist/passlist_test.go:91`). A pass list is a
 smoke test, not a certificate: its signature proves it was not changed after signing, not that the checks ran

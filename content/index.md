@@ -105,12 +105,12 @@ default (`onedroid claims ask on`). Nothing leaves
 your machine unless you run a command that sends it, or turn on the optional claim witness check,
 which then sends each turn's claims and their evidence to the claim witness.
 
-**v0.6.27, 11 Dec 2026, for Linux and macOS** (on Windows, use WSL and the Linux build):
+**v0.6.28, 11 Dec 2026, for Linux and macOS** (on Windows, use WSL and the Linux build):
 
 ```sh
 brew install --cask OneDro1d/tap/onedroid
 # or, with Go 1.24 or newer:
-go install github.com/OneDro1d/onedroid-indie/cmd/onedroid@v0.6.27
+go install github.com/OneDro1d/onedroid-indie/cmd/onedroid@v0.6.28
 ```
 
 Source and releases: [github.com/OneDro1d/onedroid-indie](https://github.com/OneDro1d/onedroid-indie).

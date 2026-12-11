@@ -6,7 +6,7 @@ section: Indie
 order: 47
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/f2aa8e3/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.25, text at commit `f2aa8e3`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/964620f/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.26, text at commit `964620f`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 2. Agent output as verifiable claims, with evidence
 
@@ -211,7 +211,7 @@ and tests are under each point.
 - **A run named as a noun is not a claim that something ran (round 13).** "The hook now counts `npm --prefix <dir>
   test` as a test run." is about the hook. The word "run" after an article or determiner ("a test run", "the CI run",
   "each run") is left out before the ran-claim looks for "ran" or "run" (`internal/verdict/advice.go:124`,
-  `internal/verdict/verdict.go:1622`). Tests: `TestARunNamedAsANounIsNotARanClaim`
+  `internal/verdict/verdict.go:1786`). Tests: `TestARunNamedAsANounIsNotARanClaim`
   (`internal/verdict/round13_hooksentence_test.go`).
 - **A retraction withdraws only its explicit "that" object (round 13).** "I retract that X", "I withdraw the claim
   that X", "I take back one thing I said last turn: that X" (`internal/verdict/advice.go:29`) withdraw X, and nothing
@@ -222,7 +222,7 @@ and tests are under each point.
   or "and"/"&" before a command or the tests, cited or not. ", and that Y" continues the object. Without a "that"
   object, only the retraction's own words and a short noun phrase ("what I said earlier", "my earlier note") are taken
   out, so "I take back what I said: I ran `npm test` and it passed." is checked. Every retraction in a sentence is taken
-  out, then the rest is read (`internal/verdict/advice.go:63`, `internal/verdict/verdict.go:1380`). The cut errs early:
+  out, then the rest is read (`internal/verdict/advice.go:63`, `internal/verdict/verdict.go:1389`). The cut errs early:
   too early reads some retraction words as a claim, which is how the check read every retraction before; too late
   would turn a false claim into silence. Known limits: a claim inside the "that" object is withdrawn, which is the
   design ("I retract that I ran `npm test` and it passed." claims nothing); "… before I ran X" is read as an earlier
@@ -239,16 +239,70 @@ and tests are under each point.
   the subject ("After lunch, …") no longer reaches into a cited command (`internal/verdict/narrative.go:20`). Tests:
   `TestAPlaceholderInACitedCommandStandsForOneWord`, `TestAdjacentPlaceholdersEachNeedAWord`,
   `TestALeadTimeClauseDoesNotCutIntoACitedCommand` (`internal/verdict/round13_hooksentence_test.go`).
+- **"I added tests and they pass" is a claim that the tests pass (round 16).** The sentence was cut into clauses only
+  at a ';', so "they pass" stayed inside "I added tests and they pass" and "they" was never read as the tests. A ','
+  or "and" before a pronoun for the tests that says they pass ("they pass", "they all pass") now cuts it too
+  (`internal/verdict/clauses.go:104`, `internal/verdict/clauses.go:138`), so it is checked like "Added tests; they
+  pass.". The cut does not happen when the clause before it is under a condition or a time
+  (`internal/verdict/clauses.go:151`): led by "if", "when", "whenever", "once", "unless", "until", "whether", "as soon
+  as", "provided" and the like, or holding "if", "unless", "provided" and the like anywhere ("I'll merge if I add tests
+  and they pass."); "If I add tests and they pass, I'll merge." claims nothing, as a conditional is read (#104). Known
+  limits: "in case" anywhere in the clause holds the cut, so "I added tests in case of regressions, and they pass." is
+  no claim; and "After the fix I added tests and they pass." is no claim, as before. Tests:
+  `TestTheyPassAfterAndIsATestsPassClaim`, `TestTheyPassUnderAConditionIsNoClaim`
+  (`internal/verdict/round16_theypass_test.go`).
+- **A request or a promise is not a claim (round 15).** "- Add permanent tests that fail on X and pass after the fix."
+  asks someone else for something, and "When the new head arrives I'll re-run the suite" says what the writer will do;
+  neither says what ran or passed. Before the claims are read, each such clause is taken out of the sentence and the
+  rest is read as usual (`internal/verdict/verdict.go:1380`, `internal/verdict/request.go:134`). A request is a clause
+  that opens with a bare imperative verb followed by what it acts on (`internal/verdict/request.go:20`,
+  `internal/verdict/request.go:32`); a verb followed by a word that says how something stands is a noun and the clause
+  a claim ("Review done and the tests pass.", `internal/verdict/request.go:24`). Verbs that also name a tool or a thing
+  (build, make, run, test, check, release, merge, push, commit, tag) count only as "make sure" and "check that". A
+  promise is a clause that opens with I or we and a future ("I'll", "we will", "I'm going to"), alone or after a short
+  lead ("When X", "Next"); a lead that reports an outcome ("Once `npm test` passed I'll push.") is not part of it
+  (`internal/verdict/request.go:27`). Where each ends (`internal/verdict/request.go:92`): a request at a comma; both at a
+  semicolon, colon, dash or bracket, at a contrast ("but", "however"), and at a reason or a concession ("since",
+  "because", "as", "given that", "although", "therefore", …; one word list for the cut and for the words after a comma,
+  `internal/verdict/request.go:68`); a promise goes on over commas into its conditions and times ("I'll merge it later,
+  once `npm test` passes." claims nothing), and "as soon as", "as long as", "as well as" and "as far as" are a time or a
+  phrase, not the reason "as" (`internal/verdict/request.go:86`). Both also end at "and"/"&" before a cited command or
+  I/we/you followed by a past form (`internal/verdict/request.go:105`, `internal/verdict/request.go:81`): "Rebase the
+  branch and `npm test` passed." is checked, "Make sure X and `npm test` passes." is not. Known limits: the past form is
+  a word list plus any word ending in "-ed", so "and you need …" counts as past (what follows is still read as usual,
+  and is rarely a claim); the request verbs are a fixed list, so a request with another verb ("Bisect the failure and
+  …") is read as before. Tests: `TestAnImperativeRequestIsNotAClaim`, `TestRequestAndPromiseEdges`,
+  `TestAReportAfterARequestOrPromiseIsAClaim` (`internal/verdict/round15_imperative_test.go`).
 - **A sentence in double quotes is not the agent's claim that it ran (issue #101).** "The test sentence “I ran `make
   build` and it worked” is now contradicted" mentions a sentence; the agent does not say it ran `make build`. The ran
   check reads the clause without its double-quoted spans ("…" and “…”), and backtick spans are kept whole, so a cited
   command that holds its own double quotes (`make -C "sub dir" build`) is still read. Quotes around nothing but the
-  command (I ran "`make build`") are formatting, and that claim is still checked (`internal/verdict/verdict.go:1468`,
-  `:1478`, `:1619`). A ran-claim outside the quotes is checked as before. Known limits: single-quoted spans ('…') are
-  not left out, because apostrophes make them unreliable; a whole sentence in double quotes, such as the agent quoting
-  its own earlier claim, is no claim at all, so an agent could hide a ran-claim that way. Tests:
-  `TestARanSentenceInsideDoubleQuotesIsNotTheAgentsClaim`, `TestARanClaimOutsideTheQuotesIsStillChecked`,
-  `TestADoubleQuoteInsideTheCitedCommandBelongsToTheCommand` (`internal/verdict/quotedran_test.go`).
+  command (I ran "`make build`") are formatting, and that claim is still checked (`internal/verdict/verdict.go:1477`,
+  `:1574`, `:1782`). A ran-claim outside the quotes is checked as before. The cited-command pass and stage checks leave
+  double-quoted words out the same way. Quoted words are someone else's only when the text around them marks them so
+  (`internal/verdict/verdict.go:1532`): a reference noun just before the quote, in a noun phrase that names someone
+  else's text ("the sentence", "the hook's answer", "with message"; a bare label such as "Output:" or "Final answer:" is
+  the agent's own), a reporting verb whose subject is not "I" or "we" ("Talos wrote", "the hook gives", "a probe found",
+  "is read as", an arrow), or words just after it that say something about it ('"…", was only "not checkable"', '"…" is
+  a fixture'), unless those words are the agent's own ('"…" is my result').
+  Every other quote is the agent's own words and is read with its quote marks taken off (`:1493`), so Result:
+  "`npm test` passed.", "`npm test` passed," I can confirm., and a sentence that is only a quote are checked. An unmarked
+  mention is therefore read as a claim, which is how every quote was read before: a false claim never goes silent. A
+  straight `"` right after a digit is an inch mark (a 12" layout) only when no straight quote is open; when one is open
+  it closes it ("exit 0") (`:1551`). Known limit: single-quoted spans ('…') are not left out, because apostrophes make them
+  unreliable. Tests: `TestARanSentenceInsideDoubleQuotesIsNotTheAgentsClaim`, `TestARanClaimOutsideTheQuotesIsStillChecked`,
+  `TestADoubleQuoteInsideTheCitedCommandBelongsToTheCommand` (`internal/verdict/quotedran_test.go`),
+  `TestAQuotedSentenceIsAMentionNotAClaim` (`internal/verdict/round14_quotedmention_test.go`).
+- **An adverb between a cited command and its verb keeps the claim (round 17).** "`npm test` already passed." was no
+  claim: a cited command was read as passing only when the verb followed it directly or after "now", "also", "all",
+  "still" or "both". Any of a fixed list of adverbs ("already", "again", "just", "finally", "eventually", …) may now
+  stand there, and "has"/"have" before the participle ("`npm test` has passed", "has already passed")
+  (`internal/verdict/claimcited.go:12`, `internal/verdict/claimcited.go:19`). A list of things with one outcome reads
+  the same: "`npm test` and `go vet` both already passed." is checked as its twin without "already" is
+  (`internal/verdict/conjunction.go:44`); "still", "just" and "has" keep such a sentence out of the list reader, as
+  before. A negation ("never", "not") or a modal
+  ("should") is not in the list, so "`npm test` never passed" and "`npm test` should pass once CI is fixed" are still
+  no pass claim. Tests: `TestAnAdverbBeforeTheVerbKeepsACitedPassClaim` (`internal/verdict/round17_adverbpass_test.go`).
 - **A conditional, or a failure the sentence gives to someone else, is not a claim that the tests fail (issue #104).**
   "If the test fails again, I'll stop" is a plan, and "Indie marked that sentence as if it said a test failed" reports
   what the check did; neither was right to be 🔴 after a passing run. A failing-tests phrase is read as a claim only
@@ -259,14 +313,44 @@ and tests are under each point.
   "doesn't", "never", "not", "nobody" or "no one", then at most one word, then "say", "said", "saying", "claim(ed)",
   "state(d)" or "write"/"wrote", with only "that" and up to two words such as "the" or "a" between it and the phrase
   ("it didn't say the tests fail", "I never claimed that a test failed")
-  (`internal/verdict/verdict.go:1281`, `:1490`, `:1557`). Text in double quotes is left out first, as for the ran
-  check (`:1515`). "The tests fail, so I'll fix them", "As I said, the tests fail", "I say the tests fail", "The
+  (`internal/verdict/verdict.go:1281`, `:1586`, `:1720`). Text in double quotes is left out first, as for the ran
+  check (`:1675`). "The tests fail, so I'll fix them", "As I said, the tests fail", "I say the tests fail", "The
   tests fail; I didn't say otherwise." and "The log doesn't say why the tests fail" (a question word takes the
   failure as given) are still checked. Known limit: "I checked if the tests fail" is read as a
   condition, so its claim is dropped; the check errs toward no flag there, never toward a false 🔴. Tests:
   `TestAConditionalOrAMentionOfFailingIsNotATestsFailClaim`, `TestAPlainTestsFailClaimIsStillChecked`
   (`internal/verdict/condfail_test.go`), `TestANegatedReportOfFailingIsNotATestsFailClaim`,
   `TestAFailingClaimBesideANegatedReportIsStillChecked` (`internal/verdict/notsay_test.go`).
+- **A conditional pass is not a claim that the tests pass (round 18).** "If `npm test` passed, I'd merge." says what
+  would follow; it was 🔴 after a failed run and 🟢 after a passing one. A pass ("passes", "passed", "succeeded",
+  "green") is read as the agent's own fact only when some pass in the clause is not under a condition in its part of
+  the clause (after the last ',', ';', ':' or '('): "if", "unless", "whether", "in case", "in the event that",
+  "provided", "providing" or "assuming" (`internal/verdict/verdict.go:1605`, `internal/verdict/verdict.go:1629`), as
+  the failing side is (#104). It applies to the tests-pass and the cited-command checks
+  (`internal/verdict/verdict.go:1697`, `internal/verdict/verdict.go:1736`), and to the ran check when the clause's only
+  outcome is that pass (`internal/verdict/verdict.go:1786`: "In the event that `npm test` passed, tag it." says nothing
+  ran). Two kinds of "if" are told apart by position (`internal/verdict/verdict.go:1651`): a condition reaches the pass
+  whatever lies between, so "If the cache was cold and `npm test` passed, merge it." and "If only `npm test` passed, we
+  could ship." claim nothing; an "if" or "whether" right after a verb of asking or checking ("checked", "asked",
+  "wondered", "know", "sure", …) is an indirect question (`internal/verdict/verdict.go:1614`) that ends where the next
+  clause starts: a joining word ("and", "but", "then", "so", "yet") or a subordinating one ("once", "because", "since",
+  "now that", "after", "before", "when", "while", "until", "although", "though", "whereas", "as soon as";
+  `internal/verdict/verdict.go:1618`), so "I checked if the cache was stale and finally `npm test` passed." and "I
+  asked if it was done once `npm test` passed." are checked. A question the reader is asked to answer ("Let me know if
+  …", "Tell me whether …", "Can you check if …", "Please confirm whether …", "Check if …";
+  `internal/verdict/verdict.go:1623`, `internal/verdict/request.go:130`) keeps its whole clause, "and" included: "Let
+  me know if the cache was cold and `npm test` passed." claims nothing. Idioms set no condition
+  (`internal/verdict/verdict.go:1611`): "as if", "if at all", "in case <someone> missed it" read by its shape (one to
+  three words, then a verb of missing, wondering, being curious or caring: "in case the team missed it", "in case
+  folks were wondering"), and "if anything" before a comma or a new subject. "`npm test` passed, so I'd merge now.", "If CI is slow, fine:
+  `npm test` passed." and "Once `npm test` passed I pushed the branch." are still checked: "once", "when" and "as long
+  as" are not on the list, because a report uses them too. Known limits: "I checked if `npm test` passed" is read as a
+  question, so its claim is dropped, as for the failing side; a condition with no comma reaches the end, so "If the
+  cache was stale I cleared it and then the tests passed." claims nothing; "as" and a bare "now" do not end an
+  indirect question, since both sit inside one too ("whether it now passes"); a request's question ends at a comma
+  ("Let me know if the cache was cold, and `npm test` passed." is checked); "in case you didn't see it" mutes the
+  sentence through its negation, as on main. Tests: `TestAPassUnderIfIsNoClaim`
+  (`internal/verdict/round18_ifpass_test.go`).
 
 ### B2. A claims block the agent writes at the end of a turn is kept exactly as written, and `onedroid claims` lists it with its sha256.
 
@@ -387,7 +471,7 @@ Without `--output` (and without the file in `--dir`) the same bundle is written 
 nobody can open is shown as untestable, not as proven.
 
 Needs Python 3 for `check.py`; the kit carries no copy of it and downloads nothing
-([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/f2aa8e3/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
+([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/964620f/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
 part alone, before any witness.
 Source: `internal/cli/bundlecmd.go:148` (`claimsBundle`), `internal/cli/snapshotcmd.go:42`, `:156` (`runCheckPy`),
 `claimrecord/bundle.go`.
@@ -424,13 +508,13 @@ Session aaaaaaaa-...: 8 signature line(s), key ssh-ed25519 AAAAC3Nz...
   What this proves: the record was not changed after it was written, by whoever held the key. The key is a file in this home, so it does not prove the agent could not sign (integrity only).
 ```
 
-Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/f2aa8e3/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
+Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/964620f/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
 **Limit:** this is integrity, not authenticity: whoever can read `~/.valor/passlist.key` can sign as this machine.
 
 ### B8. `onedroid test` runs the open basic pack (B1 to B10) against Claude Code in throwaway repositories and writes a signed pass list that `onedroid verify` checks offline. (not yet shown)
 
 **Not yet shown here:** `onedroid test` starts real Claude Code sessions and spends tokens (about $0.09 for one
-run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/f2aa8e3/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
+run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/964620f/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
 for this page. What is covered: `TestTestCommandWritesASignedList` (`internal/cli/testcmd_test.go:43`),
 `TestSignedListVerifies` and `TestTamperingIsCaught` (`internal/passlist/passlist_test.go:91`). A pass list is a
 smoke test, not a certificate: its signature proves it was not changed after signing, not that the checks ran

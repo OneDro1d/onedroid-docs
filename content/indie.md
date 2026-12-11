@@ -6,7 +6,7 @@ section: Indie
 order: 45
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/964620f/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.26, text at commit `964620f`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/ec91367/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.27, text at commit `ec91367`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 What can I do with it? See [What you can do](/indie-use-cases).
 
@@ -98,6 +98,7 @@ mkdir -p "$HOME/onedroid-download"
 cd "$HOME/onedroid-download"
 OS=linux
 case "$(uname -m)" in x86_64) ARCH=amd64 ;; aarch64) ARCH=arm64 ;; *) echo "unsupported CPU: $(uname -m)" >&2; false ;; esac
+rm -f onedroid_*_${OS}_${ARCH}.tar.gz
 gh release download ${TAG:-} --repo OneDro1d/onedroid-indie --clobber --pattern "onedroid_*_${OS}_${ARCH}.tar.gz" --pattern checksums.txt
 sha256sum -c --ignore-missing checksums.txt
 gh attestation verify onedroid_*_${OS}_${ARCH}.tar.gz --repo OneDro1d/onedroid-indie
@@ -120,6 +121,7 @@ mkdir -p "$HOME/onedroid-download"
 cd "$HOME/onedroid-download"
 OS=darwin
 case "$(uname -m)" in x86_64) ARCH=amd64 ;; arm64) ARCH=arm64 ;; *) echo "unsupported CPU: $(uname -m)" >&2; false ;; esac
+rm -f onedroid_*_${OS}_${ARCH}.tar.gz
 gh release download ${TAG:-} --repo OneDro1d/onedroid-indie --clobber --pattern "onedroid_*_${OS}_${ARCH}.tar.gz" --pattern checksums.txt
 shasum -a 256 -c --ignore-missing checksums.txt
 gh attestation verify onedroid_*_${OS}_${ARCH}.tar.gz --repo OneDro1d/onedroid-indie
@@ -129,7 +131,8 @@ install -m 755 onedroid "$HOME/.local/bin/onedroid"
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
-Add `export PATH="$HOME/.local/bin:$PATH"` to your shell profile to keep it. The archive also holds `valor`, the old
+Add `export PATH="$HOME/.local/bin:$PATH"` to your shell profile to keep it. The same commands upgrade an earlier
+install: the `rm -f` line takes away the archive a previous run left, so the checks below it see only the new one. The archive also holds `valor`, the old
 name of the same program; the commands above do not install it.
 
 **2. `go install` (Linux, macOS).** It needs Go 1.24 or newer. On Linux, if you do not have it, take the current
@@ -232,7 +235,7 @@ which hooks can refuse, and why they fail closed), `:181` (`cmd["onFailure"] = "
 Tests: `internal/cli/initclaims_test.go`, `internal/install` package tests.
 
 The other side: with the binary gone, Claude Code refuses every prompt and tool call until you
-run `onedroid uninstall --claude` ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/964620f/SECURITY.md), boundary 1).
+run `onedroid uninstall --claude` ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/ec91367/SECURITY.md), boundary 1).
 `onedroid doctor` reports the missing binary. Not run here (it needs Claude Code to hit the
 missing hook): `TestScenarioMissingBinary`, `internal/cli/scenario_test.go:266`.
 

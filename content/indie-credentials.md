@@ -6,7 +6,7 @@ section: Indie
 order: 48.5
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/ec91367/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.27, text at commit `ec91367`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/23a3681/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.28, text at commit `23a3681`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 4. Leaked-credentials monitor
 
@@ -124,7 +124,7 @@ Source: `redact/redact.go:457` (`Redact`), `:463` (`Settle`), `:523` (`BesideMar
 (`slack-token` v2); `internal/recorder/guard.go:241` (`AddKey`), `:315` (`KeysToAddAgain`), `:522` (`own`),
 `:794` (`withOwn`), `:876` (`redacted`), `:915` (`hide`), `:931` (`rehide`), `:935` (`kept`), `:1261` (`Pause`),
 `:1342` (`refuseReason`), `:1361` (`pauseReason`); `internal/cli/guardcmd.go` (`keys list`);
-`internal/verdict/verdict.go:1243` (`cutLine`).
+`internal/verdict/verdict.go:1247` (`cutLine`).
 Tests: `TestOwnKeyInsideGenericIsRefusedAndNamed`, `TestGenericCredentialAroundOwnKeyRedactedWhole`,
 `TestGenericMarkerUnchangedBesideOwnKey` (`internal/recorder/ownspan_test.go`), `TestWithOwnRuns`,
 `TestWithOwnIsLinear` (`c19r2_quad_test.go`), `TestC19r2*` (`c19r2_*_test.go`) and `TestZzR3*`

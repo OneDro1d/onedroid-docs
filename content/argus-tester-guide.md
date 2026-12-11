@@ -1636,6 +1636,23 @@ feature. You decide. One check can name many things, and one thing can be named 
 - **Older CLIs.** An `argus` CLI older than v0.3.77 refuses the line as an undefined Metadata key, so
   `argus validate-scenario` and `argus doctor` fail on such a check until you update the CLI.
 
+### What the API answered, on a passed `http` step (v0.3.79 or later)
+
+A passed check used to say only that its claims held. From v0.3.79 the author's report also says what the
+application answered, so someone who reviews the result can quote it.
+
+- **`body_excerpt` on a pass.** A passed chain `http` step carries the first 2 KB of the response body. A step that
+  misses its status claim keeps its excerpt as before.
+- **`claim_matches`.** For each body `contains` claim that held, the claim as written and about 200 characters on
+  each side of its first match. The window is cut from the whole body, so a match after the first 2 KB is still
+  shown.
+- **Redacted first.** Before any cut, values shaped like secrets (tokens, keys) and every value the run saved are
+  replaced. A saved value in a claim appears as its `${saved.<var>}` placeholder.
+- **Author-only.** `author_get_report` has both fields. `author_get_report_limited`, the product view and a builder
+  have neither. A comparison run writes neither: it records the answers as digests.
+- **A large download.** A step reads at most 1 MiB of a response. A body claim on a longer answer cannot be checked,
+  and the step ends `error`. Assert `status=` (and `elapsed`) only on a large download.
+
 ## Monitor schedules
 
 Once a hand-run is green — or every red in it is one you've read and decided to keep — turn on

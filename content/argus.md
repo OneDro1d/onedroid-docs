@@ -102,7 +102,17 @@ was unmodified ([Ledger and certificates](/argus-ledger#what-the-chain-does-not-
 
 ## What changed recently
 
-These pages describe Argus v0.3.78. Each note below links to the section that has the detail.
+These pages describe Argus v0.3.79. Each note below links to the section that has the detail.
+
+- **What the API answered, on a passed check** (v0.3.79):
+  - A passed chain `http` step now carries the first 2 KB of the answer (`body_excerpt`) and, for each body
+    `contains` claim that held, about 200 characters on each side of its first match (`claim_matches`). Both are
+    redacted and author-only. See
+    [What the API answered, on a passed http step](/argus-tester-guide#what-the-api-answered-on-a-passed-http-step-v0379-or-later).
+  - `argus secrets set`: Ctrl-Z at the hidden prompt now stops and resumes cleanly in a shell, and asks again under a
+    wrapper (Linux and macOS).
+  - Named sign-in identities: a session another check signed in is no longer taken as this check's own, so a check
+    signs in again instead of failing.
 
 - **Named sign-in identities, and Clerk values per tier** (v0.3.78):
   - Update the executor first. An older executor ignores the new `identities:` block.

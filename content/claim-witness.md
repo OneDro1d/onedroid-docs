@@ -13,6 +13,8 @@ witness checks one such claim against the evidence your agent sends, with a fixe
 returns a **signed record** of what it found. Your agent reaches it as an MCP server or as a plain
 HTTP API.
 
+- [Walkthrough](/claim-witness-walkthrough): step by step, audit a public page with `onedroid audit`, read its
+  signed records, and check one yourself offline.
 - [Set up](/claim-witness-setup): account, credits, key, and connecting your agent. About 10 minutes.
 - [Daily use](/claim-witness-daily-use): which check to use, examples, keeping and sharing records,
   verifying them offline, and what each refusal means.

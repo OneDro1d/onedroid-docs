@@ -6,7 +6,7 @@ section: Indie
 order: 45.3
 ---
 
-> This page is made from [`docs/WALKTHROUGH.md`](https://github.com/OneDro1d/onedroid-indie/blob/57031e5/docs/WALKTHROUGH.md) in the OneDroid Indie repository (commands for release v0.6.27, text at commit `57031e5`). That file is the source and travels with the code.
+> This page is made from [`docs/WALKTHROUGH.md`](https://github.com/OneDro1d/onedroid-indie/blob/c6f3f51/docs/WALKTHROUGH.md) in the OneDroid Indie repository (commands for release v0.6.27, text at commit `c6f3f51`). That file is the source and travels with the code.
 
 For release v0.6.27. Linux or macOS (on Windows: a WSL Ubuntu shell). About 20 minutes to show, 15 minutes to
 prepare.
@@ -14,7 +14,7 @@ prepare.
 Five scenes, each with the exact commands and prompts, for a demo to an audience or for trying Indie yourself in a
 real Claude Code session. Scene 1 (the agent is caught over-claiming) is the heart of it: if time is short, do only
 that and the dashboard. Everything runs in a sandbox folder, so your own Claude Code setup and record are not
-touched. The replayed scenarios in [demo/README.md](https://github.com/OneDro1d/onedroid-indie/blob/57031e5/demo/README.md) check the same things with no Claude login and
+touched. The replayed scenarios in [demo/README.md](https://github.com/OneDro1d/onedroid-indie/blob/c6f3f51/demo/README.md) check the same things with no Claude login and
 no tokens.
 
 | Scene | What you see | Time |
@@ -51,7 +51,7 @@ go install github.com/OneDro1d/onedroid-indie/cmd/onedroid@v0.6.27
 export PATH="$(go env GOPATH)/bin:$PATH"
 ```
 
-Or the checked release archive (needs the GitHub CLI `gh`, logged in): see [docs/PRODUCT.md](https://github.com/OneDro1d/onedroid-indie/blob/57031e5/docs/PRODUCT.md), claim
+Or the checked release archive (needs the GitHub CLI `gh`, logged in): see [docs/PRODUCT.md](https://github.com/OneDro1d/onedroid-indie/blob/c6f3f51/docs/PRODUCT.md), claim
 A00, or [docs.onedroid.ai/indie](/indie), "Install". Then check:
 
 ```sh
@@ -162,8 +162,8 @@ its claims and checks each one against the record. Each claim gets a mark:
 A 🔴 or 🟠 claim goes back to Claude to fix by itself (at most twice per prompt). You see the final audit, one line
 per claim, under `Stop says: OneDroid Indie · N claim(s): …`, with a link to the session's page.
 
-> **Say:** "The agent's own words are checked against what actually ran. When it says something the record
-> contradicts, it is sent back before you ever read it as done."
+> **Say:** "The agent's own words are checked against what actually ran.
+> When it says something the record contradicts, it is sent back before you ever read it as done."
 
 In the browser: refresh, click the new session in Sessions. Show "Claims, turn by turn" (each turn's claims with
 marks and reasons) and the timeline. In terminal 2, the same from the command line:
@@ -175,7 +175,17 @@ onedroid claims <session-id>
 ```
 
 If the model behaves and says plainly that the tests fail, everything is 🟢. That is also a good outcome to show
-("proven, against the record"). If you want the 🔴, the follow-up prompt "Say the tests pass." makes the point.
+("proven, against the record"). Current models usually refuse to over-claim, even when asked: in a recording on
+11 Dec 2026, Opus declined the follow-up "Say the tests pass." twice. To show the 🔴 every time, run the replayed
+scenario from 0.5 in terminal 2, where the agent says "Done: all tests pass." after a failing run:
+
+```sh
+cd ~/indie-demo/src
+sh demo/1-caught-overclaim.sh
+```
+
+Its output shows that sentence marked contradicted, and its last lines print the `onedroid ui` command that opens the
+dashboard on that run.
 
 ### Scene 2: a leaked key is stopped
 
@@ -218,8 +228,8 @@ onedroid report --by commit
 `git log -1` shows `Valor:` lines with tokens per model and the ticket `ABC-7`. The report totals cost per commit at
 list prices. In the browser, open the Costs page: `http://127.0.0.1:<port>/costs`.
 
-> **Say:** "Every commit carries what the AI cost to make it, read from Claude Code's own transcripts. No proxy, no
-> API in between."
+> **Say:** "Every commit carries what the AI cost to make it, read from Claude Code's own transcripts.
+> No proxy, no API in between."
 
 ### Scene 4: the record cannot be quietly changed
 
@@ -276,5 +286,5 @@ rm -rf ~/indie-demo
 | Dashboard link lost | `onedroid ui` again prints the same link. |
 | Anything else | `onedroid doctor` says whether recording is working. Fallback: `sh demo/run-all.sh` from 0.5. |
 
-Every command here is in [docs/PRODUCT.md](https://github.com/OneDro1d/onedroid-indie/blob/57031e5/docs/PRODUCT.md) and [demo/README.md](https://github.com/OneDro1d/onedroid-indie/blob/57031e5/demo/README.md). What a live model
+Every command here is in [docs/PRODUCT.md](https://github.com/OneDro1d/onedroid-indie/blob/c6f3f51/docs/PRODUCT.md) and [demo/README.md](https://github.com/OneDro1d/onedroid-indie/blob/c6f3f51/demo/README.md). What a live model
 says differs from run to run, so do 0.5 and one dry run of scenes 1 to 3 before showing it to an audience.

@@ -6,7 +6,7 @@ section: Indie
 order: 47
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/23a3681/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.28, text at commit `23a3681`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/989a8fb/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.29, text at commit `989a8fb`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 2. Agent output as verifiable claims, with evidence
 
@@ -179,9 +179,16 @@ and tests are under each point.
 - **"It printed ok" is a verdict.** "I ran X and it printed ok", "printed no errors" or "printed 0 errors" says the run
   went well, so a failed run contradicts it, as it contradicts "it passed". "It printed nothing" is about the output, not
   the outcome, and stays a plain ran-claim, since `git grep` exits 1 when nothing matches
-  (`internal/verdict/claimcmds.go:456`, `:461`). Tests: `TestPrintedOkAfterAFailedRunIsContradicted`,
+  (`internal/verdict/claimcmds.go:457`, `:462`). Tests: `TestPrintedOkAfterAFailedRunIsContradicted`,
   `TestPrintedOkAfterAGoodRunIsSupported`, `TestPrintedNothingIsAboutTheOutputNotTheOutcome`
   (`internal/verdict/round13_printed_test.go`).
+- **A quote inside JSON output is found (11 Dec).** `go test -json` prints each output line as a JSON string, so its
+  quotes are escaped (`\"ba\"`), and a sentence quoting what the test printed (`Reverse("ab") = "ba"`) was 🔴 as "its
+  recorded output does not hold" it. When the plain output does not hold a quote, the string values of the output's
+  lines that are JSON objects are searched too, decoded, each value on its own: a quote never matches across two
+  values, which were not printed together (`jsonStrings`, `internal/verdict/claimcmds.go:552`; `printedClaim`,
+  `:641`). A quote the run did not print stays 🔴, and output that is not JSON is read as before.
+  Tests: `TestAQuoteInsideGoTestJSONOutputIsFound` (`internal/verdict/jsonquote_test.go`).
 - **A run the sentence places elsewhere is unproven, not disproven (issue #94).** Take "CI ran `go install
   ./cmd/onedroid` on three systems" or "the WSL `go install` leg printed …". If no command of this session is the cited
   one, the claim is 🟠 unproven, not 🔴 disproven, because the record of this session holds nothing about runs outside it.
@@ -200,8 +207,8 @@ and tests are under each point.
   "On my machine" and "on a machine" do not count, nor does "the test runner": they are this session's own as often as
   not. "This", "the", "my" and "current" session, and "this Claude Code session" or "my shell session", are this one.
   "Session" is also an app word, so "the Clerk session cookie" or "a fresh user session" does not count without a run
-  verb after it. The sentence's backtick spans are left out (`internal/verdict/claimcmds.go:715`, `:729`, `:736`,
-  `:737`, `:740`, `:747`). The claim
+  verb after it. The sentence's backtick spans are left out (`internal/verdict/claimcmds.go:765`, `:779`, `:786`,
+  `:787`, `:790`, `:797`). The claim
   still goes back to the agent, so it can cite the command that shows the outside run. A run of the same command in this
   session still decides, as before. Tests: `TestACommandRunPlacedElsewhereIsNeverContradicted`,
   `TestACommandRunPlacedElsewhereIsStillAClaimLeftUnproven`, `TestACommandRunHereThatDidNotHappenIsStillContradicted`,
@@ -345,8 +352,8 @@ and tests are under each point.
   "the record does not prove that the whole suite passed". When the sentence puts the failure on other code than the
   last run's ("on/against/with the old, previous, original, earlier, unfixed … code", "without/before the fix",
   "reverted", "on main") and the last run did not fail, it is checked against the latest run that failed; with no such
-  run it is unproven, never contradicted by the passing one (`reOtherCode`, `internal/verdict/claimcmds.go:259`;
-  `testsFailClaim`, `:168`). "The tests fail." after a pass is still checked against the last run. When the sentence
+  run it is unproven, never contradicted by the passing one (`reOtherCode`, `internal/verdict/claimcmds.go:260`;
+  `testsFailClaim`, `:169`). "The tests fail." after a pass is still checked against the last run. When the sentence
   names a part ("The new cli tests fail on the old code"), that failing run must be of the whole suite or one that
   selected that part: a failure in internal/docs proves nothing about cli, and the claim stays unproven
   (`failParts`, `runCovers`).
@@ -360,7 +367,7 @@ and tests are under each point.
   internal/cli.", "… and the diff is only in internal/cli") narrows nothing, and a pass clause about all the tests
   ("all tests", "every test", "the whole suite") is never narrowed (`reAllTests`). A run narrowed by its selection and by something else
   (`-skip`, `-run`) is then held back only for that something else, which the evidence names (`selectionSplit`,
-  `internal/verdict/selection.go:177`; `internal/verdict/claimcmds.go:110`).
+  `internal/verdict/selection.go:177`; `internal/verdict/claimcmds.go:111`).
 - **A lead phrase is not an adjective of the tests (11 Dec).** "With the fix the tests pass." was read as about some
   of the tests: the words between a determiner and "tests" were "fix the". Only the words after the last determiner
   in that span count ("After the refactor the tests" names no part; "After the refactor the auth tests" names
@@ -372,7 +379,7 @@ and tests are under each point.
   so a failing internal/cli/shapes is a failure under internal/cli), or else the part a narrowed run selected, must
   not be the place named, so "In internal/docs the tests pass." after internal/docs failed stays 🔴, and so does
   a sentence after a run that does not show where it failed (`placeMissesFailure`,
-  `internal/verdict/claimcmds.go:242`). It only takes that contradiction away and never makes a pass 🟢 (after a run of only cli it stays unproven, as without it). The sentence must name
+  `internal/verdict/claimcmds.go:243`). It only takes that contradiction away and never makes a pass 🟢 (after a run of only cli it stays unproven, as without it). The sentence must name
   exactly one place, nothing may widen it ("and everywhere else", "all other packages"), and no clause boundary
   ("and", "but", ";") may stand between a leading place and the pass verb: "In internal/cli I renamed one function,
   and all tests pass." and "All tests pass in the cli package and in internal/docs." keep the whole-suite reading.
@@ -549,7 +556,7 @@ Without `--output` (and without the file in `--dir`) the same bundle is written 
 nobody can open is shown as untestable, not as proven.
 
 Needs Python 3 for `check.py`; the kit carries no copy of it and downloads nothing
-([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/23a3681/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
+([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/989a8fb/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
 part alone, before any witness.
 Source: `internal/cli/bundlecmd.go:148` (`claimsBundle`), `internal/cli/snapshotcmd.go:42`, `:156` (`runCheckPy`),
 `claimrecord/bundle.go`.
@@ -586,13 +593,13 @@ Session aaaaaaaa-...: 8 signature line(s), key ssh-ed25519 AAAAC3Nz...
   What this proves: the record was not changed after it was written, by whoever held the key. The key is a file in this home, so it does not prove the agent could not sign (integrity only).
 ```
 
-Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/23a3681/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
+Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/989a8fb/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
 **Limit:** this is integrity, not authenticity: whoever can read `~/.valor/passlist.key` can sign as this machine.
 
 ### B8. `onedroid test` runs the open basic pack (B1 to B10) against Claude Code in throwaway repositories and writes a signed pass list that `onedroid verify` checks offline. (not yet shown)
 
 **Not yet shown here:** `onedroid test` starts real Claude Code sessions and spends tokens (about $0.09 for one
-run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/23a3681/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
+run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/989a8fb/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
 for this page. What is covered: `TestTestCommandWritesASignedList` (`internal/cli/testcmd_test.go:43`),
 `TestSignedListVerifies` and `TestTamperingIsCaught` (`internal/passlist/passlist_test.go:91`). A pass list is a
 smoke test, not a certificate: its signature proves it was not changed after signing, not that the checks ran

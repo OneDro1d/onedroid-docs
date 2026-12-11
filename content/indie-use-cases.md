@@ -29,6 +29,9 @@ three products is on the [overview](/#start-from-your-problem).
 
 Each case ends with links to the detail pages that show each step's real output and the source code behind it.
 
+To show Indie to others in one sitting, in a real Claude Code session with the exact prompts, follow the
+[live walkthrough](/indie-walkthrough).
+
 ## Before you start
 
 **Install Indie** once per machine. On Linux and macOS, one way is:
@@ -384,4 +387,4 @@ only raises an alert, because the command already ran. A credential shape the pa
 does not stop a command already running, or tools Claude Code runs on its own servers. Details:
 [Credentials](/indie-credentials), [Known limits](/indie-limits).
 
-Pages: [What Indie is](/indie) · [Dashboard](/indie-dashboard) · [Agent claims](/indie-claims) · [Token cost](/indie-cost) · [Credentials](/indie-credentials) · [Privacy](/indie-privacy) · [Known limits](/indie-limits)
+Pages: [What Indie is](/indie) · [Live walkthrough](/indie-walkthrough) · [Dashboard](/indie-dashboard) · [Agent claims](/indie-claims) · [Token cost](/indie-cost) · [Credentials](/indie-credentials) · [Privacy](/indie-privacy) · [Known limits](/indie-limits)

@@ -15,6 +15,8 @@ is right and the site is stale.
   (each page names the commit). Change that file and regenerate; an edit here is overwritten.
   Named exception: `content/indie-use-cases.md` is hand-written here, not generated from
   `docs/PRODUCT.md`. Edit it in this repo, and never let the generator overwrite it.
+  `content/indie-walkthrough.md` is made from `docs/WALKTHROUGH.md` in onedroid-indie (the page
+  names the commit): change that file and regenerate, as for the PRODUCT.md pages.
 - `build.mjs` also holds the one hand-written intro of `llms.txt`, which names the products:
   update it when a product is added.
 - `build.mjs` — markdown → `dist/`. One dependency (`marked`).

@@ -1,7 +1,7 @@
 ---
 title: OneDroid Evidence walkthrough — audit a public page, get signed records, check one yourself
 nav: Walkthrough
-description: Step by step, from no account to a checked web page with public, signed records that anyone can verify offline. Every command and what it prints. About 45 minutes, most of it waiting.
+description: Step by step, from no account to a checked web page with public, signed records that anyone can verify on their own computer. Every command and what it prints. About 45 minutes, most of it waiting.
 section: Claim witness
 order: 44.2
 ---
@@ -21,7 +21,7 @@ no account and cost nothing.
 | 2. Prepare | An account with 1,000 free credits, a key, and the `onedroid` command | 15 min |
 | 3. Audit a page | The page's claims listed and ranked, each one graded, the cost printed before anything is sent | 5–30 min, mostly waiting |
 | 4. Read the report and the records | Each claim `EVIDENCED`, `CONTRADICTED` or `NO EVIDENCE PUBLISHED`, with the witness's answer and a link | 5 min |
-| 5. Check a record yourself, offline | `RESULT: PASS`: the signature, the seal and the anchor on a public chain | 3 min |
+| 5. Check a record yourself, on your own computer | `RESULT: PASS`: the signature, the seal and the anchor on a public chain | 3 min |
 
 > **Live demo?** Run step 3 once before the audience arrives, and show its report in step 4. Then start a
 > second run on stage, so people see it list and grade claims while you talk. For `EVIDENCED` verdicts and
@@ -234,10 +234,10 @@ What each verdict means for the publisher:
 Open any record link in the report. With `--public`, it opens for anyone, signed in or not. Search finds it by
 the words of its claim: `https://onedroid.ai/evidence/search?q=<words>`.
 
-## 5. Check a record yourself, offline (no account)
+## 5. Check a record yourself, on your own computer (no account)
 
-Anyone can check a record on their own computer. Take the record id from its address (the 64 characters after
-`/r/`):
+Anyone can check a record on their own computer, with open code. Take the record id from its address (the 64
+characters after `/r/`). Download the record's bundle and the verifier (this needs a network connection):
 
 ```bash
 cd ~/evidence-demo
@@ -246,7 +246,12 @@ mkdir bundle
 tar -xf bundle.tar -C bundle
 git clone https://github.com/OneDro1d/onedroid-witness
 git -C onedroid-witness checkout 0da45d5a3fd83710925a42eabfcbec0cbe4ad6bd
-python3 onedroid-witness/claim_witness/verify.py --bundle bundle --rpc base=https://mainnet.base.org
+```
+
+Then check it. This step reads only the files you downloaded, and needs no network:
+
+```bash
+python3 onedroid-witness/claim_witness/verify.py --bundle bundle
 ```
 
 On the record from step 1 (run on 11 December 2026) it printed, among others:
@@ -255,15 +260,28 @@ On the record from step 1 (run on 11 December 2026) it printed, among others:
 PASS signature: by witness:onedroid:20261204-1
 PASS record-id: f75b8a2258bc4af10ad5b5115a8532c454be1a2ef8e3a8719bd107356a7c3967
 PASS seal: leaf 15 of batch 4c6e6c7cae341d84... (size 32) gives its root; header signed by witness:onedroid:20261204-1; notary over matches; anchored on base, lab-qbft at 2026-12-11T11:16:28Z
-PASS seal-chain: base tx 0xb36532ca75ff34355a628ca0c330eee97d87589a530915baa0e4f15a6e3e81c5 in block 68987063, ...
+SKIP seal-chain: the anchor transaction itself was not read: give --rpc CHAIN=URL ...
 PASS key-validity: witness:onedroid:20261204-1 valid at 2026-12-11T10:56:24Z, anchored at 2026-12-11T11:16:28Z before any revocation
 SKIP method-rerun: evidence bytes not given for 21b6c1a4c09c
 RESULT: PASS
 ```
 
+To also read the anchor transaction on Base, the public chain, add a public Base node's address. This reads the
+chain, so it needs a network connection:
+
+```bash
+python3 onedroid-witness/claim_witness/verify.py --bundle bundle --rpc base=https://mainnet.base.org
+```
+
+The seal-chain line then reads:
+
+```
+PASS seal-chain: base tx 0xb36532ca75ff34355a628ca0c330eee97d87589a530915baa0e4f15a6e3e81c5 in block 68987063, ...
+```
+
 - `PASS signature` and `PASS record-id`: the record is exactly what the witness signed.
-- `PASS seal` and `PASS seal-chain`: its fingerprint is in a batch whose hash is on Base, so its time can be read
-  from the chain.
+- `PASS seal`: its fingerprint is in a batch the witness signed and anchored. With `--rpc`, `PASS seal-chain`
+  shows that batch's hash on Base, so the record's time can be read from the public chain.
 - `SKIP method-rerun`: you did not give the evidence files, so the method was not run again. Give them with
   `--evidence <file>` to re-run it.
 - A record less than about an hour old shows `SKIP seal: pending`: its batch is not anchored yet.

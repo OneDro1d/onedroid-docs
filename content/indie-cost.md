@@ -6,7 +6,7 @@ section: Indie
 order: 48
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/4ba5741/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.22, text at commit `4ba5741`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/acb2ed3/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.22, text at commit `acb2ed3`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 3. Token burn and cost
 
@@ -36,7 +36,7 @@ Source: `internal/valorline/valorline.go:38` (`String`, the line format), `:63` 
 `internal/transcript/scan.go:37` (`Scan`), hooks in `internal/hook`.
 Tests: `internal/cli/scenario_test.go` (`TestScenarioAmend` `:79`, `TestScenarioOptInCommitWritesNothing` `:423`,
 `TestScenarioTicketFromFirstPromptAndExtraPattern` `:519`). How a commit is counted:
-[COST-LINES.md](https://github.com/OneDro1d/onedroid-indie/blob/4ba5741/docs/COST-LINES.md).
+[COST-LINES.md](https://github.com/OneDro1d/onedroid-indie/blob/acb2ed3/docs/COST-LINES.md).
 
 **Limit:** opting in shows spend per author in `git log` to anyone who can read the repository.
 
@@ -121,7 +121,7 @@ commit                                     in          out     cache read    cac
 `onedroid report` with no `--by` is unchanged (C2). A recorded session whose transcript is gone is
 named, not counted; a model missing from the price list is named and its rows are marked `+unpriced`.
 
-Source: flag `internal/cli/main.go:897`, grouping `internal/report/breakdown.go`.
+Source: flag `internal/cli/main.go:898`, grouping `internal/report/breakdown.go`.
 Tests: `TestReportByCommit` (`internal/cli/reportby_test.go:60`), `TestReportByRepoWithSeveralRepos` (`:79`),
 `TestReportByDayAndSessionFromTranscripts` (`:104`), `TestReportByCSVAndJSON` (`:123`), `TestReportByRefusals` (`:157`).
 

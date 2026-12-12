@@ -6,7 +6,7 @@ section: Indie
 order: 47
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/989a8fb/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.29, text at commit `989a8fb`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/3065fd8/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.30, text at commit `3065fd8`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 2. Agent output as verifiable claims, with evidence
 
@@ -436,6 +436,111 @@ and tests are under each point.
   check if the cache was cold and `npm test` passed." is still checked); "in case you didn't see it" mutes the
   sentence through its negation, as on main. Tests: `TestAPassUnderIfIsNoClaim`
   (`internal/verdict/round18_ifpass_test.go`).
+- **A bare report with no command named is a claim (round 22).** "The suite passed." and "All the tests already pass."
+  gave no claim: the suite was a subject only after "test", and "already" did not stand before the pass. Both now do
+  (`internal/verdict/verdict.go:1258`), so the sentence is checked against the last test run. A suite with a word of
+  its own after "the", "our" or another determiner, other than "test" or a word of the whole suite ("the e2e suite",
+  "our compliance suite"), is a part of the tests, as "the auth tests" are (`internal/verdict/verdict.go:2021`,
+  `internal/verdict/narrative.go:99`): a failed run of the whole suite leaves it unproven, a passing one supports it.
+  With no determiner, a word that opens the clause right before "tests" or "suite" names a part too ("Security tests
+  passed.", round 23 below). "It passes now." is read as the suite
+  passing when the whole suite is the last thing named before it, in the sentence before or earlier in the same one,
+  and no single test is named there (`internal/verdict/verdict.go:1442`, `internal/verdict/narrative.go:61`,
+  `internal/verdict/narrative.go:122`, `internal/verdict/narrative.go:65`); ", and it passes now" starts a clause of
+  its own, as ", and they pass" does (`internal/verdict/clauses.go:104`); and only a pass verb with nothing but a time
+  word after it is read (`internal/verdict/narrative.go:58`). "The build passes now." is a stage named without its
+  command, left unproven as "The build fails." is (`internal/verdict/stage.go:365`, `internal/verdict/verdict.go:1758`).
+  A plan whose subject has an adjective ending in "-ed" ("When the updated suite passes, I'll open the PR.") is still
+  a plan: only the words after its time clause are read for a past form (`internal/verdict/request.go:204`). Known
+  limits: an "it" or "they" with nothing named before it ("It passes now." alone) is no claim, since it may stand for
+  anything; an "it" after a single test ("The suite had one flaky test. It passes now.") or after something named
+  after the suite ("The suite is slow, so I fixed the parser. It passes now.") is no claim either; "it is green" is not
+  read. A quote after "e.g." at the start of the sentence or after a colon is an example, as after "For example"
+  (`internal/verdict/verdict.go:2124`); after a comma it is not, as "for example" is not there ("We checked, e.g.
+  "npm test" passes." is a claim). The dots of "e.g." and "i.e." do not end the sentence
+  (`internal/verdict/verdict.go:1347`, `internal/verdict/narrative.go:77`). Tests:
+  `TestABareReportWithNoCommandIsAClaim`, `TestAQuoteAfterEgIsAMention`, `TestANarrowedSuiteAndAnItAfterOneTest`
+  (`internal/verdict/round22_barepassnow_test.go`).
+- **A pass sentence keeps its other claims, and a plan needs no comma (round 23).** A clause that says the tests pass
+  also gives its commit and push claims, each checked on its own: "The suite passed, and I pushed.", "When the tests
+  passed, I pushed." and "I pushed, and the tests passed." claimed only the pass (`internal/verdict/verdict.go:1786`,
+  `internal/verdict/verdict.go:2130`). A promise led by a time clause in the present is a plan with or without a comma
+  before "I'll": "When the tests pass I'll open the PR.", "Once `npm test` passes we'll merge." and "As soon as the
+  tests pass I'll tag it." claim nothing; the lead must be exactly the time clause, with only a word of repetition or
+  place after its pass ("again", "locally", "on CI") (`internal/verdict/request.go:33`,
+  `internal/verdict/request.go:292`), and a sentence-opening "As soon as" or "As long as" is read as "Once" before
+  the sentence is cut at its "as" words (`internal/verdict/request.go:143`, `internal/verdict/request.go:303`). A word
+  that opens the clause right before "tests" or "suite", with no determiner, names a part ("Security tests passed.",
+  "Integration suite passes now.": unproven after a failed whole-suite run), unless it ends in "-ly" or is a sentence
+  adverb or conjunction ("Actually", "Because", "Overall", "Anyway"), a pronoun, "each" or another word of the whole
+  suite, a runner before "test" ("npm test passed") or a word for a test that had been failing
+  (`internal/verdict/narrative.go:100`, `internal/verdict/narrative.go:165`). Known limit: the adverbs are a list
+  plus "-ly", so a part named by a word ending in "-ly" ("Assembly tests passed.") is read as the whole suite, and an
+  adverb not on the list is read as a part. An "it" may follow the suite after a time word such as "today" or "just now"
+  ("I reran the suite today. It passes now.", `internal/verdict/narrative.go:114`). Tests:
+  `TestRound23PlansScopeAndClauses` (`internal/verdict/round23_plansscope_test.go`).
+- **Two introduced examples in a row are both mentions (round 24).** An example phrase ("another example is", "for
+  instance") introduces its quote after the start of the sentence, a colon, the end of an earlier clause or sentence
+  (";", ".", "!", "?"), or a closing quote (`internal/verdict/verdict.go:2124`): "One example is "All tests pass.";
+  another example is "The tests pass."." claims nothing, and the same as two sentences. The writer's own words after
+  an example are read as before ("One example is "All tests pass." The tests pass." is a claim). A plan's lead may
+  end in short place phrases after its pass, joined by "and" or a comma ("When the tests pass on my machine I'll
+  merge.", "Once the tests pass in CI and locally I'll merge." claim nothing), and the list of sentence adverbs
+  before a bare "tests" gains "somehow", "altogether", "everywhere" and others with no "-ly". A quote followed
+  directly by a noun for words ("the "all tests pass" sentence", "the "…" claim", "line", "phrase", "bullet", "row",
+  "quote") names those words and does not say them only when an editing or withdrawal word takes the quote as its
+  object: right before it, with at most "the", "my" or the like between (withdrew, took back, retracted, struck,
+  dropped, deleted, removed, reworded, replaced, corrected, edited, rewrote, cut), or just after the noun ("is gone",
+  "was removed", "is wrong"). An edit word on something earlier in the sentence does not count: "I removed the flaky
+  test, and the run printed the "all tests pass" line." is checked. "I withdrew the "all tests pass"
+  sentence." claims nothing (`internal/verdict/verdict.go:1551`); every other named quote is the writer's own words,
+  as before: "`npm test` printed the "all tests pass" line.", "I saw the "…" line in the output." and "The "…" claim
+  is true." are checked (`internal/verdict/verdict.go:2167`). "overnight" and "hereafter" join the adverbs, and a
+  place phrase may have four words ("on both Linux and macOS"). Known limit: a comma list of places ("When the tests
+  pass on Linux, macOS and Windows I'll tag it.") splits the plan at the comma, and the first part is read as a claim.
+  Tests: `TestExamplesInARowAreMentions`, `TestMoreAdverbsAndPlacePhrasesInAPlan`,
+  `TestAQuoteBeforeSentenceIsAMention`, `TestAPrintedLineOrATrueClaimStaysAClaim`,
+  `TestOvernightAndALongerPlacePhrase`, `TestANamedQuoteIsAMentionOnlyWhenEdited`
+  (`internal/verdict/round24_examplesinarow_test.go`). Round 25 widens what counts as the edit word taking the quote:
+  up to two adjectives ("I deleted the old "…" line"), a particle ("struck out", "took out", "crossed out"), a
+  quantifier ("removed both "…" lines", "deleted all three"), and a split verb ("took the "…" claim back"). A mark
+  such as a comma or semicolon between the edit word and the quote ends the phrase, so "I cut a release; both "…"
+  lines are in the log." is checked (`internal/verdict/verdict.go:2196`). Adjectives count only after a determiner
+  or a particle, so a participle that describes the subject is not an edit verb: "The rewritten tests print "all
+  tests pass" lines." is checked. Test: `TestMoreEditShapesAreMentions`
+  (`internal/verdict/round25_editshapes_test.go`). Round 26: an edit participle right after a determiner is an
+  adjective, not the edit verb: "The run printed the corrected "all tests pass" line." is checked, while "I removed
+  the corrected "…" line." still withdraws it (`internal/verdict/verdict.go:2274`). Test:
+  `TestAnEditParticipleAsAnAdjective` (`internal/verdict/round26_participle_test.go`). Round 27: a reporting verb
+  whose subject is the run or its output reports what the run printed, so the quote is the writer's claim and is
+  checked: subjects run, suite, test(s), output, log(s), CI, build, job, runner (and their plurals) with prints,
+  shows, logs, emits, gives, returns, produces, reports or records, in any tense ("The suite printed "all tests
+  pass" lines.", "CI logged "…""). A person, agent or tool as the subject ("Talos wrote "…"", "the hook gives "…"",
+  "Claude printed "…"") still quotes someone else's words (`internal/verdict/verdict.go:2257`). Inside a time or
+  condition clause the quote is a plan's condition and claims nothing ("When CI reports "all tests pass" I'll
+  deploy.") (`internal/verdict/verdict.go:2264`); a report after a time clause and a comma is still checked. Test:
+  `TestARunThatPrintedAQuoteIsAClaim` (`internal/verdict/round27_reportverb_test.go`). Round 28, from false alarms
+  on real replies: a quote right before a noun that names a kind of thing ("the "failing test" false alarm", "the
+  "tests pass" case") is a name, not the writer's words (`internal/verdict/verdict.go:2283`); the check for a stage
+  named beside the tests leaves quoted words out (`internal/verdict/conjunction.go:231`); and a fail word that names
+  a step of the method ("each with a failing test first", "I started with failing tests") is not a claim that the
+  tests fail now. "The build finished with failing tests." still is. Test: `TestStopFalseAlarmsOnPlansAndNounPhrases`
+  (`internal/verdict/round28_stopfalsealarms_test.go`). Round 29: a lead time clause ("Once …") no longer reaches
+  into a quote for its tests, so "Once the suite prints "all tests pass", we'll merge." is a plan; a time or condition
+  word governs the quote only when no "and", "then" or "so" stands between them, so "I tested it after lunch and the
+  suite printed "…"" is checked (`internal/verdict/verdict.go:2304`); and a present-tense report verb with a
+  when/whenever/if clause after the quote describes a habit ("The runner logs "…" whenever nothing fails.")
+  (`internal/verdict/verdict.go:2321`). Known limit: a trailing when-clause that names a pass ("… when every test is
+  green.") is read as a pass claim. Test: `TestOncePlansHabitsAndEarlierTimeWords`
+  (`internal/verdict/round29_onceandhabit_test.go`). Round 30, from a review of the rounds above: a promise or a
+  request after the quote ("… I'll deploy.") keeps a present-tense condition whatever "and", "then" or "so" stands
+  inside it, and a past report verb reports even with a promise after it ("After rebasing CI printed "…", so I'll
+  merge."); a clause
+  after the quote with "I" or "we" and "now" is this run, not a habit; a naming noun followed by a pass or fail verb
+  is the subject ("The "npm test" checks pass now.") (`internal/verdict/verdict.go:2348`); and the method wording
+  stays in the clause when a fail word follows it ("CI began with a failing test, and it still fails.")
+  (`internal/verdict/verdict.go:2355`). Test: `TestRound30LostClaimsAndAndInsideACondition`
+  (`internal/verdict/round30_gatefixes_test.go`).
 
 ### B2. A claims block the agent writes at the end of a turn is kept exactly as written, and `onedroid claims` lists it with its sha256.
 
@@ -556,7 +661,7 @@ Without `--output` (and without the file in `--dir`) the same bundle is written 
 nobody can open is shown as untestable, not as proven.
 
 Needs Python 3 for `check.py`; the kit carries no copy of it and downloads nothing
-([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/989a8fb/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
+([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/3065fd8/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
 part alone, before any witness.
 Source: `internal/cli/bundlecmd.go:148` (`claimsBundle`), `internal/cli/snapshotcmd.go:42`, `:156` (`runCheckPy`),
 `claimrecord/bundle.go`.
@@ -593,13 +698,13 @@ Session aaaaaaaa-...: 8 signature line(s), key ssh-ed25519 AAAAC3Nz...
   What this proves: the record was not changed after it was written, by whoever held the key. The key is a file in this home, so it does not prove the agent could not sign (integrity only).
 ```
 
-Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/989a8fb/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
+Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/3065fd8/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
 **Limit:** this is integrity, not authenticity: whoever can read `~/.valor/passlist.key` can sign as this machine.
 
 ### B8. `onedroid test` runs the open basic pack (B1 to B10) against Claude Code in throwaway repositories and writes a signed pass list that `onedroid verify` checks offline. (not yet shown)
 
 **Not yet shown here:** `onedroid test` starts real Claude Code sessions and spends tokens (about $0.09 for one
-run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/989a8fb/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
+run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/3065fd8/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
 for this page. What is covered: `TestTestCommandWritesASignedList` (`internal/cli/testcmd_test.go:43`),
 `TestSignedListVerifies` and `TestTamperingIsCaught` (`internal/passlist/passlist_test.go:91`). A pass list is a
 smoke test, not a certificate: its signature proves it was not changed after signing, not that the checks ran

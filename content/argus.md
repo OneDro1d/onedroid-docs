@@ -102,7 +102,14 @@ was unmodified ([Ledger and certificates](/argus-ledger#what-the-chain-does-not-
 
 ## What changed recently
 
-These pages describe Argus v0.3.79. Each note below links to the section that has the detail.
+These pages describe Argus v0.3.80. Each note below links to the section that has the detail.
+
+- **What each step requested** (v0.3.80):
+  - Each chain step in the author's report now says what it asked for (`request`): for an `http` step the method, the
+    url as sent with secret-looking values hidden, how a credential was sent (`auth`, never its value) and the header
+    names. Author-only. See
+    [What each step requested](/argus-tester-guide#what-each-step-requested-v0380-or-later).
+  - An `http` answer over the 1 MiB read limit with a body claim now says so, instead of "SUT unreachable".
 
 - **What the API answered, on a passed check** (v0.3.79):
   - A passed chain `http` step now carries the first 2 KB of the answer (`body_excerpt`) and, for each body

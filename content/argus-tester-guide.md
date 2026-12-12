@@ -1651,7 +1651,24 @@ application answered, so someone who reviews the result can quote it.
 - **Author-only.** `author_get_report` has both fields. `author_get_report_limited`, the product view and a builder
   have neither. A comparison run writes neither: it records the answers as digests.
 - **A large download.** A step reads at most 1 MiB of a response. A body claim on a longer answer cannot be checked,
-  and the step ends `error`. Assert `status=` (and `elapsed`) only on a large download.
+  and the step ends `error`. From v0.3.80 its error says the body is over the limit (before, it read "SUT
+  unreachable"). Assert `status=` (and `elapsed`) only on a large download.
+
+### What each step requested (v0.3.80 or later)
+
+From v0.3.80 the author's report also says what each chain step asked for. A reviewer can then tie a claim, such as
+"GET …/price answers 200 without an API key", to the step that checked it, using the report alone.
+
+- **`request` on an `http` step:** `method`; `url` as sent, after `${…}` expansion; `auth`; `header_names`.
+- **`auth`** says how a credential was sent: `none`, `bearer`, `basic`, `header:<name>` or `query:<name>`. It never
+  holds the credential itself.
+- **On other steps:** an `mcp` step has `method` `tools/call` and `target`, the tool name. A `db` step has `method`
+  `query` and `target` `postgres://host:port/database`, with no user, password or query.
+- **Redacted first.** In `url` the `user:pass@` part is dropped. The value of a query parameter whose name looks
+  secret (token, key, sig, password, session and the like) becomes `[REDACTED:secret-name]`. Every value the run
+  saved goes back to its `${saved.<var>}` placeholder. Header values are never recorded, only their names.
+- **Author-only.** `author_get_report` has it. `author_get_report_limited`, the product view and a builder do not:
+  the request is the check itself.
 
 ## Monitor schedules
 

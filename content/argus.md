@@ -102,7 +102,12 @@ was unmodified ([Ledger and certificates](/argus-ledger#what-the-chain-does-not-
 
 ## What changed recently
 
-These pages describe Argus v0.3.80. Each note below links to the section that has the detail.
+These pages describe Argus v0.3.81. Each note below links to the section that has the detail.
+
+- **The requested url keeps its path** (v0.3.81):
+  - `request.url` shows the whole address: a long hex id in the path no longer cuts it to the host, and token-shaped
+    path segments stay hidden. `auth` also recognises more key names, such as `Ocp-Apim-Subscription-Key`. See
+    [What each step requested](/argus-tester-guide#what-each-step-requested-v0380-or-later).
 
 - **What each step requested** (v0.3.80):
   - Each chain step in the author's report now says what it asked for (`request`): for an `http` step the method, the

@@ -1667,6 +1667,17 @@ From v0.3.80 the author's report also says what each chain step asked for. A rev
 - **Redacted first.** In `url` the `user:pass@` part is dropped. The value of a query parameter whose name looks
   secret (token, key, sig, password, session and the like) becomes `[REDACTED:secret-name]`. Every value the run
   saved goes back to its `${saved.<var>}` placeholder. Header values are never recorded, only their names.
+- **The url keeps its path (v0.3.81 or later).** Scheme, host and path show as sent, redacted piece by piece:
+  - a path segment or query value that is only hex, 32 characters or more, in one case (a record id, a sha256, a
+    git commit) shows as it is;
+  - a token-shaped path segment (a webhook token, a bot token, a sign-in link token) reads `[redacted]`;
+  - a credential the scenario declares is replaced wherever it appears. A key written as 32+ hex characters in a
+    path shows unless it is declared, so declare such keys.
+
+  In v0.3.80 a long hex id in the path cut the url to the host.
+- **More key names (v0.3.81 or later).** `auth` counts any header or query name containing `key` (for example
+  `Ocp-Apim-Subscription-Key`), and `pwd`, `jwt`, `sid`, `session`, `cookie` and the like. Standard names that never
+  carry a credential, such as `Idempotency-Key`, are left out. Those names' query values are hidden in `url` too.
 - **Author-only.** `author_get_report` has it. `author_get_report_limited`, the product view and a builder do not:
   the request is the check itself.
 

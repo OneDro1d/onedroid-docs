@@ -35,7 +35,8 @@ both later:
 1. **Database** — *OneDroid Managed*, or *Bring Your Own DB* (see [Database](#database)).
 2. **Embedding provider** — the model that makes semantic search work. The API key is optional:
    *Skip &amp; Finish* leaves it unset, and a library without its own credential still gets
-   semantic search from the platform's managed embedding.
+   semantic search from the platform's managed embedding, OpenAI's `text-embedding-3-small`
+   (see [Embedding and credentials](#embedding-and-credentials)).
 
 ![Welcome to Engram: step 1 of 2, choosing OneDroid Managed or Bring Your Own DB](/img/engram-web-app/onboarding.png)
 
@@ -226,6 +227,12 @@ rarely know someone's user ID.
 
 You do not have to configure anything for semantic search to work. These two pages are for
 using **your own** embedding provider.
+
+**Without a credential of your own**, a library uses the platform's managed embedding: OpenAI's
+`text-embedding-3-small` model (1536 dimensions), called with OneDroid's API key. To embed it,
+the text of each chunk, and each search query, is sent to OpenAI; the vectors come back and are
+stored in Engram. **With a credential**, the library's chunks and queries go to the provider and
+model you choose instead, on your key.
 
 **Credentials** stores API keys, once, for reuse by any of your libraries. Providers: OpenAI,
 Google AI, OpenRouter, or *Custom / Local (Ollama)* with your own base URL. **Test Connection**

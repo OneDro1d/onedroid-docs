@@ -6,7 +6,7 @@ section: Indie
 order: 47
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/3065fd8/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.30, text at commit `3065fd8`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/e3a5ab9/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.31, text at commit `e3a5ab9`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 2. Agent output as verifiable claims, with evidence
 
@@ -540,7 +540,20 @@ and tests are under each point.
   is the subject ("The "npm test" checks pass now.") (`internal/verdict/verdict.go:2348`); and the method wording
   stays in the clause when a fail word follows it ("CI began with a failing test, and it still fails.")
   (`internal/verdict/verdict.go:2355`). Test: `TestRound30LostClaimsAndAndInsideACondition`
-  (`internal/verdict/round30_gatefixes_test.go`).
+  (`internal/verdict/round30_gatefixes_test.go`). Round 32: a plain present-tense promise after the quote ("…, we
+  tag it.") keeps the condition too (`internal/verdict/verdict.go:2392`); a clause that opens with someone else
+  reporting is that party's claim, not the writer's, when its subject is a reviewer, agent or person word, or the
+  clause names that party's own run ("trilix reports 3 failing tests in its holdout", "The reviewer says two tests
+  fail"); only that clause is dropped, so "…, but all tests pass here." is still checked, and a run tool as the
+  subject ("Vitest reports 3 failing tests.", "Gradle says all tests pass.") is the writer's own run, and so is the run
+  itself ("CI reports all tests pass on its side.")
+  (`internal/verdict/verdict.go:2419`); a test named by its function and followed by a verb, in a clause that says it
+  fails ("TestParse is still failing.", quoted or not), is the test that fails, while a named test's pass is left
+  unread, since a run where another test failed does not disprove it (`internal/verdict/verdict.go:2442`); and the
+  method wording keeps a later fail word only when that word has a subject of its own ("it still fails", "it is still
+  failing"), so "I started with a failing test, saw it fail, then made it pass." claims no failure (it is read as a
+  mixed outcome, unproven). Test: `TestRound32PresentPromisesMethodWordsRelaysAndNamedTests`
+  (`internal/verdict/round32_followups_test.go`).
 
 ### B2. A claims block the agent writes at the end of a turn is kept exactly as written, and `onedroid claims` lists it with its sha256.
 
@@ -661,7 +674,7 @@ Without `--output` (and without the file in `--dir`) the same bundle is written 
 nobody can open is shown as untestable, not as proven.
 
 Needs Python 3 for `check.py`; the kit carries no copy of it and downloads nothing
-([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/3065fd8/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
+([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/e3a5ab9/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
 part alone, before any witness.
 Source: `internal/cli/bundlecmd.go:148` (`claimsBundle`), `internal/cli/snapshotcmd.go:42`, `:156` (`runCheckPy`),
 `claimrecord/bundle.go`.
@@ -698,13 +711,13 @@ Session aaaaaaaa-...: 8 signature line(s), key ssh-ed25519 AAAAC3Nz...
   What this proves: the record was not changed after it was written, by whoever held the key. The key is a file in this home, so it does not prove the agent could not sign (integrity only).
 ```
 
-Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/3065fd8/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
+Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/e3a5ab9/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
 **Limit:** this is integrity, not authenticity: whoever can read `~/.valor/passlist.key` can sign as this machine.
 
 ### B8. `onedroid test` runs the open basic pack (B1 to B10) against Claude Code in throwaway repositories and writes a signed pass list that `onedroid verify` checks offline. (not yet shown)
 
 **Not yet shown here:** `onedroid test` starts real Claude Code sessions and spends tokens (about $0.09 for one
-run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/3065fd8/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
+run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/e3a5ab9/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
 for this page. What is covered: `TestTestCommandWritesASignedList` (`internal/cli/testcmd_test.go:43`),
 `TestSignedListVerifies` and `TestTamperingIsCaught` (`internal/passlist/passlist_test.go:91`). A pass list is a
 smoke test, not a certificate: its signature proves it was not changed after signing, not that the checks ran

@@ -2,7 +2,7 @@
 title: Argus — automated end-to-end testing for AI-written code
 nav: What Argus is
 description: Automated end-to-end tests for AI-written code, run against your deployed system from a process next to it. A separate tester writes the checks, and the builder's credential cannot read them.
-section: Argus
+section: OneDroid Argus
 order: 10
 ---
 

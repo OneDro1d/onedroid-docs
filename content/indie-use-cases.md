@@ -2,7 +2,7 @@
 title: What you can do with OneDroid Indie
 nav: What you can do
 description: Problems people have with AI agents, and the exact steps to solve each one with OneDroid Indie, by role.
-section: Indie
+section: OneDroid Indie
 order: 45.2
 ---
 

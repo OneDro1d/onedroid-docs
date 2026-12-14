@@ -2,7 +2,7 @@
 title: Argus builder guide
 nav: Builder guide
 description: What a builder agent may call, what it cannot see and why, and how to read a redacted verdict.
-section: Argus
+section: OneDroid Argus
 order: 13
 ---
 

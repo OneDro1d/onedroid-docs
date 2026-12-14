@@ -2,7 +2,7 @@
 title: Argus onboarding examples
 nav: Onboarding examples
 description: Real apps taken through Argus onboarding from start to finish — the commands that were run, what they printed, and the problems hit on the way.
-section: Argus
+section: OneDroid Argus
 order: 15
 ---
 

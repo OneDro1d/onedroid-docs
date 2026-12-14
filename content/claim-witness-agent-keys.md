@@ -2,7 +2,7 @@
 title: Claim witness agent keys — which agent made a record
 nav: Agent keys
 description: Optional Ed25519 keys that let an agent sign what it sends, so each record and action names the agent, not just the account. How to make one, add it, sign, revoke and verify.
-section: Claim witness
+section: OneDroid Evidence (claim witness)
 order: 44.7
 ---
 

@@ -2,7 +2,7 @@
 title: What you can do with the claim witness
 nav: What you can do
 description: Problem and solution case studies by role, each with the exact steps to get a signed, checkable answer to "is this claim backed by its evidence?".
-section: Claim witness
+section: OneDroid Evidence (claim witness)
 order: 44.1
 ---
 

@@ -2,7 +2,7 @@
 title: Claim witness daily use — checks, records, sharing and verifying
 nav: Daily use
 description: Which check to run for which claim, copy-paste examples with the answers they give, keeping and sharing records, verifying offline, and what each refusal means.
-section: Claim witness
+section: OneDroid Evidence (claim witness)
 order: 44.6
 ---
 

@@ -2,7 +2,7 @@
 title: Argus Ledger — test results anyone can verify
 nav: Ledger and certificates
 description: How Argus anchors a certification on a blockchain — the tests sealed before the run, the verdict after it — and how people, AI agents and third parties use and check it.
-section: Argus
+section: OneDroid Argus
 order: 14
 ---
 

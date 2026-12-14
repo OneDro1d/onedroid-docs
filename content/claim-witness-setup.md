@@ -2,7 +2,7 @@
 title: Claim witness setup — account, credits, key, and your agent
 nav: Set up
 description: Step by step from no account to your agent's first signed check, over MCP (Claude Code or any MCP client) or plain HTTP.
-section: Claim witness
+section: OneDroid Evidence (claim witness)
 order: 44.3
 ---
 

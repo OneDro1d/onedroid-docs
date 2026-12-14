@@ -2,7 +2,7 @@
 title: OneDroid Evidence walkthrough — audit a public page, get signed records, check one yourself
 nav: Walkthrough
 description: Step by step, from no account to a checked web page with public, signed records that anyone can verify on their own computer. Every command and what it prints. About 45 minutes, most of it waiting.
-section: Claim witness
+section: OneDroid Evidence (claim witness)
 order: 44.2
 ---
 

@@ -2,7 +2,7 @@
 title: "Example: Documenso (local Docker Compose)"
 nav: "Example: Documenso"
 description: Documenso v2.19.0 onboarded to Argus on local Docker Compose and registered with a control plane — the patch, the config, four scenarios, planted failures and every problem hit.
-section: Argus
+section: OneDroid Argus
 order: 16
 ---
 

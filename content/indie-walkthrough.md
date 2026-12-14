@@ -2,7 +2,7 @@
 title: OneDroid Indie live walkthrough
 nav: Live walkthrough
 description: Show OneDroid Indie in a real Claude Code session, scene by scene with the exact commands and prompts: an over-claim caught, a leaked key refused, the cost of a commit, the signed record.
-section: Indie
+section: OneDroid Indie
 order: 45.3
 ---
 

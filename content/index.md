@@ -119,7 +119,7 @@ Source and releases: [github.com/OneDro1d/onedroid-indie](https://github.com/One
 [Token cost](/indie-cost) · [Credentials](/indie-credentials) · [Privacy](/indie-privacy) ·
 [Known limits](/indie-limits)
 
-## Claim witness — check an agent's claim against its evidence, and get a signed record
+## OneDroid Evidence (claim witness) — check an agent's claim against its evidence, and get a signed record
 
 The claim witness takes one claim and its evidence, runs a fixed method, and answers a signed,
 sealed record that anyone can check offline. Agents call it over MCP or a REST API with an API key

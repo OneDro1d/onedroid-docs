@@ -2,7 +2,7 @@
 title: Argus quickstart
 nav: Quickstart
 description: The two kinds of token, and the one command that proves your setup before you trust anything else.
-section: Argus
+section: OneDroid Argus
 order: 11
 ---
 

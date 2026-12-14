@@ -2,7 +2,7 @@
 title: Claim witness — a signed answer to "is this claim backed by this evidence?"
 nav: What the claim witness is
 description: Your agent sends one claim and its evidence; the claim witness runs a fixed check and returns a signed record, SUPPORTED, NOT_SUPPORTED or CANNOT_WITNESS, that anyone can verify offline.
-section: Claim witness
+section: OneDroid Evidence (claim witness)
 order: 44
 ---
 

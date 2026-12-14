@@ -2,7 +2,7 @@
 title: Argus — comparing systems
 nav: Comparing systems
 description: Run one sealed set of checks against several systems, for example an old system and its rewrite, and read check by check whether they gave the same output.
-section: Argus
+section: OneDroid Argus
 order: 12.5
 ---
 

@@ -2,7 +2,7 @@
 title: Argus on GitHub — a check on every successful deployment
 nav: GitHub app
 description: Install the Argus GitHub app, link a repository and an environment, and every successful deployment runs your Argus checks and puts the verdict on the commit. What it needs, what it shows, and the silent mismatch to avoid.
-section: Argus
+section: OneDroid Argus
 order: 10.8
 ---
 

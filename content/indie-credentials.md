@@ -2,7 +2,7 @@
 title: Indie credentials monitor: keys, alerts, block and pause
 nav: Credentials
 description: How onedroid refuses your registered keys, alerts on other credentials, blocks them on request and pauses a session.
-section: Indie
+section: OneDroid Indie
 order: 48.5
 ---
 

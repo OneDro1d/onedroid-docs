@@ -162,7 +162,7 @@ The response tells you what happened:
 `embedded_count` equal to `chunk_count` means every chunk is searchable by meaning. It is
 searchable straight away — no provider to configure first. Our test library had no embedding
 credential of its own and still returned meaning-based matches, because libraries without one use
-the platform's managed embedding. To use your own provider, see
+the platform's managed embedding, OpenAI's `text-embedding-3-small`. To use your own provider, see
 [Embedding and credentials](/engram-web-app#embedding-and-credentials).
 
 > **Content sent through a tool call travels through your model provider.** For sensitive

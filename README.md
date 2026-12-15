@@ -38,6 +38,7 @@ every sentence — the repo. The site is a build artefact.
 ```
 content/*.md     the docs. frontmatter: title, description, nav, section, order
 build.mjs        markdown -> dist/. one dependency (marked)
+favicon.svg      the OneDroid favicon, a byte copy of onedroid-landing/favicon.svg; build.mjs ships it to dist/
 middleware.js    serves the markdown source to AI agents at the canonical URL
 vercel.json      build config and content-type headers
 ```

@@ -2,7 +2,7 @@
 title: Indie privacy: what stays on your machine
 nav: Privacy
 description: What onedroid keeps, where, who can read it and what can leave the machine, each claim with its check.
-section: Indie
+section: OneDroid Indie
 order: 49
 ---
 

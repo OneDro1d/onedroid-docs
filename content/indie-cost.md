@@ -2,7 +2,7 @@
 title: Indie token cost: per commit, repo, day and session
 nav: Token cost
 description: How onedroid writes AI token cost into commit messages and reports it per commit, repo, day and session at list price, each claim with its check.
-section: Indie
+section: OneDroid Indie
 order: 48
 ---
 

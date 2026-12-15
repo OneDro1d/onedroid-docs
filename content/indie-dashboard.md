@@ -2,7 +2,7 @@
 title: Indie dashboard: sessions and tests on a local page
 nav: Dashboard
 description: What onedroid ui shows (sessions, alerts, costs and tests), what it refuses, each claim with its check.
-section: Indie
+section: OneDroid Indie
 order: 46
 ---
 

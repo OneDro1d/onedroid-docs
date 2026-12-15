@@ -2,7 +2,7 @@
 title: Indie claims: agent output as verifiable evidence
 nav: Agent claims
 description: How onedroid turns what an agent said into claims a person decides on, and a bundle that check.py verifies offline.
-section: Indie
+section: OneDroid Indie
 order: 47
 ---
 

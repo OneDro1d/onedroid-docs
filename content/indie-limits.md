@@ -2,7 +2,7 @@
 title: Indie known limits
 nav: Known limits
 description: What onedroid does not do, and every claim that is not yet shown.
-section: Indie
+section: OneDroid Indie
 order: 49.5
 ---
 

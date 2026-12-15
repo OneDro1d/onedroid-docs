@@ -2,7 +2,7 @@
 title: OneDroid Indie: what it does, and how to check
 nav: What Indie is
 description: The free local recorder and checker for Claude Code sessions, as claims you can verify: each with the command to run, the output that proves it, and the source that implements it.
-section: Indie
+section: OneDroid Indie
 order: 45
 ---
 

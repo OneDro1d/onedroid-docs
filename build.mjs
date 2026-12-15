@@ -206,6 +206,7 @@ function page(p) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(p.meta.title)} — OneDroid Docs</title>
 <meta name="description" content="${esc(p.meta.description)}">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="canonical" href="${canonical}">
 <link rel="alternate" type="text/markdown" href="${mdHref}">
 <meta property="og:title" content="${esc(p.meta.title)} — OneDroid Docs">
@@ -242,6 +243,9 @@ for (const p of pages) {
 }
 
 for (const f of images) files.set(relative(CONTENT, f).replace(/\\/g, "/"), readFileSync(f));
+
+// The OneDroid favicon: the same bytes as https://onedroid.ai/favicon.svg (onedroid-landing/favicon.svg), kept at the repo root.
+files.set("favicon.svg", readFileSync(join(ROOT, "favicon.svg")));
 
 files.set(
   "llms.txt",

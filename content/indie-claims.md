@@ -6,7 +6,7 @@ section: OneDroid Indie
 order: 47
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/e3a5ab9/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.31, text at commit `e3a5ab9`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/61ce7bf/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.32, text at commit `61ce7bf`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 2. Agent output as verifiable claims, with evidence
 
@@ -20,8 +20,8 @@ folded, so the reply stays prose. Indie keeps the rows as the recorded Write put
 received them, so its "NOT received" and the record never differ, and a submit that failed (PostToolUseFailure) or
 that auto mode denied (PermissionDenied) hands over nothing, even to a later command. (A refusal Claude Code tells no
 hook about, a "No" in the permission dialog, a deny rule or another hook's block, cannot be told from a call still
-waiting: a later command of the same turn can still complete it, with the rows the Write put there; the turn's end
-drops it.) "NOT received" says why: no Write of the session made the file, the file changed
+waiting while the turn runs: a later command of the same turn can still complete it, with the rows the Write put there;
+the turn's end drops it, and writes the refusal into the record, read from Claude Code's transcript after the fact: D4.) "NOT received" says why: no Write of the session made the file, the file changed
 after the Write, onedroid cannot write its store, or its claims folder (claims/ in the store) is not a real folder of
 the store. The submit command reads only a regular file (not a link),
 and a received file is removed, rows with problems or not; on "NOT received" the file stays. Nothing of the claims calls is kept once the turn ends
@@ -674,7 +674,7 @@ Without `--output` (and without the file in `--dir`) the same bundle is written 
 nobody can open is shown as untestable, not as proven.
 
 Needs Python 3 for `check.py`; the kit carries no copy of it and downloads nothing
-([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/e3a5ab9/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
+([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/61ce7bf/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
 part alone, before any witness.
 Source: `internal/cli/bundlecmd.go:148` (`claimsBundle`), `internal/cli/snapshotcmd.go:42`, `:156` (`runCheckPy`),
 `claimrecord/bundle.go`.
@@ -711,13 +711,13 @@ Session aaaaaaaa-...: 8 signature line(s), key ssh-ed25519 AAAAC3Nz...
   What this proves: the record was not changed after it was written, by whoever held the key. The key is a file in this home, so it does not prove the agent could not sign (integrity only).
 ```
 
-Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/e3a5ab9/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
+Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/61ce7bf/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
 **Limit:** this is integrity, not authenticity: whoever can read `~/.valor/passlist.key` can sign as this machine.
 
 ### B8. `onedroid test` runs the open basic pack (B1 to B10) against Claude Code in throwaway repositories and writes a signed pass list that `onedroid verify` checks offline. (not yet shown)
 
 **Not yet shown here:** `onedroid test` starts real Claude Code sessions and spends tokens (about $0.09 for one
-run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/e3a5ab9/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
+run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/61ce7bf/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
 for this page. What is covered: `TestTestCommandWritesASignedList` (`internal/cli/testcmd_test.go:43`),
 `TestSignedListVerifies` and `TestTamperingIsCaught` (`internal/passlist/passlist_test.go:91`). A pass list is a
 smoke test, not a certificate: its signature proves it was not changed after signing, not that the checks ran

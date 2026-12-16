@@ -1,10 +1,23 @@
 ---
 title: OneDroid documentation
 nav: Overview
-description: How to test what your AI agents build, put the same governed agent on every machine, connect agents to your tools through one gateway, and give them memory that outlives the session.
+description: The manuals for the parts inside every OneDroid agent, each a product of its own. How to check what your AI agents claim and build, put the same governed agent on every machine, connect agents to your tools through one gateway, and give them memory that outlives the session.
 section: Start here
 order: 1
 ---
+
+OneDroid builds AI agents you can check and hold to account: turnkey agents such as
+[OneDroid Exec](https://onedroid.ai/exec), made to order, and the parts inside them, each a product of its own.
+These docs are the manuals for those parts. Use any of them in your own agents. Each part keeps one of the three
+promises every OneDroid agent makes:
+
+| Promise | The parts that keep it |
+|---|---|
+| **Your data stays yours** | [OneDroid Engram](/engram): memory in a Postgres you control, once you register your own database. [OneDroid Indie](/indie): its record stays on your machine. |
+| **Checked before it's called done** | [The claim witness (OneDroid Evidence)](/claim-witness), [OneDroid Indie](/indie-claims), [OneDroid Argus](/argus), and the [Dark Factory](/dark-factory) method. |
+| **Answerable to a named person** | [OneDroid Synapse](/synapse): one governed connection to your tools, with an activity log its admins can read. |
+
+OneDroid Exec has no manual here: it is fitted to each company during a pilot.
 
 ## Start from your problem
 

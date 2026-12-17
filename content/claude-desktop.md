@@ -28,14 +28,10 @@ Developers wiring Claude Code, CI, or a script want [the token route](/quickstar
 **Connect**, and it prints the exact URL for your hub along with per-client instructions.
 Copy it from there — that is the shortest path and it cannot be typed wrong.
 
-The page prints two URLs — the OAuth hub URL for browser clients (with your slug in the
-path) and the token URL for headless agents (`/agent/mcp`, no slug) — with per-client steps
-for Claude.ai, Cursor, VS Code and ChatGPT.
-
-The page also carries the **OpenAPI spec URL** (`/openapi.yaml`) for clients like ChatGPT
-that import actions from a spec rather than speaking MCP, and a **Generate credentials**
-control with presets for Claude, ChatGPT and a generic client — for the clients that ask
-for a Client ID and Secret by hand.
+The page leads with your hub's connector URL (your slug in the path), which Claude and
+ChatGPT sign in with. Under it are steps for Claude, ChatGPT, Claude Code, Cursor and
+VS Code. Cursor and VS Code connect with a token on `/agent/mcp` (no slug). At the bottom, a
+**Generate client ID and secret** button serves the few clients that ask for those by hand.
 
 The shape is:
 
@@ -57,23 +53,25 @@ https://synapse.onedroid.ai/hub/myhealth-bpn1wm/mcp
 ## Add it
 
 In Claude (desktop app or claude.ai), open **Settings → Connectors**, choose to add a custom
-connector, and paste the URL above. Other MCP-capable assistants have an equivalent screen,
-usually called connectors, integrations, or MCP servers.
+connector, and paste the URL above.
 
-A OneDroid consent screen opens in your browser. Approve it and you are connected. Most
-clients register themselves automatically — that is standard OAuth with PKCE and dynamic
-client registration, and there is nothing for you to copy.
+In ChatGPT on the web, open **Plugins**, select **+**, then **Add custom MCP server**. Paste
+the URL above as the connection and choose **OAuth**. Your plan or workspace settings decide
+whether you can add one.
+
+A OneDroid consent screen opens in your browser. Approve it and you are connected. Claude and
+ChatGPT identify themselves to OneDroid automatically (OAuth with PKCE and a client ID
+metadata document), so there is nothing for you to copy.
 
 > **If your client asks for a Client ID and Secret, it is not broken and you are not stuck.**
-> Some clients want them entered by hand, usually under *Advanced Settings*. The **AI
-> Clients** page has a **Generate credentials** control with presets for Claude, ChatGPT and
-> a generic option. Generate there, paste into the client. Treat the secret like any other
-> password.
+> Some clients want them entered by hand, usually under *Advanced Settings*. Use the
+> **Generate client ID and secret** button at the bottom of the **AI Clients** page, then
+> paste both into the client. The secret is shown once. Treat it like any other password.
 
 > Client UIs move. If the menu names above do not match what you see, look for wherever your
 > assistant adds an MCP server and give it the same URL — the OneDroid side is identical
-> either way. The **AI Clients** page carries step-by-step instructions for Claude.ai,
-> Cursor, Claude Code and ChatGPT, and those track the product rather than this page.
+> either way. The **AI Clients** page carries step-by-step instructions for Claude, ChatGPT,
+> Claude Code, Cursor and VS Code, and those track the product rather than this page.
 
 ## Confirm it worked
 

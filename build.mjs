@@ -284,6 +284,20 @@ files.set(
   ].join("\n")
 );
 
+// RFC 9116: where to report a vulnerability, the same Contact and Policy as onedroid.ai and evidence.onedroid.ai
+// (onedroid-landing #173, onedroid-app #51). Expires stays under a year ahead (RFC 9116 2.5.5): renew it before 2027-11-30.
+files.set(
+  ".well-known/security.txt",
+  [
+    "Contact: mailto:security@onedroid.ai",
+    "Expires: 2027-11-30T00:00:00.000Z",
+    "Preferred-Languages: en",
+    `Canonical: ${SITE}/.well-known/security.txt`,
+    "Policy: https://onedroid.ai/security",
+    "",
+  ].join("\n")
+);
+
 if (CHECK) {
   let stale = [];
   for (const [rel, body] of files) {

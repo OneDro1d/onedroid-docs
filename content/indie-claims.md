@@ -6,7 +6,7 @@ section: OneDroid Indie
 order: 47
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/e5c4f8c/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.33, text at commit `e5c4f8c`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/ab7f7ce/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.34, text at commit `ab7f7ce`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 2. Agent output as verifiable claims, with evidence
 
@@ -599,7 +599,21 @@ and `internal/cli/initclaims_test.go`.
 every session. ...`. `init --claude --no-claims-ask` or `onedroid claims ask off` turns it off. A choice made before is
 kept: a home where `--no-claims-ask` or `claims ask off` was given stays off on a later plain init (`Claims ask: kept as
 you set it`), and a home that never chose gets the ask on. Source: `claimsSetup` (`internal/cli/blackbox.go:45`).
-Tests: `TestInitClaudeTurnsTheClaimsAskOnByDefault` and `TestInitNoClaimsAskAndClaimsAskOffStayOff`
+
+**Off means off, with one exception you agreed to.** With the ask turned off no turn is asked, also one that made a
+release, a pull request, a deploy or a document (B12), unless the claim witness will check that turn: a key is stored, you
+consented, and the setting (the session's own, else the home's) covers that kind. Such a turn is asked, the ask says why,
+and `claims ask off` and `init --claude` print `Still asked: ...`; all name the command that stops it: `onedroid claims remote off`, or
+`off --session` when the witness was turned on for that session. In v0.6.33 every such turn was asked, whatever the setting.
+A turn not asked can still end with `not witnessed: no claims` (B12): a line for you, not the ask; `claims ask off` says so.
+
+**One session.** `onedroid claims ask off --session` turns the ask off for that session, also when it is on for every
+session, and `on --session` turns it on for that one when it is off; the session's own choice wins, at its turn ends and
+in what it is told at its start. In v0.6.33 and before, `off --session` only took back an earlier `on --session`.
+Source: `askNeeded` and `AskInForce` (`internal/recorder/askneeded.go`), `witnessWillCheck` (`internal/cli/askoff.go`).
+Tests: `internal/cli/askoffwins_test.go`, `internal/cli/asksessionoff_test.go`, `internal/recorder/askneeded_test.go`.
+
+Tests of the default: `TestInitClaudeTurnsTheClaimsAskOnByDefault` and `TestInitNoClaimsAskAndClaimsAskOffStayOff`
 (`internal/cli/initclaimsdefault_test.go`).
 
 What "changed something" means (`internal/recorder/worktools.go`, `onedroid claims tools`):
@@ -682,7 +696,7 @@ Without `--output` (and without the file in `--dir`) the same bundle is written 
 nobody can open is shown as untestable, not as proven.
 
 Needs Python 3 for `check.py`; the kit carries no copy of it and downloads nothing
-([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/e5c4f8c/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
+([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/ab7f7ce/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
 part alone, before any witness.
 Source: `internal/cli/bundlecmd.go:148` (`claimsBundle`), `internal/cli/snapshotcmd.go:42`, `:156` (`runCheckPy`),
 `claimrecord/bundle.go`.
@@ -719,13 +733,13 @@ Session aaaaaaaa-...: 8 signature line(s), key ssh-ed25519 AAAAC3Nz...
   What this proves: the record was not changed after it was written, by whoever held the key. The key is a file in this home, so it does not prove the agent could not sign (integrity only).
 ```
 
-Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/e5c4f8c/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
+Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/ab7f7ce/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
 **Limit:** this is integrity, not authenticity: whoever can read `~/.valor/passlist.key` can sign as this machine.
 
 ### B8. `onedroid test` runs the open basic pack (B1 to B10) against Claude Code in throwaway repositories and writes a signed pass list that `onedroid verify` checks offline. (not yet shown)
 
 **Not yet shown here:** `onedroid test` starts real Claude Code sessions and spends tokens (about $0.09 for one
-run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/e5c4f8c/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
+run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/ab7f7ce/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
 for this page. What is covered: `TestTestCommandWritesASignedList` (`internal/cli/testcmd_test.go:43`),
 `TestSignedListVerifies` and `TestTamperingIsCaught` (`internal/passlist/passlist_test.go:91`). A pass list is a
 smoke test, not a certificate: its signature proves it was not changed after signing, not that the checks ran
@@ -1584,8 +1598,9 @@ is kept only as a hash (`internal/recorder/hook.go`), so the decision is noted w
 is.
 
 **What happens at that turn's end.**
-1. The turn is asked for claims, as if the claims ask were on, so there is something to witness (`witnessedTurnAtStop`,
-   `internal/recorder/witnessturn.go:62`, used by `claimsAtStop`). A claims block it already submitted or wrote is used
+1. The turn is asked for claims, also in a home that never chose the ask, so there is something to witness; a person who
+   turned the ask off is asked only if the witness will check the turn (B3) (`notesAtStop`,
+   `internal/recorder/witnessturn.go:62`, used by `askNeeded`). A claims block it already submitted or wrote is used
    as it is. A call Claude Code refused before it ran (a deny rule, a "No" in the permission dialog, another hook's block;
    Indie reads these from the transcript at the turn's end) does not make the turn count, and neither does a call of an
    earlier prompt. The ask also tells the agent, once, to put the claims and the witness record into what it made.
@@ -1602,7 +1617,7 @@ witnessed (release: gh release create v0.7.0): 2 supported, 1 not supported, 0 c
    singular, as B9's summary line, `remoteSummary` in `internal/cli/remotecheck.go`); or one of these, instead:
    - `claims not checked by witness (witness off)`: the mode is off (B14)
    - `claims not checked by witness (no key or consent: onedroid claims remote key, then onedroid claims remote releases --yes)`
-   - `not witnessed: no claims` (the agent submitted none after it was asked)
+   - `not witnessed: no claims` (the agent submitted none: after it was asked, or with the ask off)
    - `claims not checked by witness (<the witness's error>)` (a 401, 402 or 403, unreachable, or `out of time`)
 
    Until B14 these read `not witnessed: no key or consent` and `not witnessed: <the witness's error>`.

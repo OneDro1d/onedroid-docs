@@ -114,17 +114,17 @@ Claude Code session on your machine in a signed record, turns an agent's claims 
 person can check, writes the token cost of each ticket into your commit messages (opt-in per
 repository), and raises an alert on credentials it recognises. It checks the claims an agent hands
 over at the turn end; `onedroid init --claude` has it asked for them at every turn that changed
-something (`onedroid claims ask off` stops that, except after a turn that made a release, a pull
-request or a deploy, or wrote a document). Nothing leaves
+something (`onedroid claims ask off` stops that, except for a turn the claim witness will check, if you
+turned the witness on). Nothing leaves
 your machine unless you run a command that sends it, or turn on the optional claim witness check,
 which then sends each turn's claims and their evidence to the claim witness.
 
-**v0.6.33, 23 Dec 2026, for Linux and macOS** (on Windows, use WSL and the Linux build):
+**v0.6.34, 23 Dec 2026, for Linux and macOS** (on Windows, use WSL and the Linux build):
 
 ```sh
 brew install --cask OneDro1d/tap/onedroid
 # or, with Go 1.24 or newer:
-go install github.com/OneDro1d/onedroid-indie/cmd/onedroid@v0.6.33
+go install github.com/OneDro1d/onedroid-indie/cmd/onedroid@v0.6.34
 ```
 
 Source and releases: [github.com/OneDro1d/onedroid-indie](https://github.com/OneDro1d/onedroid-indie).

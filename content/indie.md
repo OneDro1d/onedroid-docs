@@ -6,7 +6,7 @@ section: OneDroid Indie
 order: 45
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/7e23729/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.36, text at commit `7e23729`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/f33388f/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.37, text at commit `f33388f`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 What can I do with it? See [What you can do](/indie-use-cases).
 
@@ -240,7 +240,7 @@ which hooks can refuse, and why they fail closed), `:181` (`cmd["onFailure"] = "
 Tests: `internal/cli/initclaims_test.go`, `internal/install` package tests.
 
 The other side: with the binary gone, Claude Code refuses every prompt and tool call until you
-run `onedroid uninstall --claude` ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/7e23729/SECURITY.md), boundary 1).
+run `onedroid uninstall --claude` ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/f33388f/SECURITY.md), boundary 1).
 `onedroid doctor` reports the missing binary. Not run here (it needs Claude Code to hit the
 missing hook): `TestScenarioMissingBinary`, `internal/cli/scenario_test.go:266`.
 
@@ -472,8 +472,8 @@ homes and `onedroid claims remote key --remove` in dev-a; `onedroid egress` name
 
 A private Evidence instance (a witness an organisation runs for itself) makes its own API keys: 43 letters, digits, `-`
 and `_`, never starting `odk_`. Its operator hands each developer one. `claims remote key` stores such a key too, and
-Indie never sends a key that does not start `odk_` to OneDroid's public witness: `show` and `fix` refuse it until the
-instance's address is given with `--url`, the turn-end check stays off, and `onedroid audit witness` sends nothing. The
+Indie never sends a key that does not start `odk_` to OneDroid's public witness: `show`, `fix` and `releases` refuse it until the
+instance's address is given with `--url`, or saved before with `claims remote url`, the turn-end check stays off, and `onedroid audit witness` sends nothing. The
 host decides, not the spelling: a trailing slash or dots, another path, a port or upper case on `evidence.onedroid.ai`
 is still the public witness. The same holds for a key in `ONEDROID_WITNESS_KEY`. dev-c, with the key its operator gave
 it (a placeholder of the same shape here):
@@ -490,8 +490,13 @@ The key was stored (`Claim witness key stored in <walk>/dev-c/valor/claims-remot
 or logged.`). The first two `show`s were refused with exit 1 and changed nothing, each with:
 
 ```
-onedroid claims remote show: the key is not an odk_ key, so it is a private Evidence instance's, and the address is on OneDroid's public witness (evidence.onedroid.ai): give the instance's address with --url (the key is never sent to evidence.onedroid.ai). Nothing was changed.
+onedroid claims remote show: this key belongs to a private Evidence instance (it does not start with odk_), but the address is OneDroid's public witness, and such a key is never sent to evidence.onedroid.ai. Nothing was changed. Save the instance's address, then run your command again: onedroid claims remote url https://...
 ```
+
+`claims remote url` saves the address and changes nothing else: the mode, `--only`, `--rounds` and a session's own setting
+stay. While the check is off it asks nothing, because nothing is sent. While it is on, for the home or for a session,
+it prints the consent text with the new address and needs a yes (`--yes`, or typed). Followed like this,
+`onedroid claims remote releases --only deploy` is refused, then the address is saved, and the same command then works as written.
 
 The third printed the consent text naming `https://witness.example.internal/mcp` and `Claims remote check: show
 (consent recorded ...)`; `onedroid claims remote` then showed that address and `key: set (file)`. The last key was
@@ -504,14 +509,16 @@ Source: `internal/cli/claimsremote.go:42` (`keyEnv`), `:67-72` (`remoteURL`), `:
 `privateInstanceKey`, `publicWitnessRefusal`, `onPublicWitnessHost`, `witnessHost`), `:286-330` (the status), `:366`
 (which keys are stored), `:383-442` (`remoteOn`, `--url`, the private key check), `internal/cli/remotecheck.go:384`,
 `internal/cli/auditwitness.go:926` and `:949` (the witness step's key and address),
-`internal/claimcheck/claimcheck.go:171` and `:185-201` (`checkURL`), `internal/cli/egresscmd.go:26`.
+`internal/claimcheck/claimcheck.go:171` and `:185-201` (`checkURL`), `internal/cli/egresscmd.go:26`,
+`internal/cli/remoteurl.go` (`claims remote url`).
 Tests: `TestTheAddressMustBeHTTPSOrThisMachine` (`internal/claimcheck/claimcheck_test.go:303`),
 `TestRemoteKeyIsStoredPrivatelyAndNeverPrinted` (`internal/cli/claimsremote_test.go:289`),
 `TestRemoteShowAndFixNeedAKeyAndConsent` (`:347`), `TestRemoteEgressNamesTheWitnessOnlyWhenOn` (`:965`),
 `TestAPrivateKeyIsRefusedOnEverySpellingOfThePublicAddress`, `TestTurnEndCheckStaysOffForAPrivateKeyOnThePublicAddress`,
 `TestAuditWitnessSendsNoPrivateKeyToThePublicAddress`, `TestRemoteKeyTakesAPrivateInstanceKey`,
 `TestAPrivateKeyNeedsItsInstancesAddress` and `TestNoKeyMessageNamesThePrivateInstanceRoute`
-(`internal/cli/privatekey_test.go:36`, `:62`, `:99`, `:131`, `:163`, `:200`).
+(`internal/cli/privatekey_test.go:36`, `:62`, `:99`, `:131`, `:163`, `:200`); `TestTheRefusalsCommandChangesOnlyTheAddress`,
+`TestTheAddressNeedsConsentOnlyWhileACheckIsOn` and `TestTheAddressCommandRefuses` (`internal/cli/remoteurl_test.go`).
 
 ### T7. At the end of a turn that changed something, each developer sees one line per claim with a mark, in their own Claude Code, and a disproven or unproven claim goes back to their agent.
 

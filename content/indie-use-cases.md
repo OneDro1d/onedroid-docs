@@ -140,7 +140,7 @@ sentence as `NO ... [contradicted]`.
 
 **Limits.** With the claims ask turned off (`onedroid claims ask off`) no claims are asked for, except for a turn the claim witness will check, if you turned the witness on. The verdict judges only sentences it can check (tests
 pass, a command ran, committed, pushed). It does not list files changed by shell commands one by one. It notices code edited
-after a test run, but not a change made by a script, a formatter, `mv` or a sub-agent. The witness
+after a test run, also by `git checkout <file>`, but not a change made by a script, a formatter, `mv` or a sub-agent. The witness
 reads the bytes it is sent: a test log the agent made up is read like a real one. Details:
 [Agent claims](/indie-claims), [The claim witness check at the turn end](/indie-claims#b9-with-onedroid-claims-remote-showfix-on-indie-sends-each-claim-of-the-claims-block-to-the-onedroid-claim-witness-at-the-turn-end-and-shows-its-answer-supported-not-supported-or-cannot-witness-beside-indie39s-own-mark-with-fix-a-claim-the-witness-does-not-support-goes-back-to-the-agent-experimental),
 [Known limits](/indie-limits).

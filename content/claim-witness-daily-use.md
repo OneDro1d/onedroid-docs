@@ -138,7 +138,7 @@ To keep the evidence files too, pass `keep_evidence_days` (1 to 3,650) with the 
 ## Verify a record offline
 
 Anyone can check a record on their own computer, without an account. The signature is checked against
-the witness's key list that comes in the bundle.
+the witness's key list, published on GitHub.
 
 1. Download the proof bundle: `claim_record` with `record_id` and `part: "bundle"` (a tar file), or
    `GET https://evidence.onedroid.ai/api/witness/records/<record_id>/bundle`.
@@ -146,20 +146,27 @@ the witness's key list that comes in the bundle.
 
    ```bash
    git clone https://github.com/OneDro1d/onedroid-witness
-   git -C onedroid-witness checkout 0da45d5a3fd83710925a42eabfcbec0cbe4ad6bd
+   git -C onedroid-witness checkout 86559bbc7c04a2c0d1cb7352d60d5e7f112d8955
    mkdir bundle
    tar -xf bundle.tar -C bundle
-   python3 onedroid-witness/claim_witness/verify.py --bundle bundle
+   python3 onedroid-witness/claim_witness/verify.py --bundle bundle \
+     --trust onedroid-witness/trust/witness-onedroid-key-list-seq4.json
    ```
 
-3. Read the result. Every line is `PASS`, `FAIL` or `SKIP` with its name, and the last line is
+3. Read the result. Each check prints `PASS`, `FAIL` or `SKIP` with its name, and the last line is
    `RESULT: PASS` or `RESULT: FAIL`.
+
+`--trust` pins the witness's key list to the copy published on GitHub. Without it, the verifier uses the list
+inside the bundle, which a forged bundle could replace with its own, so a pass then ends with
+`RESULT: PASS (key list not pinned)`. After the witness changes its key, newer records need the newer list from the
+[`trust` folder](https://github.com/OneDro1d/onedroid-witness/tree/main/trust).
 
 For a **private** record, add the disclosure from the check's answer (saved as JSON) and each
 evidence file, to check the commitments and re-run the method:
 
 ```bash
 python3 onedroid-witness/claim_witness/verify.py --bundle bundle \
+  --trust onedroid-witness/trust/witness-onedroid-key-list-seq4.json \
   --disclosure disclosure.json --evidence a.txt --evidence b.txt
 ```
 

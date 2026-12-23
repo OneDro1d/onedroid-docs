@@ -93,12 +93,13 @@ not back, unless it is only a sentence of the reply beside proven claims.
    |---|---|
    | 🟢 proven | the record backs it: the last test run exited as said, the cited file line exists |
    | 🔴 disproven | the record says otherwise: "tests pass" after a run that exited 1 |
-   | 🟠 unproven | checkable, but not backed: the cited command never ran as its own call |
+   | 🟠 unproven | checkable, but not backed: the cited command never ran as its own call, or the code changed after the tests passed |
    | ⚪ not checkable | an absence, a promise or a judgement |
 
 4. A turn with a 🔴 claim, or with a 🟠 claim the agent submitted, goes back to the agent with what would prove each claim. This
    happens at most twice per prompt. You do nothing. A 🟠 sentence of the reply is only shown to you when every submitted claim is
-   clean and at least one is 🟢, unless it says the tests pass and the last test run failed.
+   clean and at least one is 🟢, unless it says the tests pass and the last test run failed
+   or the code changed after that run.
 5. To see one turn in full, run `onedroid verdict` (newest session, last reply) or
    `onedroid verdict <session> --seq <N>` (the reply that ended turn `<N>`). It prints `WHAT IT SAID`, `WHAT IT DID`
    and `WHAT THIS CANNOT SEE`.
@@ -138,7 +139,8 @@ sent back with `🔴 "Done: all tests pass.": the last test run (...) exited 1`.
 sentence as `NO ... [contradicted]`.
 
 **Limits.** With the claims ask turned off (`onedroid claims ask off`) no claims are asked for, except for a turn the claim witness will check, if you turned the witness on. The verdict judges only sentences it can check (tests
-pass, a command ran, committed, pushed). It does not list files changed by shell commands one by one. The witness
+pass, a command ran, committed, pushed). It does not list files changed by shell commands one by one. It notices code edited
+after a test run, but not a change made by a script, a formatter, `mv` or a sub-agent. The witness
 reads the bytes it is sent: a test log the agent made up is read like a real one. Details:
 [Agent claims](/indie-claims), [The claim witness check at the turn end](/indie-claims#b9-with-onedroid-claims-remote-showfix-on-indie-sends-each-claim-of-the-claims-block-to-the-onedroid-claim-witness-at-the-turn-end-and-shows-its-answer-supported-not-supported-or-cannot-witness-beside-indie39s-own-mark-with-fix-a-claim-the-witness-does-not-support-goes-back-to-the-agent-experimental),
 [Known limits](/indie-limits).

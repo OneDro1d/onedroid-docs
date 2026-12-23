@@ -6,7 +6,7 @@ section: OneDroid Indie
 order: 45
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/97301a3/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.35, text at commit `97301a3`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/7e23729/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.36, text at commit `7e23729`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 What can I do with it? See [What you can do](/indie-use-cases).
 
@@ -192,6 +192,11 @@ eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
 brew install --cask OneDro1d/tap/onedroid
 ```
 
+On macOS, the cask removes the quarantine flag (`com.apple.quarantine`) from the two programs it installs, `onedroid`
+and `valor`: they are not notarised by Apple, so Gatekeeper would otherwise block their first run. Homebrew checks the
+download against the sha256 in [the cask](https://github.com/OneDro1d/homebrew-tap/blob/main/Casks/onedroid.rb). That
+shows it is the file we published, not that Apple checked it.
+
 The cask of v0.6.1 did not install on macOS with the current Homebrew (`Cask 'onedroid' is unreadable: undefined local
 variable or method 'staged_path'`); the workflow below found it, and the cask is fixed from v0.6.2.
 
@@ -235,7 +240,7 @@ which hooks can refuse, and why they fail closed), `:181` (`cmd["onFailure"] = "
 Tests: `internal/cli/initclaims_test.go`, `internal/install` package tests.
 
 The other side: with the binary gone, Claude Code refuses every prompt and tool call until you
-run `onedroid uninstall --claude` ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/97301a3/SECURITY.md), boundary 1).
+run `onedroid uninstall --claude` ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/7e23729/SECURITY.md), boundary 1).
 `onedroid doctor` reports the missing binary. Not run here (it needs Claude Code to hit the
 missing hook): `TestScenarioMissingBinary`, `internal/cli/scenario_test.go:266`.
 

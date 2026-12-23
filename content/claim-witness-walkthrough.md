@@ -245,16 +245,17 @@ curl -fsSLo bundle.tar https://evidence.onedroid.ai/api/witness/records/<record 
 mkdir bundle
 tar -xf bundle.tar -C bundle
 git clone https://github.com/OneDro1d/onedroid-witness
-git -C onedroid-witness checkout 0da45d5a3fd83710925a42eabfcbec0cbe4ad6bd
+git -C onedroid-witness checkout 86559bbc7c04a2c0d1cb7352d60d5e7f112d8955
 ```
 
 Then check it. This step reads only the files you downloaded, and needs no network:
 
 ```bash
-python3 onedroid-witness/claim_witness/verify.py --bundle bundle
+python3 onedroid-witness/claim_witness/verify.py --bundle bundle \
+  --trust onedroid-witness/trust/witness-onedroid-key-list-seq4.json
 ```
 
-On the record from step 1 (run on 11 December 2026) it printed, among others:
+On the record from step 1 (run on 23 December 2026) it printed, among others:
 
 ```
 PASS signature: by witness:onedroid:20261204-1
@@ -270,7 +271,9 @@ To also read the anchor transaction on Base, the public chain, add a public Base
 chain, so it needs a network connection:
 
 ```bash
-python3 onedroid-witness/claim_witness/verify.py --bundle bundle --rpc base=https://mainnet.base.org
+python3 onedroid-witness/claim_witness/verify.py --bundle bundle \
+  --trust onedroid-witness/trust/witness-onedroid-key-list-seq4.json \
+  --rpc base=https://mainnet.base.org
 ```
 
 The seal-chain line then reads:
@@ -280,6 +283,10 @@ PASS seal-chain: base tx 0xb36532ca75ff34355a628ca0c330eee97d87589a530915baa0e4f
 ```
 
 - `PASS signature` and `PASS record-id`: the record is exactly what the witness signed.
+- `--trust` pins the witness's key list to the copy published on GitHub. Without it, the verifier uses the list
+  inside the bundle, which a forged bundle could replace with its own, so a pass then ends with
+  `RESULT: PASS (key list not pinned)`. After the witness changes its key, newer records need the newer list from
+  the [`trust` folder](https://github.com/OneDro1d/onedroid-witness/tree/main/trust).
 - `PASS seal`: its fingerprint is in a batch the witness signed and anchored. With `--rpc`, `PASS seal-chain`
   shows that batch's hash on Base, so the record's time can be read from the public chain.
 - `SKIP method-rerun`: you did not give the evidence files, so the method was not run again. Give them with

@@ -288,10 +288,11 @@ different program: it checks an Indie claims bundle.)
 
    ```bash
    git clone https://github.com/OneDro1d/onedroid-witness
-   git -C onedroid-witness checkout 0da45d5a3fd83710925a42eabfcbec0cbe4ad6bd
+   git -C onedroid-witness checkout 86559bbc7c04a2c0d1cb7352d60d5e7f112d8955
    mkdir bundle
    tar -xf bundle.tar -C bundle
-   python3 onedroid-witness/claim_witness/verify.py --bundle bundle
+   python3 onedroid-witness/claim_witness/verify.py --bundle bundle \
+     --trust onedroid-witness/trust/witness-onedroid-key-list-seq4.json
    ```
 
 4. To also read the anchor on the public chain, add a public node address for the chain (its RPC address): `--rpc base=https://mainnet.base.org` for
@@ -300,9 +301,10 @@ different program: it checks an Indie claims bundle.)
 5. For a private record that was shared with you, also give the disclosure and the evidence files:
    `--disclosure disclosure.json --evidence a.txt --evidence b.txt`. That re-runs the method on the evidence.
 
-**How you know it worked.** Every line is `PASS`, `FAIL` or `SKIP` with its name, and the last line is
-`RESULT: PASS` or `RESULT: FAIL`. On a sealed public record you see, among others, `PASS signature`,
-`PASS seal: …`, `PASS key-validity: …`, and with `--rpc` a `PASS seal-chain: <chain> tx …` line.
+**How you know it worked.** Each check prints `PASS`, `FAIL` or `SKIP` with its name, and the last line is
+`RESULT: PASS` or `RESULT: FAIL`. Without `--trust` a pass ends with `RESULT: PASS (key list not pinned)`: the
+verifier then used only the key list inside the bundle, which a forged bundle could replace with its own.
+On a sealed public record you see, among others, `PASS signature`, `PASS seal: …`, `PASS key-validity: …`, and with `--rpc` a `PASS seal-chain: <chain> tx …` line.
 
 **What it costs.** Nothing. No account, no key, no credits.
 
@@ -310,8 +312,10 @@ different program: it checks an Indie claims bundle.)
 - Without the evidence bytes the verifier cannot re-run the method (`SKIP method-rerun`). It still checks the
   signature, the ids and the seal.
 - A record less than about an hour old shows `SKIP seal: pending`.
-- The signature is checked against the witness's key list that comes in the bundle. It shows the record matches
-  that list, not that the list came from the witness.
+- After the witness changes its key, newer records need the newer key list from the
+  [`trust` folder](https://github.com/OneDro1d/onedroid-witness/tree/main/trust).
+- With `--trust`, the key list comes from GitHub, not from the bundle, so a forged bundle cannot bring its own. That
+  does not protect you from someone who controls both the GitHub repository and the witness.
 - A valid record proves what the witness found in the evidence it was sent, not that the evidence is genuine.
 
 ## See also

@@ -6,7 +6,7 @@ section: OneDroid Indie
 order: 47
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/7e23729/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.36, text at commit `7e23729`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/f33388f/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.37, text at commit `f33388f`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 2. Agent output as verifiable claims, with evidence
 
@@ -115,7 +115,8 @@ tests passed before I edited calc.py.", "All tests passed, but calc.py changed a
 is only shown and is not sent back. Known limit: this is read from its words, so "passed before I edited calc.py, and again
 afterwards" is only shown too; no wording makes such a sentence or row 🟢.
 - **What counts as a change:** a file written by Edit, Write, MultiEdit or NotebookEdit; and in a Bash call that exited 0, `sed -i`,
-  `perl -i`, output redirected to a file, `tee`, `git checkout -- <file>`, `git restore`, `git reset --hard`, `git stash` (also
+  `perl -i`, output redirected to a file, `tee`, `git checkout -- <file>`, `git checkout <file>` when git
+  prints that it updated a path, `git restore`, `git reset --hard`, `git stash` (also
   `pop`, `apply` and `branch`), `git apply`, `git am`, `git merge`, `git rebase`, `git cherry-pick` and `git revert`. A merge or rebase that
   says it is up to date does not count.
 - **Which files:** those in the repository the run was in: the folder it names (`-C`, `--prefix`, a `cd` before it), a path it was
@@ -123,22 +124,32 @@ afterwards" is only shown too; no wording makes such a sentence or row 🟢.
 - **Which files do not count:** notes, guides, changelogs, licences, pictures, logs, `.out` and `.jsonl` files, and anything under
   `.claude/`. The same kinds do count under `testdata`, `fixtures`, `__snapshots__` or `golden`, and so does `requirements.txt`.
 - **Not seen, so the pass stays 🟢:** files written by a script, a formatter, a generator, an install or a build; `cp`, `mv` and `rm`;
-  a switch of branch and `git pull`; a change made in the same call as the run; a change made by a sub-agent, whose calls are in a
+  a switch of branch, `git checkout -q <file>` and `git pull`; a change made in the same call as the run; a change made by a sub-agent, whose calls are in a
   transcript of their own; and a change made outside this session's transcript.
 - **Not touched:** "The last test run passed" is about that run, which did pass; and a sentence that says the tests fail.
 
 The cost: a change that no test could notice, such as a comment, asks for a rerun too.
 
 **A number of tests is checked too.** "All 99 tests passed." after a run that printed `12 passed` is 🟠: `the last test run (toolu_1)
-shows 12 passing, not 99: the record does not prove the count`. So are "99 of 99 tests pass" and "All tests pass (99/99)". Brackets count
-only right after the words that say the tests pass: in "I fixed the bug (2/2) and all tests pass" they count something else.
+shows 12 passing, not 99: the record does not prove the count`. So are "99 of 99 tests pass", "All tests pass (99/99)",
+"All tests pass: 99/99" and, at the start of a sentence, "99 tests, all passing". Brackets count only right after the words that say the tests pass: in "I fixed the bug (2/2) and all tests pass" they count something else.
 - **Which counts prove it.** That of any passed run with no code change after it, of one of its summary lines (cargo prints one for
   each crate), or their sum. After `pytest` (54) and `npx jest` (45), "All 99 tests pass" and "All 54 tests pass" are 🟢. The
   runs of one command are not added up.
+- **A number without "all"** ("the plugin's 54 tests pass") is read against the last run, and then against each earlier run of
+  other tests, alone: 🟢 when one shows exactly that number, its output is whole, the code did not change after it, and no
+  run after it failed. Python's unittest counts too (`Ran 54 tests`, then `OK`), without the skipped tests and the expected failures;
+  its `FAILED` line is a failed run, whatever the exit code. The name is not checked: any such run that shows 54 proves "the plugin's 54 tests".
+- **A later run of the same tests takes the place of the earlier one,** also when it is written differently: `pytest`, then
+  `python3 -m pytest -q | tail -1`; `npm test`, then `yarn run test`; `cd plugin && pytest`, then `pytest plugin`. An earlier run
+  stands only when the later one is clearly of other tests: another runner, or the same one with another folder, path, package,
+  script or name. When Indie cannot tell (`cd "$DIR"`, or a word after an option it does not know), it takes them for the same, so a true number can be 🟠. `make test` and
+  `pytest`, or `npm test` and `npx jest`, are two runners to it, also when the one runs the other.
 - **When the number is not checked,** and the sentence is judged as "all tests pass": one of the commands printed no count (`go test`
   without `-v`) or its output may be cut (Claude Code shortened it, or the command has a pipe), or the number is written in
-  a way that is not read: with a word before "tests" ("all 99 unit tests"), after a colon ("All tests pass: 99/99."), or before a
-  comma ("99 tests, all passing.").
+  a way that is not read: with a word before "tests" ("all 99 unit tests"), or alone after a colon ("All tests pass: 99.").
+- **Limits.** "All 16 tests pass" is 🟢 for a unittest run of 16 of which 2 were skipped. A number that counts something else can be 🟠:
+  "- 3 tests, all passing." about three new tests, or "All tests pass: 2/2." about two suites, after a run of 12.
 
 If the kit cannot save the count of send-backs, it reports instead of sending back, so the agent is
 never trapped. The audit hides every credential and the developer's own keys, also in a cited file line (before it
@@ -241,6 +252,13 @@ and tests are under each point.
   `TestUnittestNarrowingIsUnproven`, `TestNameFilterShortFlagStillNarrowsJestAndVitest`,
   `TestJestAndVitestFilterSpellingsStillNarrow`, `TestPytestPluginFlagDoesNotNarrowButItsFiltersDo`
   (`internal/verdict/lastrun_runner_test.go`).
+- **A test command can be written in several ways.** Options between `run` and the script (`npm run -s test`, also yarn and
+  pnpm), npx's own options (`npx --prefix plugin jest`), cargo's toolchain, options and short name (`cargo +nightly t`) and
+  `coverage run -m pytest` or `-m unittest` are read as the plain test command. So are `xvfb-run pytest`, `python3 -m tox` and
+  `node node_modules/jest/bin/jest.js`. npx and `npm exec` run the program in the current folder, whatever
+  `--prefix` says, so `npx jest` and `npx --prefix plugin jest` are runs of the same tests. An option Indie does not know
+  leaves the command unread: "the tests pass" is then 🟠. So does `npm run --if-present test`, because it also succeeds when
+  there is no test script. Source: `internal/verdict/runners_spelling.go`. Tests: `internal/verdict/runners_spelling_test.go`.
 - **"It printed ok" is a verdict.** "I ran X and it printed ok", "printed no errors" or "printed 0 errors" says the run
   went well, so a failed run contradicts it, as it contradicts "it passed". "It printed nothing" is about the output, not
   the outcome, and stays a plain ran-claim, since `git grep` exits 1 when nothing matches
@@ -761,7 +779,7 @@ Without `--output` (and without the file in `--dir`) the same bundle is written 
 nobody can open is shown as untestable, not as proven.
 
 Needs Python 3 for `check.py`; the kit carries no copy of it and downloads nothing
-([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/7e23729/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
+([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/f33388f/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
 part alone, before any witness.
 Source: `internal/cli/bundlecmd.go:148` (`claimsBundle`), `internal/cli/snapshotcmd.go:42`, `:156` (`runCheckPy`),
 `claimrecord/bundle.go`.
@@ -798,13 +816,13 @@ Session aaaaaaaa-...: 8 signature line(s), key ssh-ed25519 AAAAC3Nz...
   What this proves: the record was not changed after it was written, by whoever held the key. The key is a file in this home, so it does not prove the agent could not sign (integrity only).
 ```
 
-Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/7e23729/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
+Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/f33388f/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
 **Limit:** this is integrity, not authenticity: whoever can read `~/.valor/passlist.key` can sign as this machine.
 
 ### B8. `onedroid test` runs the open basic pack (B1 to B10) against Claude Code in throwaway repositories and writes a signed pass list that `onedroid verify` checks offline. (not yet shown)
 
 **Not yet shown here:** `onedroid test` starts real Claude Code sessions and spends tokens (about $0.09 for one
-run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/7e23729/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
+run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/f33388f/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
 for this page. What is covered: `TestTestCommandWritesASignedList` (`internal/cli/testcmd_test.go:43`),
 `TestSignedListVerifies` and `TestTamperingIsCaught` (`internal/passlist/passlist_test.go:91`). A pass list is a
 smoke test, not a certificate: its signature proves it was not changed after signing, not that the checks ran
@@ -1537,7 +1555,7 @@ unless you pass `--public`, and a file audit fetches no page.
 
 **From another agent or a script.** Any program that can run a command can start a check. Three conditions, and one flag:
 1. **Consent on record, per store.** A person answers yes once in a terminal (`auditConsent`,
-   `internal/cli/auditcmd.go:692`). It is kept as `audit_consent` in the config of that store (`$VALOR_HOME`, else
+   `internal/cli/auditcmd.go:694`). It is kept as `audit_consent` in the config of that store (`$VALOR_HOME`, else
    `~/.valor`: `Home`, `internal/recorder/store.go:40`), so another user or another `VALOR_HOME` needs its own. With none
    on record and no terminal, none of the page is sent, Claude Code is not started, and the exit is 2 (the price list is
    read, to print the cost). `--public` needs a terminal every time, or `--confirm-public` on the command line: without
@@ -1550,18 +1568,21 @@ unless you pass `--public`, and a file audit fetches no page.
    `TestTheNullDeviceUnderAnotherNameIsNotATerminal`, `TestClaimsRemoteFromTheNullDeviceNamesYes`
    (`internal/cli/notatty_test.go`).
 2. **A claim witness key**, in that store (`onedroid claims remote key`) or in `ONEDROID_WITNESS_KEY`, which wins over
-   the file (`remoteKey`, `internal/cli/claimsremote.go:76`), on an account with enough credits. `onedroid audit witness`
-   refuses without one (`internal/cli/auditwitness.go:928`). Nothing looks for the key before Claude Code starts, so a
-   run without one does all of Claude's work first and then stops at the witness step with exit 2. `onedroid claims
-   remote` says whether a key is set. Once it is, `onedroid audit witness RUN` and `onedroid audit report RUN` finish
-   the run.
-3. **`claude`, `python3` 3.12 or newer and `onedroid` on the PATH.** `auditTools` (`internal/cli/auditcmd.go:660`)
-   checks that the first two are there, and python's version. It does not check that Claude Code is signed in, nor
-   `onedroid`, which the plugin's steps 11 and 12 call by name (`plugins/argus-claims/skills/run/SKILL.md:51,54`). The check
+   the file (`remoteKey`, `internal/cli/claimsremote.go:76`), on an account with enough credits. `onedroid audit` and `onedroid audit
+   resume` look for it before Claude Code starts (`auditReady`, `internal/cli/auditready.go:27`). Without one they exit 2,
+   and nothing is asked, written or started. A private instance's key while the address is still the public witness's is
+   refused there too. `--key-later` starts without a key: the run stops at the witness step
+   (`internal/cli/auditwitness.go:928`), and once a key is stored, `onedroid audit witness RUN` and `onedroid audit report
+   RUN` finish it. Not checked: that the key is valid and that its account has credits.
+3. **`claude`, `python3` 3.12 or newer and `onedroid` on the PATH.** `auditTools` (`internal/cli/auditcmd.go:662`)
+   checks the first two and python's version, and `auditReady` checks `onedroid`, which the plugin's steps 11 and 12 call
+   by name (`plugins/argus-claims/skills/run/SKILL.md:51,54`). One that is missing: exit 2, nothing started. Not checked:
+   that Claude Code is signed in, and that the `onedroid` on the PATH is this version. Tests of both conditions:
+   `internal/cli/auditready_test.go`. The check
    runs in a Claude Code session with Claude Opus 5.5 sub-agents (`plugins/argus-claims/agents`), on that machine's
    Claude login or API key, whichever agent called it: the caller's own model does none of it.
 4. **Pass `--print`**, so that Claude Code runs headless (`claude -p`; `claudeCommand`,
-   `internal/cli/auditcmd.go:620`). A run without it and without a terminal has not been
+   `internal/cli/auditcmd.go:622`). A run without it and without a terminal has not been
    tested with a real check.
 
 The first real run, on https://onedroid.ai/privacy (30 Nov 2026, witness step and report):
@@ -1849,7 +1870,7 @@ repository holding a `.syft.yaml` with `enrich: [all]` (below).
 
 Source: `internal/extprog/extprog.go:46` (`SyftArgs`), `:51` (`CosignArgs`), `:58` (`SyftEnv`), `:67` (`CosignEnv`, the only
 place that starts either program), `internal/cli/bundleextras.go:34` (`preflight`: program found, Cosign version read),
-`:81` (`runSyft`), `:127` (`sign`), `:201` (`footerWithBundle`), `:226` (`printPrograms`), `internal/egress/programs.go`
+`:81` (`runSyft`), `:127` (`sign`), `:202` (`footerWithBundle`), `:230` (`printPrograms`), `internal/egress/programs.go`
 (the run log, `programs.jsonl`, apart from `egress.jsonl`: a run is not a connection).
 Tests: `internal/cli/bundleextras_test.go` (`TestBundleSbomAndSignRunFakePrograms` `:91`: the argv, environment and working
 directory the fake `syft` and `cosign` recorded, Syft's config file, the manifest's sha256 of the SBOM, the two files beside the
@@ -1890,7 +1911,7 @@ PASS  egress: no kit connections yet     exit 0
 Tested so far by hand only, with the network cut (21 Dec 2026): the flags' behaviour on Cosign v2.2.4, v2.6.6 and
 v3.1.7 and Syft v1.58.0; a bundle signed with the line above by v2.6.6 and by v3.1.7 checked by both versions with the
 verify line above (each `Verified OK`, each failing once `manifest.json` changed); the hint equal to the base64
-SHA-256 of the DER public key for both. Through Indie, by the gatekeeper's own test (21 Dec 2026, Syft v1.58.0,
+SHA-256 of the DER public key for both. Through Indie, in a second, separate test (21 Dec 2026, Syft v1.58.0,
 Cosign v2.6.6 and v3.1.7, network cut): both lines and a `check.py` pass; a `.syft.yaml` that excludes everything,
 in the working folder, in `$HOME` or under `$XDG_CONFIG_HOME`, changes nothing; another key's `cosign.pub` fails to
 verify on both versions; a changed `sbom.spdx.json` fails `check.py` (`K2`).
@@ -1983,3 +2004,170 @@ Tests: `internal/cli/remotesession_test.go` (`TestSessionOwnSettingSendsOnlyThat
 `TestParseOnlyAndKindsText`), `TestTheWitnessWordIsNotAnEntryOfTheRecord` (same file),
 `TestDashboardShowsWhetherTheWitnessCheckedTheTurn` (`internal/ui/audits_witness_test.go`), and B12's tests with the
 new lines (`internal/cli/witnessturn_test.go`, `TestRemoteOffConnectsNowhere`).
+
+### B15. `onedroid claims bundle --scan <folder> --scan-rules <file|folder>` adds the result of a Semgrep scan with your own rules; it runs the Semgrep you installed, with its network features off, and names the files Semgrep says it skipped.
+
+A release's claims bundle (B5) can also carry the result of a code scan. Indie does not scan code itself and carries no
+scanner and no rules: it runs [Semgrep](https://github.com/semgrep/semgrep) when it is on your `PATH`, with rules you
+name, and only when you ask.
+
+```sh
+onedroid claims bundle <session> --seq N --out bundle --scan ./src --scan-rules ./rules
+```
+
+**The run.** Indie runs, with no shell, in the scanned folder:
+
+```
+semgrep scan --config <rules, absolute path> --metrics off --disable-version-check --disable-nosem --no-rewrite-rule-ids --json --verbose <folder, absolute path>
+```
+
+- `--metrics off --disable-version-check`: with `--metrics off` alone Semgrep still contacts `semgrep.dev`; with both
+  flags, and rules from your disk, it tried no connection.
+- `--scan-rules` is required and must be a file or folder on this machine. Indie turns it into an absolute path before
+  Semgrep sees it: Semgrep takes a name such as `p/python` as a rule pack of its registry, even when a folder of that
+  name exists. Registry packs are never used: they need the network, and their licence (Semgrep Rules License v1.0) is
+  not an open source one.
+- `--disable-nosem`: a `# nosemgrep` comment in the code does not hide a finding.
+- `--verbose` makes Semgrep list files it skipped, and why (not all of them: see Limits).
+- In the scanned folder, because 1.60.0 and 1.100.0 read `.semgrepignore` from the folder they are started in, and 1.130.0 and
+  newer from the scanned one. Started there, all five versions tried left out the same files.
+- The environment Indie gives Semgrep is yours without any `SEMGREP_*`, `SYFT_*`, `COSIGN_*` or `SIGSTORE_*` variable:
+  `SEMGREP_RULES=p/python`, for one, fetches that pack. Indie adds `SEMGREP_SETTINGS_FILE`, `SEMGREP_LOG_FILE`
+  and `TMPDIR`, all in a temporary folder it removes afterwards: 1.100.0 and 1.130.0 leave a copy of the rules in `TMPDIR`. `HTTP_PROXY`, `HTTPS_PROXY` and `ALL_PROXY`, in capitals and in small letters,
+  become `http://127.0.0.1:9`, a port where normally nothing listens, and `NO_PROXY` is taken out: whatever would still make Semgrep ask for
+  something gets nothing.
+- **Join rules are refused.** A rule with `mode: join` names other rules (`join: refs: - rule:`), and Semgrep resolves each name as it
+  does `--config`: a registry name or a URL is fetched, and a file outside `--scan-rules` is not in the sha256 of the rules. Indie
+  refuses every rules file with such a rule, also one that names no other rule. It searches the text of the file, or of the
+  folder's `.yaml` and `.yml` files, for `mode: join` in the ways YAML and JSON write it, so a rule that only quotes
+  `mode: join` is refused too; one about `os.path.join` is not.
+- Semgrep must be 1.60.0 or newer (the oldest version tested). Indie asks with `semgrep --version --disable-version-check`, in the
+  same folder and environment: `semgrep --version` alone contacts `semgrep.dev`.
+- Both paths are the real ones: when the folder or the rules you name are a link, Indie gives Semgrep what the link points to.
+
+**What goes into the bundle.** One content file, `scan.json`, which Indie writes itself; the manifest names it with its
+sha256, so `check.py` fails if it is changed afterwards (B6). It holds only:
+- Semgrep's version and the sha256 of the rules;
+- per finding: the rule id, the severity, the path relative to the scanned folder, the start and end line;
+- per path not scanned: the relative path and Semgrep's reason. A path can be a whole folder. A reason or a severity that is not
+  one word (letters and `_`) is written as `other`;
+- per file read only in part: the relative path; per rule that ran out of time on a file: the rule id and the relative path;
+- per other warning: the relative path, if it has one.
+
+A path goes into one list by these rules, because Semgrep can name one file in `scanned`, in `skipped` and in `errors` at once:
+- in `skipped` and not in `scanned`: not scanned;
+- in `scanned`, with a `Timeout` warning: that rule ran out of time on it;
+- in `scanned`, with a `PartialParsing` warning, or in `skipped` too with no `Timeout` for it: read only in part. A file can have
+  both a timeout and a part that was not read; then it is in both lists;
+- any other warning, also a `Timeout` or `PartialParsing` for a file that is not in `scanned`: another warning;
+- a path outside the scanned folder is not written.
+
+Semgrep's own JSON is never copied: it can hold the matched source text, so a secret too, and absolute paths. The
+fields above are a fixed list, so `message`, `lines`, `metavars`, the text of `errors`, and any field a later Semgrep
+adds, stay out. The rules are not copied either, because their licence may forbid passing them on.
+
+The sha256 of a rules file is that of its bytes. For a folder it is the sha256 of a text with one line per file under
+it, `<sha256 of the file>  <path relative to the folder, with />` and a newline, sorted by path in byte order; every
+file counts, whatever its ending. It is taken before and after the scan, and must be the same.
+
+**Line.** The bundle line gains `scan: scan.json (Semgrep <version>, rules sha256 <hash>, <N> findings in <K> files;
+<S> paths not scanned: <reasons>; <P> files read only in part; <T> times a rule ran out of time on a file; <W> other
+warnings)`; a part whose count is 0 is left out, but `<N> findings` is always there. It says "paths", because one can be a folder. It never says "clean", "passed" or "secure". Findings do
+not make the command fail: it reports, it does not judge. The B12 footer (`onedroid claims footer`) gains the same line when the turn's bundle has a scan.
+
+Asked for and not possible, the command exits 1 and writes nothing:
+- `scan: semgrep not found on PATH`;
+- `scan: semgrep <version> is older than 1.60.0`, `scan: semgrep's version could not be read`;
+- `scan: --scan needs --scan-rules`, `scan: --scan-rules needs --scan`;
+- `scan: --scan must be a folder on this machine`;
+- `scan: --scan-rules must be a file or folder on this machine` (also for `auto`, a URL or a registry name);
+- `scan: --scan-rules holds a link: <path>`, `scan: --scan-rules holds a file name with a newline`,
+  `scan: --scan-rules holds something that is not a file or folder: <path>` (a pipe, for one);
+- `scan: --scan-rules holds a join rule (mode: join), which can use rules from elsewhere: <path>`;
+- `scan: the rules changed during the scan`;
+- `scan: semgrep could not be run: <why>`, `scan: semgrep exited <code>`, `scan: semgrep reported <n> errors`, `scan: semgrep's output could not be read`: the
+  text of Semgrep's own message is not repeated, because it can quote source. An entry of `errors` with level `error`, or with a level Indie
+  does not know, counts here, also when the exit is 0: a rule that does not load is one, and the findings of the other rules would
+  look like the whole result. An entry with level `warn` or `info` does not refuse; it is in the line, as above;
+- `scan: semgrep scanned 0 files` (Semgrep itself exits 0 and reports 0 findings on an empty folder).
+
+**What leaves the machine.** Nothing: `onedroid egress` lists the run as `ran semgrep (no network features)`, with the
+time, and "The kit opened no connections" (P1) stays true.
+
+**Limits.**
+- The scan finds only what your rules look for. 0 findings says nothing about the rest.
+- **Not every file left out is listed.** Semgrep says nothing about a file in a language that none of the rules covers, a file
+  whose language it does not recognise (a Python file with no ending), a link, or a file that git ignores, so neither does
+  Indie. 1.60.0 and 1.100.0 also say nothing about a file that `.semgrepignore` leaves out when no rule covers its language.
+- Without a `.semgrepignore`, Semgrep uses a list of its own: `tests/`, `test/`, `vendor/`, `build/` and `node_modules/`, among
+  others, and from 1.130.0 also `*.min.js`. So by default your tests are not scanned. These are listed. A `.semgrepignore` in
+  the folder is used in place of that list.
+- Files over 1 MB are not scanned, and are listed.
+- From 1.130.0, in a folder that is not a git repository, one path can stand for a whole folder (`node_modules/m`), so the number of
+  paths not scanned can be lower than the number of files.
+- A value that stands in a file name or in a rule id is written to `scan.json`.
+- A join rule in a spelling the search does not see (the word `mode` written with escapes, for one) reaches Semgrep. It can fetch
+  nothing, but a file on this machine that it names is read, and the sha256 of the rules does not cover that file.
+- The dead-end proxy stops only what honours the proxy variables. Semgrep's own requests for rules do.
+
+Source: `internal/extprog/semgrep.go` (the command lines and the environment), `internal/cli/bundlescan.go` (the flags' checks,
+the run, the rules' sha256, `scan.json` and the line), `internal/cli/joinrule.go` (the search for a join rule).
+
+Tests: `internal/cli/bundlescan_test.go`. A fake `semgrep` on `PATH` records its argv, environment and folder, which are
+asserted (`TestBundleScanRunsSemgrepWithItsNetworkFeaturesOff`, with the manifest's sha256, the footer and the egress line);
+each refusal above gives its line, exit 1 and no bundle (`TestBundleScanRefusals`); a planted value in every free-text field of
+the fake's JSON, and the absolute path of the folder, are nowhere in the bundle (`TestBundleScanCopiesNoTextOfTheSource`); a file
+in `scanned`, `skipped` and `errors` at once goes into the lists above (`TestBundleScanPutsEachPathInItsList`); the sha256 of a
+rules folder is one computed with `sha256sum` (`TestBundleScanRulesFolder`); a changed `scan.json` fails `check.py`
+(`TestBundleScanChangedAfterwardsFailsTheChecker`, run where `ONEDROID_CHECK_PY` names it); the spellings of a join rule are seen, and
+ordinary rules are not taken for one (`TestBundleScanSeesAJoinRule`). The fake is a shell script, so these
+are skipped on Windows. The real Semgrep runs in the network-cut rows of `scripts/egress-test.sh` (skipped, not failed, when
+`semgrep`, `python3` or `ssh-keygen` is not on `PATH`).
+
+Shown (23 Dec 2026): `sh scripts/egress-test.sh <onedroid>` with Semgrep 1.60.0, 1.100.0, 1.130.0, 1.160.0 and 1.190.0 on
+`PATH`, one after the other, in a network namespace with no DNS and no route, with `SEMGREP_RULES=p/python` set and the listener
+described in B13 at `127.0.0.1:9`, where Indie points Semgrep's proxies. For the join rules the same listener is a web server that the
+rules name by its address; `a join rule Indie does not see` writes `mode` with an escape. The folder has a finding behind a `# nosemgrep` comment, a file with a syntax error and a `tests/` folder. The
+version call and both runs are under the listener. The same on all five, but for the version (B13's rows were
+skipped: no `syft` or `cosign` on that `PATH`):
+
+```
+PASS  the listener stands where Indie points Semgrep exit 0
+PASS  claims bundle --scan: a rule that does not load exit 1
+PASS  refused by what Semgrep reports    exit 0
+PASS  refused: nothing written           exit 0
+PASS  claims bundle --scan (1.190.0)     exit 0
+PASS  scan: semgrep tried no connection (0) exit 0
+PASS  scan line: findings, skipped, read in part exit 0
+PASS  the bundle holds no matched text and no path of the scan exit 0
+PASS  claims bundle --scan: a join rule  exit 1
+PASS  refused by its rules               exit 0
+PASS  a join rule Indie does not see     exit 1
+PASS  refused by Semgrep's end           exit 0
+PASS  join rules: nothing asked the server (0) exit 0
+PASS  join rules: nothing written        exit 0
+PASS  control: the join rule by hand asks the server (4) exit 0
+PASS  nothing left in the temporary folder exit 0
+PASS  egress: ran semgrep (no network features) exit 0
+PASS  control: semgrep by hand tries a connection (4) exit 0
+76 passed, 0 failed
+```
+
+By hand, not through Indie (23 Dec 2026, Linux, no route out, `HTTPS_PROXY` and `HTTP_PROXY` pointing
+at a listener that logs each attempt; it sees only programs that honour those variables):
+
+| Run | Exit | Connection attempts |
+|---|---|---|
+| own rule file, no flags (1.190.0) | 0 | 4, `semgrep.dev:443` |
+| own rule file, `--metrics off` only (1.190.0) | 0 | 4, `semgrep.dev:443` |
+| own rule file, both flags (1.60.0, 1.100.0, 1.130.0, 1.160.0, 1.190.0) | 0 | 0 |
+| `--config p/python`, both flags (1.190.0) | 2 | 4 |
+| the same, with a local folder `p/python` (1.190.0) | 2 | 4 |
+| that folder by absolute path, both flags (1.190.0) | 0 | 0 |
+| `SEMGREP_RULES=p/python`, no `--config`, both flags (1.190.0) | 2 | 4 |
+
+The full command line above gave the same 3 findings, exit 0 and 0 attempts on all five versions. With a planted value
+and a rule whose message quotes it, the value was in Semgrep's own JSON on all five, and so were absolute paths.
+What this text says of skipped files, start folders, warnings and time-outs was seen on the same five versions, on small
+folders made for it. A rule that does not load ended with exit 2 or 7, but on 1.100.0, 1.130.0, 1.160.0 and 1.190.0 with exit 0
+when a scanned file was also read only in part.

@@ -213,6 +213,11 @@ function page(p) {
 <meta property="og:description" content="${esc(p.meta.description)}">
 <meta property="og:url" content="${canonical}">
 <meta property="og:type" content="article">
+<meta property="og:image" content="https://onedroid.ai/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The OneDroid wordmark">
+<meta name="twitter:card" content="summary_large_image">
 <style>${CSS}</style>
 </head>
 <body>

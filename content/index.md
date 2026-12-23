@@ -114,7 +114,8 @@ Claude Code session on your machine in a signed record, turns an agent's claims 
 person can check, writes the token cost of each ticket into your commit messages (opt-in per
 repository), and raises an alert on credentials it recognises. It checks the claims an agent hands
 over at the turn end; `onedroid init --claude` has it asked for them at every turn that changed
-something (`onedroid claims ask off` stops that). Nothing leaves
+something (`onedroid claims ask off` stops that, except after a turn that made a release, a pull
+request or a deploy, or wrote a document). Nothing leaves
 your machine unless you run a command that sends it, or turn on the optional claim witness check,
 which then sends each turn's claims and their evidence to the claim witness.
 

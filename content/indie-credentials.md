@@ -6,7 +6,7 @@ section: OneDroid Indie
 order: 48.5
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/e5c4f8c/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.33, text at commit `e5c4f8c`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/ab7f7ce/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.34, text at commit `ab7f7ce`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 4. Leaked-credentials monitor
 

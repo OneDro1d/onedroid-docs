@@ -6,7 +6,7 @@ section: OneDroid Indie
 order: 47
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/61ce7bf/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.32, text at commit `61ce7bf`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/e5c4f8c/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.33, text at commit `e5c4f8c`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 2. Agent output as verifiable claims, with evidence
 
@@ -578,7 +578,7 @@ Session aaaaaaaa-1111-4111-8111-000000000001: 1 turn end(s) recorded.
 Source: `internal/claims/claims.go:117` (`Find`), `:402` (`Rows`); the kit "never fixes" a malformed row.
 Tests: `internal/claims` package, `internal/cli/claimscmd_test.go`.
 
-### B3. Claims are not asked for by default; without a block, `onedroid witness` exits 1 and says how to turn them on.
+### B3. `onedroid init --claude` turns the claims ask on; with the ask off, or a session that kept no block, `onedroid witness` exits 1 and says how to turn it on.
 
 ```sh
 onedroid claims ask
@@ -587,12 +587,20 @@ onedroid witness bbbbbbbb
 
 ```
 Claims ask: off. A block the agent writes is still kept; none is asked for. One session: onedroid claims ask on --session. Every session: onedroid claims ask on.
-onedroid witness: session bbbbbbbb-2222-4222-8222-000000000002 holds no kept claims block (onedroid claims). Claims are not asked for by default, ...
+onedroid witness: session bbbbbbbb-2222-4222-8222-000000000002 holds no kept claims block (onedroid claims). Claims are asked for only while the ask is on (`onedroid init --claude` turns it on; `onedroid claims ask off` turns it off), so an agent may end a session without one: ...
 ```
 
-The second command exits 1. With `onedroid claims ask on`, a turn that changed something and ended
-without a block is sent back once to add one. That send-back is a Claude Code Stop-hook behaviour:
-not shown here, covered by `internal/cli/claimsask_session_test.go` and `internal/cli/initclaims_test.go`.
+The outputs above are of a home where the ask was turned off (or that never ran `init --claude`). The second command
+exits 1. With the ask on, a turn that changed something and ended without a block is sent back once to add one. That
+send-back is a Claude Code Stop-hook behaviour: not shown here, covered by `internal/cli/claimsask_session_test.go`
+and `internal/cli/initclaims_test.go`.
+
+**On by default since B12.** `onedroid init --claude` turns the ask on for every session and prints `Claims ask: on, for
+every session. ...`. `init --claude --no-claims-ask` or `onedroid claims ask off` turns it off. A choice made before is
+kept: a home where `--no-claims-ask` or `claims ask off` was given stays off on a later plain init (`Claims ask: kept as
+you set it`), and a home that never chose gets the ask on. Source: `claimsSetup` (`internal/cli/blackbox.go:45`).
+Tests: `TestInitClaudeTurnsTheClaimsAskOnByDefault` and `TestInitNoClaimsAskAndClaimsAskOffStayOff`
+(`internal/cli/initclaimsdefault_test.go`).
 
 What "changed something" means (`internal/recorder/worktools.go`, `onedroid claims tools`):
 - `Edit`, `Write`, `MultiEdit` and `NotebookEdit` always count.
@@ -674,7 +682,7 @@ Without `--output` (and without the file in `--dir`) the same bundle is written 
 nobody can open is shown as untestable, not as proven.
 
 Needs Python 3 for `check.py`; the kit carries no copy of it and downloads nothing
-([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/61ce7bf/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
+([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/e5c4f8c/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
 part alone, before any witness.
 Source: `internal/cli/bundlecmd.go:148` (`claimsBundle`), `internal/cli/snapshotcmd.go:42`, `:156` (`runCheckPy`),
 `claimrecord/bundle.go`.
@@ -711,13 +719,13 @@ Session aaaaaaaa-...: 8 signature line(s), key ssh-ed25519 AAAAC3Nz...
   What this proves: the record was not changed after it was written, by whoever held the key. The key is a file in this home, so it does not prove the agent could not sign (integrity only).
 ```
 
-Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/61ce7bf/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
+Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/e5c4f8c/docs/SIGNING.md). Tests: `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
 **Limit:** this is integrity, not authenticity: whoever can read `~/.valor/passlist.key` can sign as this machine.
 
 ### B8. `onedroid test` runs the open basic pack (B1 to B10) against Claude Code in throwaway repositories and writes a signed pass list that `onedroid verify` checks offline. (not yet shown)
 
 **Not yet shown here:** `onedroid test` starts real Claude Code sessions and spends tokens (about $0.09 for one
-run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/61ce7bf/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
+run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/e5c4f8c/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
 for this page. What is covered: `TestTestCommandWritesASignedList` (`internal/cli/testcmd_test.go:43`),
 `TestSignedListVerifies` and `TestTamperingIsCaught` (`internal/passlist/passlist_test.go:91`). A pass list is a
 smoke test, not a certificate: its signature proves it was not changed after signing, not that the checks ran
@@ -745,7 +753,7 @@ A claim about a test run, with a test log the witness can read, is checked by th
 with no AI model: 1 credit.
 Any other claim is sent with its evidence, through OpenRouter, to one or more AI models the witness has selected:
 commercial, publicly available or open-weight models, run by their makers or by hosting providers.
-It costs 1 credit plus the listed price of each model run.
+It costs 1 credit plus the listed price of each model run. Each record is also sealed in a batch anchored on Base mainnet: at least 1 credit more.
 The models in use and their prices are at https://evidence.onedroid.ai/api/witness/price.
 The records are private and the witness keeps no copy of the evidence.
 Turn it off at any time: onedroid claims remote off
@@ -940,10 +948,10 @@ Source: `internal/cli/claimsremote.go:170` (the command), `internal/cli/remotech
 `internal/claimcheck/claimcheck.go` (the client), `internal/cli/audit.go` (`render`, `fixReason`),
 `internal/ui/audits.go`. Tests: `TestRemoteKeyIsStoredPrivatelyAndNeverPrinted` (`internal/cli/claimsremote_test.go:289`),
 `TestRemoteShowAndFixNeedAKeyAndConsent` (`:347`), `TestRemoteOffConnectsNowhere` (`:454`),
-`TestRemoteShowAnswersEachRowAndTheDifferences` (`:490`), `TestRemoteFixSendsTheWitnessFindingBack` (`:564`),
-`TestRemoteFixIsCappedAtTheRoundsAndCachesIdenticalChecks` (`:656`), `TestRemoteRowsThatAreNotSent` (`:706`),
-`TestRemoteEvidenceIsCappedAtFiveAndWindowed` (`:740`), `TestRemote402StopsTheTurnsRemainingSends` (`:816`),
-`TestRemoteHungWitnessEndsWithinTheBudget` (`:891`), `TestRemoteKeepsRecordsLogsEgressAndNeverStoresTheKey` (`:910`),
+`TestRemoteShowAnswersEachRowAndTheDifferences` (`:491`), `TestRemoteFixSendsTheWitnessFindingBack` (`:565`),
+`TestRemoteFixIsCappedAtTheRoundsAndCachesIdenticalChecks` (`:657`), `TestRemoteRowsThatAreNotSent` (`:707`),
+`TestRemoteEvidenceIsCappedAtFiveAndWindowed` (`:741`), `TestRemote402StopsTheTurnsRemainingSends` (`:817`),
+`TestRemoteHungWitnessEndsWithinTheBudget` (`:892`), `TestRemoteKeepsRecordsLogsEgressAndNeverStoresTheKey` (`:911`),
 `TestRemoteCachesOnlyAnswersThatWouldNotChange` (`internal/cli/remotecache_test.go:14`),
 `TestRemoteQuotesIndexTheCanonicalText` (`internal/cli/remotequotes_test.go:16`),
 `TestDashboardShowsTheWitnessAnswerNextToIndiesMark` (`internal/ui/audits_witness_test.go:16`).
@@ -1088,6 +1096,12 @@ name every source (an address, or a file by its name alone) and, for each claim,
 line, not only the first; the witness reads the first one's file for its checks. One source behaves as before. Tests:
 `internal/cli/auditmulti_test.go`, `plugins/argus-claims/toolkit/tests/test_several_sources.py`.
 
+With `--print`, `--max-usd X` (also on `resume`) is passed on as Claude Code's own `--max-budget-usd`, and the run's settings
+record it. It is not a hard limit: Claude Code compares its own cost estimate with it after each model response, so a run
+can spend more. Without `--print` it is refused, because Claude Code keeps to a budget only in print mode. `--max-credits`
+caps the witness credits only. Tests: `TestAuditMaxUSDIsPassedToClaudeAsItsBudget`, `TestAuditMaxUSDIsCheckedAndNeedsPrint`,
+`TestAuditResumeTakesMaxUSD` in `internal/cli/auditcmd_test.go`.
+
 `onedroid audit resume RUN-ID` starts Claude Code again on a run that stopped. Implemented in
 `internal/cli/auditcmd.go` (`auditCmd`, `auditResume`), `auditwitness.go` (`auditWitness`) and `auditreport.go`.
 
@@ -1173,7 +1187,7 @@ credits (ceiling 300)`, and with a ceiling of 47 it sent nothing and said `the e
 at most 20 for page observations), is over the ceiling, 47. Nothing was sent.` (`internal/cli/auditwitness.go:1157`,
 `:896`; `TestAuditWitnessRefusesOverTheCeilingBeforeSendingAnything`, `internal/cli/auditwitness_test.go:1259`).
 
-The default `--max-credits` is 330 (`internal/cli/auditcmd.go:48`): the default 25 claims, each with a quote check and a
+The default `--max-credits` is 330 (`internal/cli/auditcmd.go:52`): the default 25 claims, each with a quote check and a
 judged claim, at their least cost (25 x 13 = 325), plus the one page observation of a page checked by URL (5). So a
 default run fits its own default ceiling whether it checks a page or a local file (`internal/cli/auditselect.go:200`;
 `TestAuditDefaultClaimCountFitsTheDefaultCeilingAtTheLeastJudgedPrice`, `internal/cli/auditselect_test.go:233`). It
@@ -1437,13 +1451,13 @@ unless you pass `--public`, and a file audit fetches no page.
 
 **From another agent or a script.** Any program that can run a command can start a check. Three conditions, and one flag:
 1. **Consent on record, per store.** A person answers yes once in a terminal (`auditConsent`,
-   `internal/cli/auditcmd.go:654`). It is kept as `audit_consent` in the config of that store (`$VALOR_HOME`, else
+   `internal/cli/auditcmd.go:692`). It is kept as `audit_consent` in the config of that store (`$VALOR_HOME`, else
    `~/.valor`: `Home`, `internal/recorder/store.go:40`), so another user or another `VALOR_HOME` needs its own. With none
    on record and no terminal, none of the page is sent, Claude Code is not started, and the exit is 2 (the price list is
    read, to print the cost). `--public` needs a terminal every time, or `--confirm-public` on the command line: without
    either, the run is refused (exit 2) and nothing is sent.
    The check is that standard input is a character device other than the null device (`isTerminal`,
-   `internal/cli/claimsremote.go:350`). It cannot tell a person from a script that answers through a pseudo-terminal.
+   `internal/cli/claimsremote.go:497`). It cannot tell a person from a script that answers through a pseudo-terminal.
    Input from `/dev/null` is not a terminal: no question is asked, and the run is refused with the "not a terminal"
    message (`onedroid claims remote show|fix` names `--yes`). The device is recognised by what it is, not by its name:
    as standard input it is named `/dev/stdin`, not `/dev/null`. Tests: `TestTheNullDeviceIsNotATerminal`,
@@ -1455,13 +1469,13 @@ unless you pass `--public`, and a file audit fetches no page.
    run without one does all of Claude's work first and then stops at the witness step with exit 2. `onedroid claims
    remote` says whether a key is set. Once it is, `onedroid audit witness RUN` and `onedroid audit report RUN` finish
    the run.
-3. **`claude`, `python3` 3.12 or newer and `onedroid` on the PATH.** `auditTools` (`internal/cli/auditcmd.go:622`)
+3. **`claude`, `python3` 3.12 or newer and `onedroid` on the PATH.** `auditTools` (`internal/cli/auditcmd.go:660`)
    checks that the first two are there, and python's version. It does not check that Claude Code is signed in, nor
    `onedroid`, which the plugin's steps 11 and 12 call by name (`plugins/argus-claims/skills/run/SKILL.md:51,54`). The check
    runs in a Claude Code session with Claude Opus 5.5 sub-agents (`plugins/argus-claims/agents`), on that machine's
    Claude login or API key, whichever agent called it: the caller's own model does none of it.
 4. **Pass `--print`**, so that Claude Code runs headless (`claude -p`; `claudeCommand`,
-   `internal/cli/auditcmd.go:585`). A run without it and without a terminal has not been
+   `internal/cli/auditcmd.go:620`). A run without it and without a terminal has not been
    tested with a real check.
 
 The first real run, on https://onedroid.ai/privacy (30 Nov 2026, witness step and report):
@@ -1493,3 +1507,388 @@ against the graders.
 Tested by `internal/cli/auditcmd_test.go`, `auditwitness_test.go`, `auditjudge_test.go`, `auditanswers_test.go`,
 `auditselect_test.go`, `auditreport_test.go`, `auditbreaker_test.go`, `auditrevise_test.go`,
 `internal/claimcheck/ratelimit_test.go` and the plugin's own suite (`plugins/argus-claims/toolkit/tests`, Python 3.12).
+
+### B11. With `onedroid claims github on`, a "pushed" sentence is also checked against GitHub at the turn end: the branch must hold the commit the push output named, and the line says GitHub's answer or why GitHub was not consulted.
+
+The session record shows a push that went through; GitHub shows whether the branch still holds it. The check is off
+by default and has its own consent, separate from the claim witness's (B9): it goes to GitHub with your own gh sign-in
+or `GH_TOKEN`/`GITHUB_TOKEN` (never stored) and sends owner/repo, the branch and the commit, never a claim's text.
+
+```sh
+onedroid claims github on        # shows what is sent, asks on a terminal; --yes to agree in a script
+onedroid claims github status
+onedroid claims github off       # stops every call
+```
+
+What a "pushed" line says, by case:
+- Off: the record's mark, and `GitHub not consulted: off (onedroid claims github on)`.
+- The branch is at the commit, or moved on with the commit in its history (`compare/{sha}...{branch}` is `identical`
+  or `ahead`): the record's green, and `GitHub: main is at def5678`.
+- The branch does not hold it (`diverged` or `behind`), or GitHub has no such commit: red, with the record's evidence
+  still shown, e.g. `GitHub: main is at 9999999, which does not include def5678`.
+- Not decided, the record's mark stands: the remote is not GitHub (the repository is read from the push's own "To"
+  line, github.com or `$GH_HOST`), the branch shows no ref (often merged and deleted), no gh and no token, GitHub
+  unreachable, or the turn end's time for GitHub spent (15 s; 5 s a call, and a hung `gh` is killed).
+
+Only the reply's supported push sentences are asked about, so the witness's block rows and GitHub's reply lines stay
+apart. Every call is in the egress log as `stop github` (P1); decided answers are kept per session by remote, branch
+and commit, so the same question is not asked twice.
+
+Source: `githubAudit` (`internal/cli/ghcheck.go:76`), `ghAnswer` (`internal/cli/ghcheck.go:150`), `CheckPush`
+(`internal/ghclaims/ghclaims.go:45`), `withRemote` (`internal/verdict/remote.go:48`), `pushTargets`
+(`internal/verdict/remote.go:28`), `githubCheckOn` (`internal/cli/claimsgithub.go:30`), `WithTimeout`
+(`internal/post/refs.go:16`). Tests: `internal/cli/ghcheck_test.go`, `internal/cli/claimsgithub_test.go`,
+`internal/ghclaims/ghclaims_test.go`, `internal/verdict/remote_test.go`, `internal/post/ghtimeout_test.go`.
+
+**Limits.** A push whose output names no commit (a new branch) is not decided yet. Claims that a pull request was
+opened or merged, or that CI passed, are not checked against GitHub yet: they stay as before (a run elsewhere is
+unproven, not disproven).
+
+### B12. At the end of a turn that made a release, a pull request or a deploy, or wrote a document, the claim witness checks that turn's claims with a private record even when `claims remote` is off; without your key or consent the turn ends with the line `claims not checked by witness (no key or consent: …)`, never in silence.
+
+A release, a pull request, a deploy or a document is output other people rely on. Such a turn's claims are checked by the claim witness (B9) whether or not you
+switched the per-turn check on, and the output carries the claims and the witness's record, so its readers can check
+them too.
+
+**Which turns.** A turn counts when one of its tool calls, read whole when the call is made (in the PreToolUse hook,
+beside the note that decides whether a Bash call can change anything, `noteBash` in `internal/recorder/worktools.go`),
+is one of these:
+
+| Kind | Bash command (its first words, after `sudo`, `env`, `timeout` and the like) | Other tool calls |
+|---|---|---|
+| release | `gh release create`; a `git push` of a tag (`--tags`, or a ref that is a tag); a `git push` to the repository's default branch (below); `npm publish`; `goreleaser release` | an MCP tool whose name has the word `publish` or `release` |
+| pull request | `gh pr create`; `gh pr merge` | an MCP tool whose name holds `pull_request` with `create` or `merge` |
+| deploy | `kubectl apply`, `kubectl create`, `kubectl set image`, `kubectl rollout restart`; `helm install`, `helm upgrade`; `docker push`; `buildctl … push=true`; `doctl apps create-deployment`; `az deployment … create` (a template deploy at any scope; `what-if`, or a `--what-if` preview, is not one); `az webapp up` (not with `--dryrun`); `az … deploy` (a word after `…` without `=` counts only among the subcommands, before the options: `az webapp deploy`, never `az storage blob upload --name deploy`) | none by default |
+| document | none by default | `Write`, `Edit`, `MultiEdit` of a file ending `.md`, `.mdx`, `.rst`, `.adoc` or `.docx`, or under a `docs/` folder, except the agent's own working files (below); an MCP tool that writes a page (`engram_write`, `engram_update`, `confluence_create_page`, `confluence_update_page`, `publish_version`) |
+
+**A push to the default branch is a release.** In most repositories a push to the default branch deploys, or is what a
+merged pull request does, with no tag. The default branch is read from the repository in the call's working folder:
+the remote's `HEAD` (`git symbolic-ref refs/remotes/<remote>/HEAD`), else `main`, else `master`, whichever exists. A
+`git push` counts when its destination is that branch: a refspec whose destination is it (`git push origin main`,
+`HEAD:main`, `x:refs/heads/main`), or no refspec while the checked-out branch is it. A push to any other branch does not
+count. A push whose destination cannot be read (a remote or branch from a shell variable) does not count, as in Limits.
+
+**The agent's own working files are not documents.** By default a write to these does not count:
+- `NOTES.md`, `CLAUDE.md`, `AGENTS.md` and `MEMORY.md`, in any folder;
+- anything under a `.claude/`, `memory/` or `handoffs/` folder;
+- the session's own claims files: a file the session passes to `onedroid claims submit`, and Indie's files in its home.
+
+A turn whose only document writes are to these files is not witnessed as a document turn. These are notes an agent
+keeps for itself in nearly every turn, not output other people rely on, and witnessing them would cost credits on
+almost every turn of a notepad session.
+
+`onedroid claims witness-on` lists the kinds and the exclusions; `onedroid claims witness-on add|remove <command
+prefix|tool name|word|path>` changes either list for this home, as `onedroid claims tools` does for what counts as
+work. The record's own entries are not enough to decide: a tool call's summary is cut at 200 characters and its input
+is kept only as a hash (`internal/recorder/hook.go`), so the decision is noted when the call is made, as `noteBash`'s
+is.
+
+**What happens at that turn's end.**
+1. The turn is asked for claims, as if the claims ask were on, so there is something to witness (`witnessedTurnAtStop`,
+   `internal/recorder/witnessturn.go:62`, used by `claimsAtStop`). A claims block it already submitted or wrote is used
+   as it is. A call Claude Code refused before it ran (a deny rule, a "No" in the permission dialog, another hook's block;
+   Indie reads these from the transcript at the turn's end) does not make the turn count, and neither does a call of an
+   earlier prompt. The ask also tells the agent, once, to put the claims and the witness record into what it made.
+2. If a key is stored and your consent recorded, each row goes to the witness as in B9, with a private record, whatever
+   the mode (`show`, `fix` or the new `releases`; with `off` nothing is sent, as consent is cleared). Nothing is sent
+   back to the agent unless you chose `fix`. The signed records are kept in `claims-remote/records/` as in B9.
+3. The turn-end lines say, under the claims (B14 adds a line for any other turn whose claims were not checked):
+
+```
+witnessed (release: gh release create v0.7.0): 2 supported, 1 not supported, 0 cannot witness; 33 credits
+```
+
+   the credits being the sum the witness reported for this turn's checks (a cached answer costs 0, `1 credit` in the
+   singular, as B9's summary line, `remoteSummary` in `internal/cli/remotecheck.go`); or one of these, instead:
+   - `claims not checked by witness (witness off)`: the mode is off (B14)
+   - `claims not checked by witness (no key or consent: onedroid claims remote key, then onedroid claims remote releases --yes)`
+   - `not witnessed: no claims` (the agent submitted none after it was asked)
+   - `claims not checked by witness (<the witness's error>)` (a 401, 402 or 403, unreachable, or `out of time`)
+
+   Until B14 these read `not witnessed: no key or consent` and `not witnessed: <the witness's error>`.
+4. The ask tells the agent to put the claims and the witness record into what it made: the pull request's body or a
+   comment, the release notes, or the document's footer. `onedroid claims footer [--session ID] [--turn N]` prints that
+   part in Markdown, from the turn end's saved audit (`--turn N` is the Nth turn end that had claims; the last by
+   default). It holds no path of your machine and no key:
+
+```
+## Claims and witness record
+
+Each mark is OneDroid Indie's own check of the claim against the session record; the witness line is the OneDroid claim witness's answer.
+
+- 🟢 **C-001** Reverse is defined
+  - witness: NOT SUPPORTED (judged-contradicted)
+  - record: `2d5e0f…` (the record's id, 64 hex characters)
+- 🟢 **C-003** the package is named reverse
+  - witness: SUPPORTED (judged-supports)
+  - record: `9b1c4a…`
+
+Verify a record offline: `witness-verify <record id>.json` (the witness's open verifier, run on the signed record file the person who ran the turn keeps).
+```
+
+**These lines came from the test harness, not a live session.** They are asserted by tests that replay the hook JSON
+into `onedroid hook claude` and use a fake witness on 127.0.0.1 (as B9's tests do); the two ids above are cut for
+reading. Nothing was run against the development or production witness for B12.
+
+**Consent and key stay yours.** A new mode, `onedroid claims remote releases --yes`, agrees to send only the claims of
+these turns (`--url` and `--yes` as for `show`; without `--yes` it prints the text and records nothing). Its consent
+text names the kinds (a release, a pull request, a deploy, a document), what is sent and what it costs, as B9's does, and
+the time you agreed is recorded. A release never implies consent: being one of these turns is not agreeing to send
+anything. `show` and `fix` include these turns already. Without a key, or without a recorded consent, nothing is sent,
+and the turn says `claims not checked by witness (no key or consent: …)` (B14; `not witnessed: no key or consent` until then). In the Exec app the person's witness key comes with their sign-up;
+until it does, every such turn there shows that line.
+
+**Limits.**
+- A release, deploy or document made by a script (`./deploy.sh`), from a shell variable, or by a Bash redirect
+  (`cat > notes.md`) is not recognised unless its prefix is added to `witness-on`.
+- A turn that is not recognised is not witnessed, and Indie's own check of its claims still runs as before.
+- Whether the footer was really put into the pull request, release or document is not checked yet.
+- A key of a private Evidence instance with the public address counts as "no key or consent" (B9 refuses to send it).
+- Not run against a real witness: see above.
+
+**With it, claims are asked for by default (B3 changed).** This release also turns the claims ask on by default on
+every install that runs `onedroid init --claude`; see B3.
+
+Source: `witnessActive` (`internal/cli/witnessturn.go:96`), `witnessTurnLines` (`internal/cli/remotesession.go:139`),
+`witnessedLine` (`internal/cli/witnessturn.go:116`), `releasesConsentText` (`internal/cli/witnessturn.go:24`),
+`footerText` (`internal/cli/witnessfooter.go:97`), `WitnessTurnNotes` (`internal/recorder/witnessturn.go:35`).
+Tests: `internal/recorder/witnessask_test.go` (the forced ask, refused calls, earlier prompts) and
+`internal/cli/witnessturn_test.go`: `TestWitnessedLineAtAReleaseTurnInReleasesMode`,
+`TestWitnessedLineCountsOneCreditSingular`, `TestNotWitnessedWithoutKeyOrConsent`,
+`TestReleaseTurnWithoutClaimsIsAskedThenNotWitnessed`, `TestNotWitnessedWhenTheWitnessRefusesOrIsSlow`,
+`TestReleasesModeConsentTextAndStatus`, `TestClaimsFooterPrintsClaimsMarksAnswersAndRecords`.
+
+### B13. `onedroid claims bundle --sbom <folder|archive>` adds a software bill of materials made by Syft, and `--sign-key <cosign key>` signs the bundle with Cosign; both use programs you installed, with their network features off.
+
+A release's claims bundle (B5) can carry two more things a reader of the release checks: what went into it (an SBOM)
+and who vouches for the bundle (a signature). Indie does not make either itself, and carries no copy of either tool:
+it runs [Syft](https://github.com/anchore/syft) and [Cosign](https://github.com/sigstore/cosign) when they are on
+your `PATH`, and only when you ask.
+
+```sh
+onedroid claims bundle <session> --seq N --out bundle --sbom ./dist/app.tar.gz --sign-key ~/.cosign/cosign.key
+```
+
+**The SBOM.** With `--sbom <target>` (a folder, or an archive Syft can read), Indie runs, with no shell:
+
+```
+syft scan <target> -o spdx-json=<Indie home>/sbom-<random>/sbom.spdx.json -c <Indie home>/syft.yaml -q
+```
+
+- `<Indie home>/syft.yaml` is written by Indie and sets every switch of Syft's that can reach the network to false:
+  `check-for-app-update: false`, `enrich: []`, `golang.use-packages-lib: false`, `golang.search-remote-licenses:
+  false`, `java.use-network: false`, `javascript.search-remote-licenses: false`, `python.search-remote-licenses:
+  false` and `cpp.vcpkg-allow-git-clone: false`. A switch left unset is Syft's own choice: with `go` on `PATH`,
+  `golang.use-packages-lib` runs the go tooling, which asks `proxy.golang.org` about a Go repository's modules (seen
+  with Syft 1.58.0 under a cut network, with the first B13 file, which set only the first two). Syft reads a `.syft.yaml` from the folder it is
+  run in (a repository can commit one, and `enrich: [all]` there sends package names to Maven Central, npm and
+  others); `-c` replaces that search, so only Indie's file applies.
+- The environment Indie gives Syft is yours without any `SYFT_*`, `COSIGN_*` or `SIGSTORE_*` variable (Syft never sees
+  `COSIGN_PASSWORD`), plus `SYFT_CHECK_FOR_APP_UPDATE=false`; without that, Syft asks `toolbox-data.anchore.io` for
+  its newest version at every run.
+- `sbom.spdx.json` is copied from that temporary folder (then removed) into the bundle as a content file: the manifest
+  names it with its sha256, so `check.py` fails if it is changed afterwards, as for any file (B6).
+
+**The signature.** With `--sign-key <path>` (a Cosign private key; its password, if any, is read by Cosign from your
+`COSIGN_PASSWORD`, which Indie passes on and never reads, prints or records), after the bundle is written, Indie runs:
+
+```
+cosign sign-blob --key <path> --new-bundle-format=true --use-signing-config=false --tlog-upload=false --bundle <bundle>.sigstore.json --yes <bundle>/manifest.json
+```
+
+- The manifest names every file of the bundle with its sha256, so signing it signs them all. The signature file sits
+  beside the bundle folder, not in it, so the folder `check.py` checks is the same with or without a signature.
+- `--new-bundle-format=true`: the file is always a Sigstore bundle (`application/vnd.dev.sigstore.bundle.v0.3+json`),
+  as its name says. Cosign 2.6 writes its older format (a bare `base64Signature`) unless asked; Cosign 3 writes the
+  Sigstore bundle by default.
+- Beside it Indie writes `<bundle>.trusted-root.json`, holding only
+  `{"mediaType":"application/vnd.dev.sigstore.trustedroot+json;version=0.1"}`: a trusted root that trusts no
+  authority, no log and no timestamp service. Cosign 2.6 will not check a Sigstore bundle without a trusted root: it
+  refuses (`trusted root is required when using new bundle format`), as observed with the network cut; the key itself
+  is named on the command line, so nothing else needs trusting.
+- `--use-signing-config=false --tlog-upload=false`: nothing is sent anywhere. Without them, Cosign 3 fetches a signing
+  configuration and a trusted root from Sigstore's public TUF repository and writes the signature's hash to the public
+  Rekor log. A public Rekor entry is only made with keyless signing and your consent, which this claim does not cover.
+- The environment Indie gives Cosign is yours without any `SYFT_*`, `COSIGN_*` or `SIGSTORE_*` variable, except
+  `COSIGN_PASSWORD`. `HOME` stays yours: a KMS key's client finds its credentials there (`~/.aws`, `~/.config/gcloud`,
+  `~/.azure`, `~/.vault-token`), and with these flags `cosign version` and `cosign sign-blob` write nothing under it
+  (checked with v2.6.6 and v3.1.7, network cut, an empty `HOME`). A reader's `cosign verify-blob` stores Sigstore's
+  built-in root in `~/.sigstore`; Indie never runs it.
+- Cosign must be v2.6.6 or newer (the first tested version that accepts both flags; Indie reads `cosign version` and
+  compares the numbers, so v2.10.0 is newer than v2.6.6, and a pre-release of v2.6.6 is older). A version that does
+  not start with three numbers, such as `(devel)` from a `go install`, is refused. Cosign 3 marks both flags
+  deprecated: if a version refuses them, nothing is signed and the line says why; Indie never falls back to Cosign's
+  defaults.
+
+Anyone can check the signature with no network, with Cosign 2.6.6 or 3 whichever version signed it:
+
+```
+cosign verify-blob --key cosign.pub --bundle <bundle>.sigstore.json --insecure-ignore-tlog=true --trusted-root <bundle>.trusted-root.json <bundle>/manifest.json
+```
+
+(Cosign 3 also accepts the line without `--trusted-root`.) A changed `manifest.json` fails with `invalid signature`.
+
+**Lines.** The bundle line gains `SBOM: sbom.spdx.json (Syft <version>, <N> packages)` and `signed:
+<bundle>.sigstore.json (Cosign <version>, key <hint>, no transparency log)`. The key `<hint>` is the
+`verificationMaterial.publicKey.hint` of the bundle Cosign wrote, which Indie reads from that file (never from the
+key): the base64 of the SHA-256 of the public key in DER form, the same value a reader computes from `cosign.pub`
+with `openssl pkey -pubin -in cosign.pub -outform DER -out pub.der`, then `openssl dgst -sha256 -binary pub.der`,
+base64-encoded. Asked
+for and not possible, the command exits 1 and writes nothing:
+- `sbom: syft not found on PATH`, `sign: cosign not found on PATH`;
+- `sign: cosign <version> is older than v2.6.6; nothing signed`, `sign: cosign version <version> cannot be compared
+  with v2.6.6; nothing signed`;
+- `sbom: syft exited <code>: <its last line>`, `sign: cosign exited <code>: <its last line>`; when `COSIGN_PASSWORD`
+  is not set and the key is a file, the Cosign line ends `(set COSIGN_PASSWORD if the key has a password; an empty
+  value for none)` (a Cosign that cannot ask for the password ends with `reading key: inappropriate ioctl for device`);
+- `sign: <bundle>.sigstore.json holds no verificationMaterial.publicKey.hint` (a Cosign that wrote its older format).
+
+The B12 footer (`onedroid claims footer`) gains the same two lines when the turn's bundle has them, with the verify
+command above.
+
+**What leaves the machine.** Nothing: both programs run with their network features off, and `onedroid egress`
+lists each run as `ran syft (no network features)` or `ran cosign (no transparency log)`, with the time. "The kit
+opened no connections" (P1) stays true. `scripts/egress-test.sh` runs both, with the network cut, over a
+repository holding a `.syft.yaml` with `enrich: [all]` (below).
+
+**Limits.**
+- The SBOM lists what Syft finds: a `package.json` alone gives no npm package (Syft needs a lockfile or the installed
+  packages).
+- A key held by a KMS (`awskms://` and the like) is passed to Cosign as written; reaching the KMS is a connection
+  Cosign makes, and the line says `key held by <scheme>`.
+- Keyless signing (an identity from Sigstore's Fulcio) and a Rekor entry are not part of this claim.
+
+Source: `internal/extprog/extprog.go:46` (`SyftArgs`), `:51` (`CosignArgs`), `:58` (`SyftEnv`), `:67` (`CosignEnv`, the only
+place that starts either program), `internal/cli/bundleextras.go:34` (`preflight`: program found, Cosign version read),
+`:81` (`runSyft`), `:127` (`sign`), `:201` (`footerWithBundle`), `:225` (`printPrograms`), `internal/egress/programs.go`
+(the run log, `programs.jsonl`, apart from `egress.jsonl`: a run is not a connection).
+Tests: `internal/cli/bundleextras_test.go` (`TestBundleSbomAndSignRunFakePrograms` `:91`: the argv, environment and working
+directory the fake `syft` and `cosign` recorded, Syft's config file, the manifest's sha256 of the SBOM, the two files beside the
+folder, the lines, the footer and the egress rows; `TestBundleSbomOrSignAskedForAndNotPossibleWritesNothing` `:287`: each
+refusal line, exit 1, no folder; `TestBundleWithoutTheFlagsRunsNoProgram` `:337`;
+`TestBundleSignatureWithoutKeyHintIsRefused` `:383`; `TestBundleCosignKeepsTheUsersHome` `:399`;
+`TestBundleCosignVersionRefusals` `:420`; `TestBundleCosignFailureNamesThePassword` `:437`),
+`internal/extprog/extprog_test.go`. The
+fake programs are shell scripts, so the tests are skipped on Windows. The real programs run in the network-cut rows of
+`scripts/egress-test.sh` (skipped, not failed, when `syft`, `cosign` or `ssh-keygen` is not on `PATH`). Not shown by a
+test yet: a changed `sbom.spdx.json` failing `check.py` (shown by hand, below).
+
+Shown (21 Dec 2026): `sh scripts/egress-test.sh <onedroid>` with Syft v1.58.0, Go and Cosign v2.6.6 on `PATH`, then
+with Cosign v3.1.7, each in a network namespace with no DNS and no route, ran from a Go repository whose `.syft.yaml`
+asks for `enrich: [all]` and `check-for-app-update: true`. A listener on 127.0.0.1, with `HTTPS_PROXY` and
+`HTTP_PROXY` pointing at it, logs every connection attempt (a cut network makes an attempt fail silently, and Syft still
+exits 0); Syft run by hand with the repository's own file is the control that shows the listener sees them. It sees
+only programs that honour the proxy variables (Go's `net/http` and the `go` command do). With the first B13 file the
+same script failed `bundle: syft and cosign tried no connection (1)` with `CONNECT proxy.golang.org:443`; with
+today's:
+
+```
+PASS  claims bundle --sbom --sign-key (syft, cosign) exit 0
+PASS  bundle: syft and cosign tried no connection (0) exit 0
+PASS  control: syft by hand with the target's .syft.yaml tries 4 connection(s) exit 0
+PASS  bundle line: SBOM by Syft          exit 0
+PASS  bundle line: signed, no transparency log exit 0
+PASS  cosign verify-blob (offline, the line Indie prints) exit 0
+PASS  cosign verify-blob: a changed manifest fails exit 1
+PASS  the target's .syft.yaml is left as it was exit 0
+PASS  egress: ran syft (no network features) exit 0
+PASS  egress: ran cosign (no transparency log) exit 0
+PASS  egress before post                 exit 0
+PASS  egress: no kit connections yet     exit 0
+69 passed, 0 failed
+```
+
+Tested so far by hand only, with the network cut (21 Dec 2026): the flags' behaviour on Cosign v2.2.4, v2.6.6 and
+v3.1.7 and Syft v1.58.0; a bundle signed with the line above by v2.6.6 and by v3.1.7 checked by both versions with the
+verify line above (each `Verified OK`, each failing once `manifest.json` changed); the hint equal to the base64
+SHA-256 of the DER public key for both. Through Indie, by the gatekeeper's own test (21 Dec 2026, Syft v1.58.0,
+Cosign v2.6.6 and v3.1.7, network cut): both lines and a `check.py` pass; a `.syft.yaml` that excludes everything,
+in the working folder, in `$HOME` or under `$XDG_CONFIG_HOME`, changes nothing; another key's `cosign.pub` fails to
+verify on both versions; a changed `sbom.spdx.json` fails `check.py` (`K2`).
+
+### B14. The claim witness can be switched on for one session, and for one kind of output; every turn end whose claims the witness did not check says `claims not checked by witness`, in the turn-end line, in the session's saved audit and on the dashboard.
+
+Many sessions often share one Indie home (one machine, one `$HOME`). B9's `onedroid claims remote show|fix|releases`
+is one setting for all of them: switched on for one session, every session there sends its claims and spends the
+key's credits. And a turn whose claims were not sent said nothing at all, so a reader could not tell "checked and fine"
+from "never checked".
+
+**One session.** `--session` sets the mode for one session only, as `onedroid claims ask --session` does (B3): the id
+from `$CLAUDE_CODE_SESSION_ID`, the variable Claude Code sets in every Bash call of a session, or `--session ID`.
+
+```
+onedroid claims remote releases --only document --session --yes
+onedroid claims remote off --session
+onedroid claims remote default --session
+```
+
+- `show`, `fix` or `releases` with `--session` turns the witness on for that session in that mode, with the session's
+  own consent (`--yes`, or a typed `y` in a terminal, as B9), recorded with its time for that session only. The key
+  stays the home's (`onedroid claims remote key`); without one, nothing is turned on, as B9.
+- `off --session` sends nothing from that session, whatever the home's setting.
+- `default --session` drops the session's own setting: the home's applies again.
+- A session's setting wins over the home's. `--url` and `--rounds` stay the home's and are refused with `--session`.
+- The setting is a file named after the session id (`<id>.json`) under `<home>/claims-remote/sessions/`, never read
+  or written through a link, so it touches no other session and survives a re-init. A setting that cannot be read
+  counts as off for that session at its turn ends (nothing is sent), and the reason goes to `errors.log`.
+- `onedroid claims remote` (the status) says, inside a session, whether that session follows the home's setting or has
+  its own; the home's `off` says how many sessions keep their own setting on; `onedroid egress` names them too.
+
+**One kind of output.** `releases --only <kinds>` checks only the turns that made those kinds (B12's table: `release`,
+`pull-request`, `deploy`, `document`, comma-separated). `releases` without `--only` is all four, as in B12. `--only` is
+refused with `show` and `fix`, which check every turn with claims. It works for the home (no `--session`) and for one
+session. The consent text names only the kinds chosen.
+
+**Every turn end with claims says whether the witness checked them.** When the witness answered, B9's lines say so
+(`Claim witness: …` under the claims), and B12's `witnessed (…)` line for a release, pull request, deploy or document
+turn. Otherwise the turn end ends with
+
+```
+claims not checked by witness (<why>)
+```
+
+where `<why>` is one of:
+- `witness off`: the home's mode is off and the session has no setting of its own;
+- `witness off for this session`: `off --session`, or a session setting that cannot be read;
+- `no key or consent: onedroid claims remote key, then onedroid claims remote releases --yes`: B12's line until now,
+  `not witnessed: no key or consent`, which this changes;
+- `only <kinds> turns are checked`: `releases` mode, and this turn made none of those kinds (`only release, pull
+  request, deploy and document turns are checked` without `--only`);
+- the witness's error, as B12 (`401`, `402`, `403`, unreachable, `out of time`): B12's `not witnessed: <error>`, which
+  this changes. B9's `Claim witness: not checked: …` line stays above it.
+
+B12's `not witnessed: no claims` stays: that turn has no claims to check. A turn end with no claims block shows no
+witness line, as before.
+
+**Where it shows.**
+- The turn-end line goes to the terminal. Claude Code keeps it in the session's transcript, in the Stop hook's
+  `stop_hook_summary` entry.
+- The saved turn audit (`audits/<session>.jsonl`, one line per turn end with claims) keeps it in `witness`: the line's
+  own words, `claims not checked by witness (<why>)`, or, when the witness answered,
+  `checked=<n> supported=<n> not_supported=<n> cannot_witness=<n> credits=<n>`.
+- `onedroid show` prints it in the session's timeline, under the turn's last message, as a `witness` row with `-` for
+  its number.
+- The dashboard's session page shows it on the turn, under its marks: the not-checked line as it is, or
+  `witness: <n> supported, <n> not supported, <n> cannot witness; <n> credits`.
+
+**Limits.**
+- The key and the agent key (`claims remote agent-key`) stay one per home, so the witness cannot tell which session
+  of that home sent a claim. Records name the session id.
+- A session that has ended keeps its file; `default --session ID` removes it.
+- It is not an entry of the session's record, so `onedroid sessions verify` does not cover it and a connected plane is
+  not sent it. A plane that does not know the kind would report each missing number as lost data.
+- Every session of a home with the witness off now ends each turn that has claims with `claims not checked by witness
+  (witness off)`: one more line per turn, on purpose.
+- Not run against a real witness: the tests use a fake witness on 127.0.0.1, as B9's and B12's do.
+
+Source: `effectiveRemote`, `witnessTurnLines`, `notCheckedWhy`, `parseOnly` (`internal/cli/remotesession.go`),
+`stopAudit` (`internal/cli/auditstop.go`), `sessionArg`, `remoteOffOrDefault`, `remoteOn` (`internal/cli/claimsremote.go`),
+`SetSessionRemote`, `SessionRemoteState` (`internal/recorder/remotesession.go`), `witnessWords`
+(`internal/cli/remotesession.go`), `showCmd` (`internal/cli/blackbox.go`), `witnessView` (`internal/ui/audits.go`).
+Tests: `internal/cli/remotesession_test.go` (`TestSessionOwnSettingSendsOnlyThatSession`,
+`TestSessionOffWinsOverTheHome`, `TestEgressNamesSessionsTurnedOnForThemselves`, `TestOnlyDocumentTurnsAreChecked`,
+`TestOnlyForTheHomeAndItsStatus`, `TestRemoteSessionArgumentsRefused`, `TestSessionSettingIsNeverReadThroughALink`,
+`TestEveryTurnEndWithClaimsSaysWhetherTheWitnessChecked`, `TestShowModeTurnWithoutReleaseKeepsB9Lines`,
+`TestParseOnlyAndKindsText`), `TestTheWitnessWordIsNotAnEntryOfTheRecord` (same file),
+`TestDashboardShowsWhetherTheWitnessCheckedTheTurn` (`internal/ui/audits_witness_test.go`), and B12's tests with the
+new lines (`internal/cli/witnessturn_test.go`, `TestRemoteOffConnectsNowhere`).

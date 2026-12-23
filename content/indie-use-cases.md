@@ -135,7 +135,7 @@ it. It is experimental, off by default, and costs credits.
 sent back with `🔴 "Done: all tests pass.": the last test run (...) exited 1`. `onedroid verdict` shows the same
 sentence as `NO ... [contradicted]`.
 
-**Limits.** Without `--claims-ask` no claims are asked for. The verdict judges only sentences it can check (tests
+**Limits.** With the claims ask turned off (`onedroid claims ask off`) no claims are asked for. The verdict judges only sentences it can check (tests
 pass, a command ran, committed, pushed). It does not list files changed by shell commands one by one. The witness
 reads the bytes it is sent: a test log the agent made up is read like a real one. Details:
 [Agent claims](/indie-claims), [The claim witness check at the turn end](/indie-claims#b9-with-onedroid-claims-remote-showfix-on-indie-sends-each-claim-of-the-claims-block-to-the-onedroid-claim-witness-at-the-turn-end-and-shows-its-answer-supported-not-supported-or-cannot-witness-beside-indie39s-own-mark-with-fix-a-claim-the-witness-does-not-support-goes-back-to-the-agent-experimental),

@@ -113,17 +113,17 @@ OneDroid Indie is one free binary, `onedroid`, under the Apache-2.0 licence. It 
 Claude Code session on your machine in a signed record, turns an agent's claims into evidence a
 person can check, writes the token cost of each ticket into your commit messages (opt-in per
 repository), and raises an alert on credentials it recognises. It checks the claims an agent hands
-over at the turn end; asking the agent for them at every turn that changed something is off by
-default (`onedroid claims ask on`). Nothing leaves
+over at the turn end; `onedroid init --claude` has it asked for them at every turn that changed
+something (`onedroid claims ask off` stops that). Nothing leaves
 your machine unless you run a command that sends it, or turn on the optional claim witness check,
 which then sends each turn's claims and their evidence to the claim witness.
 
-**v0.6.32, 15 Dec 2026, for Linux and macOS** (on Windows, use WSL and the Linux build):
+**v0.6.33, 23 Dec 2026, for Linux and macOS** (on Windows, use WSL and the Linux build):
 
 ```sh
 brew install --cask OneDro1d/tap/onedroid
 # or, with Go 1.24 or newer:
-go install github.com/OneDro1d/onedroid-indie/cmd/onedroid@v0.6.32
+go install github.com/OneDro1d/onedroid-indie/cmd/onedroid@v0.6.33
 ```
 
 Source and releases: [github.com/OneDro1d/onedroid-indie](https://github.com/OneDro1d/onedroid-indie).

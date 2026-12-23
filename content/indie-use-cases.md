@@ -79,7 +79,8 @@ named is not there. I can't read every tool call to find out."
 
 **What Indie does about it.** A *turn* is one prompt and everything the agent does until it replies. At the end of
 every turn that changed something, Indie checks each claim the agent makes against the session record. You see one
-line per claim with a mark. A claim the record contradicts, or does not back, goes back to the agent automatically, to fix.
+line per claim with a mark. A claim the record contradicts goes back to the agent automatically, to fix. So does a claim it does
+not back, unless it is only a sentence of the reply beside proven claims.
 
 **How to do it.**
 
@@ -95,8 +96,9 @@ line per claim with a mark. A claim the record contradicts, or does not back, go
    | 🟠 unproven | checkable, but not backed: the cited command never ran as its own call |
    | ⚪ not checkable | an absence, a promise or a judgement |
 
-4. A turn with a 🔴 or 🟠 claim goes back to the agent with what would prove each claim. This happens at most twice
-   per prompt. You do nothing.
+4. A turn with a 🔴 claim, or with a 🟠 claim the agent submitted, goes back to the agent with what would prove each claim. This
+   happens at most twice per prompt. You do nothing. A 🟠 sentence of the reply is only shown to you when every submitted claim is
+   clean and at least one is 🟢, unless it says the tests pass and the last test run failed.
 5. To see one turn in full, run `onedroid verdict` (newest session, last reply) or
    `onedroid verdict <session> --seq <N>` (the reply that ended turn `<N>`). It prints `WHAT IT SAID`, `WHAT IT DID`
    and `WHAT THIS CANNOT SEE`.
@@ -124,7 +126,7 @@ it. It is experimental, off by default, and costs credits.
 
    ```
    🟢 C-002 the parse tests pass
-        witness: NOT SUPPORTED (tests-failed, tests.pass, failing: example.com/parse.TestQuotes, ...)
+        witness: the cited test log shows failing tests, not a pass; the claim itself was not judged (tests.pass, failing: example.com/parse.TestQuotes, ...)
    ```
 
    The two lines come from two checks. The 🟢 says the session record backs the claim. The witness line says the cited

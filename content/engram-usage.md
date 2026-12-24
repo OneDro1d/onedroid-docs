@@ -286,6 +286,33 @@ place. `engram_revoke_library_grant` removes the group's access.
 
 The same steps in the web app: [Sharing](/engram-web-app#sharing).
 
+## Public pages
+
+To show one object to people with no Engram account, make it public:
+
+```
+engram_set_object_visibility   object_id: "535a7c35-…"   visibility: "public"
+```
+
+It then opens, with no sign-in, at
+
+```
+https://engram.onedroid.ai/l/<library id>/<namespace id>/<object id>
+```
+
+`visibility: "private"` takes the page down again: the link answers **HTTP 404**. Pages are
+served with `Cache-Control: public, max-age=60`, so a copy already held by a browser or a proxy
+can be shown for up to a minute longer.
+
+- **Anyone with the link can open it, and nobody else finds it through us.** Engram's
+  `/sitemap.xml` lists no page, and every public page is served with
+  `X-Robots-Tag: noindex`, so search engines are asked not to show it. Treat the link as you
+  would any shareable link: whoever has it can read the page.
+- **The `Accept` header picks the format.** `text/html` gets the page, `text/markdown` the
+  markdown, `application/json` the object as JSON. All three carry the `noindex` header.
+- **A private page answers 404, never 403**, so a link does not reveal that something exists
+  behind it.
+
 ## Known issues
 
 Found while writing this page on 2026-09-15, and not re-tested since. Each has a workaround;

@@ -6,7 +6,7 @@ section: OneDroid Indie
 order: 45
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/f33388f/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.37, text at commit `f33388f`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/5d928e6/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.38, text at commit `5d928e6`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 What can I do with it? See [What you can do](/indie-use-cases).
 
@@ -240,7 +240,7 @@ which hooks can refuse, and why they fail closed), `:181` (`cmd["onFailure"] = "
 Tests: `internal/cli/initclaims_test.go`, `internal/install` package tests.
 
 The other side: with the binary gone, Claude Code refuses every prompt and tool call until you
-run `onedroid uninstall --claude` ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/f33388f/SECURITY.md), boundary 1).
+run `onedroid uninstall --claude` ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/5d928e6/SECURITY.md), boundary 1).
 `onedroid doctor` reports the missing binary. Not run here (it needs Claude Code to hit the
 missing hook): `TestScenarioMissingBinary`, `internal/cli/scenario_test.go:266`.
 
@@ -411,7 +411,7 @@ message and tool input; `full`, all of it, so whole prompts sit on disk in that 
 wants one policy writes it in the setup note: Indie has no way to set it for others. `claims fix off` and `text` change
 only what is shown and kept on that machine.
 
-Source: `internal/cli/claimscmd.go:209` (`claimsAsk`), `internal/cli/claimsfix.go:14`, `internal/cli/claimstools.go:22`,
+Source: `internal/cli/claimscmd.go:212` (`claimsAsk`), `internal/cli/claimsfix.go:14`, `internal/cli/claimstools.go:22`,
 `internal/cli/textcmd.go:34` (`textCmd`), `internal/recorder/guard.go:56-93` (the `config.json` fields).
 Tests: `TestClaimsTools` (`internal/cli/claimstools_test.go:12`), `TestTextCommand` (`internal/cli/textmode_test.go:35`).
 

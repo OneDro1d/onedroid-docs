@@ -119,12 +119,12 @@ turned the witness on). Nothing leaves
 your machine unless you run a command that sends it, or turn on the optional claim witness check,
 which then sends each turn's claims and their evidence to the claim witness.
 
-**v0.6.37, 23 Dec 2026, for Linux and macOS** (on Windows, use WSL and the Linux build):
+**v0.6.38, 24 Dec 2026, for Linux and macOS** (on Windows, use WSL and the Linux build):
 
 ```sh
 brew install --cask OneDro1d/tap/onedroid
 # or, with Go 1.24 or newer:
-go install github.com/OneDro1d/onedroid-indie/cmd/onedroid@v0.6.37
+go install github.com/OneDro1d/onedroid-indie/cmd/onedroid@v0.6.38
 ```
 
 See it work first, in throwaway folders and without a Claude Code login (it needs git and a POSIX shell):

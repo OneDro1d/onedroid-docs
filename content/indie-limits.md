@@ -6,7 +6,7 @@ section: OneDroid Indie
 order: 49.5
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/5d928e6/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.38, text at commit `5d928e6`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/6570688/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.39, text at commit `6570688`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 6. Known limits
 
@@ -19,10 +19,13 @@ Each is stated by the product or its docs, not found by this page.
   (`onedroid verdict`, "WHAT THIS CANNOT SEE").
 - **Some changes after a test run are not noticed,** so "all tests pass" stays proven: one made by a script, a formatter, a
   build, `cp`, `mv`, `rm` or a sub-agent, or outside the session (B0).
+- **Failed tests inside machine-readable output are not read** when the test run itself exited 0: `go test -json`,
+  `jest --json`, JUnit XML. "All tests pass" stays proven then, in the reply and in a submitted claim. After a run that
+  exited with an error it is 🔴 as usual, and in the plain output of `go test` the failures are read (B0).
 - **The split of a claim into parts reads words, not meaning,** and the cost line printed before a check counts claims
   up to `--max`, not their parts (B10, 3a).
 - **Signatures are integrity, not authenticity.** The signing key is a file in `~/.valor`. A pass list is a smoke
-  test, not a certificate ([SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/5d928e6/docs/SIGNING.md), B7, B8).
+  test, not a certificate ([SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/6570688/docs/SIGNING.md), B7, B8).
 - **A paused session does not stop a command already running**, or a tool Claude Code runs on its own servers (D3).
 - **The hooks fail closed on prompts and tool calls.** If the binary is moved or deleted, Claude Code refuses
   everything until `onedroid uninstall --claude` (SECURITY.md, boundary 1).
@@ -30,14 +33,14 @@ Each is stated by the product or its docs, not found by this page.
   machine can read it while it runs (SECURITY.md, boundary 3).
 - **Opting in shows spend per author** in `git log` to anyone who can read the repository (C1).
 - **A commit the agent makes itself does not carry its own spend**; it goes on the next commit, never lost
-  ([COST-LINES.md](https://github.com/OneDro1d/onedroid-indie/blob/5d928e6/docs/COST-LINES.md), "A commit the agent makes itself").
+  ([COST-LINES.md](https://github.com/OneDro1d/onedroid-indie/blob/6570688/docs/COST-LINES.md), "A commit the agent makes itself").
 - **Prices are list prices, not a bill**, and differ from Claude Code's `/cost` in named ways
-  ([COST-LINES.md](https://github.com/OneDro1d/onedroid-indie/blob/5d928e6/docs/COST-LINES.md), "Known differences").
+  ([COST-LINES.md](https://github.com/OneDro1d/onedroid-indie/blob/6570688/docs/COST-LINES.md), "Known differences").
 - **A refused prompt's text stays in Claude Code's own transcript** on disk (D1).
 - **`text full` keeps whole prompts on disk**; `claims bundle --with-record` and `evidence push` can send them (P2).
 - **Only the latest release is supported** (SECURITY.md).
 - **Claude Code only.** Other agents are not recorded.
-- **Releases are listed in [CHANGELOG.md](https://github.com/OneDro1d/onedroid-indie/blob/5d928e6/CHANGELOG.md)** (the first public one was v0.1.0); this page was written against `0.1.0-dev`.
+- **Releases are listed in [CHANGELOG.md](https://github.com/OneDro1d/onedroid-indie/blob/6570688/CHANGELOG.md)** (the first public one was v0.1.0); this page was written against `0.1.0-dev`.
 - **Evidence in this page used replayed hook payloads, not a live Claude Code session** (see "How to read this page").
 
 ## Claims cut or not yet shown

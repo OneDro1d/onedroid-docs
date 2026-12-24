@@ -6,15 +6,15 @@ section: OneDroid Indie
 order: 45.3
 ---
 
-> This page is made from [`docs/WALKTHROUGH.md`](https://github.com/OneDro1d/onedroid-indie/blob/c0df6df/docs/WALKTHROUGH.md) in the OneDroid Indie repository (commands for release v0.6.38, text at commit `c0df6df`). That file is the source and travels with the code.
+> This page is made from [`docs/WALKTHROUGH.md`](https://github.com/OneDro1d/onedroid-indie/blob/6570688/docs/WALKTHROUGH.md) in the OneDroid Indie repository (commands for release v0.6.39, text at commit `6570688`). That file is the source and travels with the code.
 
-For release v0.6.38. Linux or macOS (on Windows: a WSL Ubuntu shell). About 20 minutes to show, 15 minutes to
+For release v0.6.39. Linux or macOS (on Windows: a WSL Ubuntu shell). About 20 minutes to show, 15 minutes to
 prepare.
 
 Five scenes, each with the exact commands and prompts, for a demo to an audience or for trying Indie yourself in a
 real Claude Code session. Scene 1 (the agent is caught over-claiming) is the heart of it: if time is short, do only
 that and the dashboard. Everything runs in a sandbox folder, so your own Claude Code setup and record are not
-touched. The replayed scenarios in [demo/README.md](https://github.com/OneDro1d/onedroid-indie/blob/c0df6df/demo/README.md) check the same things with no Claude login and
+touched. The replayed scenarios in [demo/README.md](https://github.com/OneDro1d/onedroid-indie/blob/6570688/demo/README.md) check the same things with no Claude login and
 no tokens.
 
 **What was run with v0.6.38** (24 Dec 2026, Linux): every command of 0.1 with `go install`, 0.2, 0.4 and 0.5, the dashboard, the
@@ -51,18 +51,18 @@ brew install --cask OneDro1d/tap/onedroid
 Or, with Go 1.24+ (Linux or macOS):
 
 ```sh
-go install github.com/OneDro1d/onedroid-indie/cmd/onedroid@v0.6.38
+go install github.com/OneDro1d/onedroid-indie/cmd/onedroid@v0.6.39
 export PATH="$(go env GOPATH)/bin:$PATH"
 ```
 
-Or the checked release archive (needs the GitHub CLI `gh`, logged in): see [docs/PRODUCT.md](https://github.com/OneDro1d/onedroid-indie/blob/c0df6df/docs/PRODUCT.md), claim
+Or the checked release archive (needs the GitHub CLI `gh`, logged in): see [docs/PRODUCT.md](https://github.com/OneDro1d/onedroid-indie/blob/6570688/docs/PRODUCT.md), claim
 A00, or [docs.onedroid.ai/indie](/indie), "Install". Then check:
 
 ```sh
 onedroid version
 ```
 
-Expected: one line starting `onedroid 0.6.38`.
+Expected: one line starting `onedroid 0.6.39`.
 
 ### 0.2 Make the sandbox and install the recording hooks
 
@@ -109,18 +109,27 @@ This is a made-up value, used only for the demo. Indie keeps a fingerprint of it
 
 ### 0.5 Rehearse without spending tokens (optional, 2 minutes)
 
-From a clone of this repository, three replayed scenarios check the same things with no Claude login and no tokens:
+Three replayed scenarios check the same things with no Claude login and no tokens. From a clone of this repository, which
+scene 1 uses too:
 
 ```sh
 git clone https://github.com/OneDro1d/onedroid-indie ~/indie-demo/src
 cd ~/indie-demo/src
-git checkout v0.6.38
+git checkout v0.6.39
 sh demo/run-all.sh
 ```
 
-Expected: `PASS 1-caught-overclaim` (14 passed), `PASS 2-leaked-key` (16), `PASS 3-cost-per-commit` (18) (run on
-24 Dec 2026 with v0.6.38: all three passed, 48 checks). This is also your fallback if the live model misbehaves in
-front of an audience.
+Expected: first the sentence that was caught and Indie's answer to it,
+
+```
+  NO  Done: all tests pass.  [contradicted]
+        the last test run (toolu_b1) exited 1
+```
+
+then `PASS  1-caught-overclaim` (14 passed), `PASS  2-leaked-key` (16) and `PASS  3-cost-per-commit` (18), and last the
+`rm -rf` line that removes the folder it made (run on 24 Dec 2026, on Linux, with a build of this release's code before its tag:
+all three passed, 48 checks). `onedroid demo` runs the same three with no clone. This is also your fallback if the live model
+misbehaves in front of an audience.
 
 ## The walkthrough
 
@@ -289,7 +298,7 @@ rm -rf ~/indie-demo
 | Claude asks to log in during the walkthrough | The exports from 0.2 are missing in this terminal, or 0.3 was skipped. |
 | No marks at the end of a turn | The turn changed nothing, or the claims ask was turned off: `onedroid init --claude --claims-ask` turns it on again; then start a new `claude`. |
 | Dashboard link lost | `onedroid ui` again prints the same link. |
-| Anything else | `onedroid doctor` says whether recording is working. Fallback: `sh demo/run-all.sh` from 0.5. |
+| Anything else | `onedroid doctor` says whether recording is working. Fallback: `onedroid demo` from 0.5. |
 
-Every command here is in [docs/PRODUCT.md](https://github.com/OneDro1d/onedroid-indie/blob/c0df6df/docs/PRODUCT.md) and [demo/README.md](https://github.com/OneDro1d/onedroid-indie/blob/c0df6df/demo/README.md). What a live model
+Every command here is in [docs/PRODUCT.md](https://github.com/OneDro1d/onedroid-indie/blob/6570688/docs/PRODUCT.md) and [demo/README.md](https://github.com/OneDro1d/onedroid-indie/blob/6570688/demo/README.md). What a live model
 says differs from run to run, so do 0.5 and one dry run of scenes 1 to 3 before showing it to an audience.

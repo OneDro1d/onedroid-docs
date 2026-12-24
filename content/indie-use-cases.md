@@ -147,6 +147,10 @@ reads the bytes it is sent: a test log the agent made up is read like a real one
 [Agent claims](/indie-claims), [The claim witness check at the turn end](/indie-claims#b9-with-onedroid-claims-remote-showfix-on-indie-sends-each-claim-of-the-claims-block-to-the-onedroid-claim-witness-at-the-turn-end-and-shows-its-answer-supported-not-supported-or-cannot-witness-beside-indie39s-own-mark-with-fix-a-claim-the-witness-does-not-support-goes-back-to-the-agent-experimental),
 [Known limits](/indie-limits).
 
+**A mark looks wrong?** A 🔴 on a sentence of the reply can be a false alarm. Please
+[tell us](/support#a-mark-from-onedroid-indie-that-looks-wrong): the version, the sentence, the reason Indie gave and what
+really happened are enough.
+
 ## Developer: get back a file the agent changed or deleted
 
 **The problem.** "The agent rewrote or deleted a file I needed, and I had not committed it."

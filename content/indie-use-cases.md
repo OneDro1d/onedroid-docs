@@ -99,7 +99,8 @@ not back, unless it is only a sentence of the reply beside proven claims.
 4. A turn with a 🔴 claim, or with a 🟠 claim the agent submitted, goes back to the agent with what would prove each claim. This
    happens at most twice per prompt. You do nothing. A 🟠 sentence of the reply is only shown to you when every submitted claim is
    clean and at least one is 🟢, unless it says the tests pass and the last test run failed
-   or the code changed after that run.
+   or the code changed after that run, or it says that a named command went well and the record has no run of it
+   ("`make build` succeeded.").
 5. To see one turn in full, run `onedroid verdict` (newest session, last reply) or
    `onedroid verdict <session> --seq <N>` (the reply that ended turn `<N>`). It prints `WHAT IT SAID`, `WHAT IT DID`
    and `WHAT THIS CANNOT SEE`.
@@ -130,7 +131,8 @@ it. It is experimental, off by default, and costs credits.
         witness: the cited test log shows failing tests, not a pass; the claim itself was not judged (tests.pass, failing: example.com/parse.TestQuotes, ...)
    ```
 
-   The two lines come from two checks. The 🟢 says the session record backs the claim. The witness line says the cited
+   In this example the test command itself exited 0, for example behind `|| true`. When the cited test run fails, Indie
+   marks such a claim 🔴 by itself. The two lines come from two checks. The 🟢 says the session record backs the claim. The witness line says the cited
    test output shows a failing test. In `fix` mode the claim goes back to the agent with the failing test names.
 7. To stop: `onedroid claims remote off`.
 

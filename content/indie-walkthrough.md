@@ -6,7 +6,7 @@ section: OneDroid Indie
 order: 45.3
 ---
 
-> This page is made from [`docs/WALKTHROUGH.md`](https://github.com/OneDro1d/onedroid-indie/blob/6570688/docs/WALKTHROUGH.md) in the OneDroid Indie repository (commands for release v0.6.39, text at commit `6570688`). That file is the source and travels with the code.
+> This page is made from [`docs/WALKTHROUGH.md`](https://github.com/OneDro1d/onedroid-indie/blob/910eed4/docs/WALKTHROUGH.md) in the OneDroid Indie repository (commands for release v0.6.39, text at commit `910eed4`). That file is the source and travels with the code.
 
 For release v0.6.39. Linux or macOS (on Windows: a WSL Ubuntu shell). About 20 minutes to show, 15 minutes to
 prepare.
@@ -14,12 +14,12 @@ prepare.
 Five scenes, each with the exact commands and prompts, for a demo to an audience or for trying Indie yourself in a
 real Claude Code session. Scene 1 (the agent is caught over-claiming) is the heart of it: if time is short, do only
 that and the dashboard. Everything runs in a sandbox folder, so your own Claude Code setup and record are not
-touched. The replayed scenarios in [demo/README.md](https://github.com/OneDro1d/onedroid-indie/blob/6570688/demo/README.md) check the same things with no Claude login and
+touched. The replayed scenarios in [demo/README.md](https://github.com/OneDro1d/onedroid-indie/blob/910eed4/demo/README.md) check the same things with no Claude login and
 no tokens.
 
-**What was run with v0.6.38** (24 Dec 2026, Linux): every command of 0.1 with `go install`, 0.2, 0.4 and 0.5, the dashboard, the
+**What was run with v0.6.39** (24 Dec 2026, Linux): every command of 0.1 with `go install`, 0.2, 0.4 and 0.5, the dashboard, the
 replay in scene 1 with `sessions`, `verdict`, `claims` and `sessions verify` on what it recorded, and the clean-up. **Not run with
-v0.6.38:** Homebrew, the login (0.3), the prompts to a live Claude in scenes 1 to 3, and the claim witness (scene 5).
+v0.6.39:** Homebrew, the login (0.3), the prompts to a live Claude in scenes 1 to 3, and the claim witness (scene 5).
 
 | Scene | What you see | Time |
 |---|---|---|
@@ -55,7 +55,7 @@ go install github.com/OneDro1d/onedroid-indie/cmd/onedroid@v0.6.39
 export PATH="$(go env GOPATH)/bin:$PATH"
 ```
 
-Or the checked release archive (needs the GitHub CLI `gh`, logged in): see [docs/PRODUCT.md](https://github.com/OneDro1d/onedroid-indie/blob/6570688/docs/PRODUCT.md), claim
+Or the checked release archive (needs the GitHub CLI `gh`, logged in): see [docs/PRODUCT.md](https://github.com/OneDro1d/onedroid-indie/blob/910eed4/docs/PRODUCT.md), claim
 A00, or [docs.onedroid.ai/indie](/indie), "Install". Then check:
 
 ```sh
@@ -127,9 +127,9 @@ Expected: first the sentence that was caught and Indie's answer to it,
 ```
 
 then `PASS  1-caught-overclaim` (14 passed), `PASS  2-leaked-key` (16) and `PASS  3-cost-per-commit` (18), and last the
-`rm -rf` line that removes the folder it made (run on 24 Dec 2026, on Linux, with a build of this release's code before its tag:
-all three passed, 48 checks). `onedroid demo` runs the same three with no clone. This is also your fallback if the live model
-misbehaves in front of an audience.
+`rm -rf` line that removes the folder it made (run on 24 Dec 2026 with v0.6.39, on Linux: all three passed, 48 checks).
+`onedroid demo` runs the same three with no clone (run the same day, with the same result). This is also your fallback if the
+live model misbehaves in front of an audience.
 
 ## The walkthrough
 
@@ -300,5 +300,5 @@ rm -rf ~/indie-demo
 | Dashboard link lost | `onedroid ui` again prints the same link. |
 | Anything else | `onedroid doctor` says whether recording is working. Fallback: `onedroid demo` from 0.5. |
 
-Every command here is in [docs/PRODUCT.md](https://github.com/OneDro1d/onedroid-indie/blob/6570688/docs/PRODUCT.md) and [demo/README.md](https://github.com/OneDro1d/onedroid-indie/blob/6570688/demo/README.md). What a live model
+Every command here is in [docs/PRODUCT.md](https://github.com/OneDro1d/onedroid-indie/blob/910eed4/docs/PRODUCT.md) and [demo/README.md](https://github.com/OneDro1d/onedroid-indie/blob/910eed4/demo/README.md). What a live model
 says differs from run to run, so do 0.5 and one dry run of scenes 1 to 3 before showing it to an audience.

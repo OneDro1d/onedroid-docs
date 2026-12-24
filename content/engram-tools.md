@@ -1,5 +1,5 @@
 ---
-title: Engram tool reference
+title: OneDroid Engram tool reference
 nav: Tool reference
 description: The engram_* MCP tools, grouped by what they act on, with their arguments and the behaviour you only learn by calling them.
 section: Engram

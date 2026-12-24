@@ -1,5 +1,5 @@
 ---
-title: Engram — portable agent memory
+title: OneDroid Engram — portable agent memory
 nav: What Engram is
 description: Versioned, permissioned context that you can keep in your own Postgres, reachable by MCP clients over streamable HTTP.
 section: Engram
@@ -68,6 +68,10 @@ account covers both. Hosted Synapse and Engram are free, whatever the size of yo
 ([pricing](https://onedroid.ai/pricing)).
 
 In the official MCP registry it is published as `ai.onedroid/engram`.
+
+> **Other projects are called Engram too**, and some of them also give agents a memory over MCP.
+> This is OneDroid Engram. When you ask an agent to set it up, give it the address above or the
+> registry name, not only the word "Engram".
 
 ## Where to go next
 

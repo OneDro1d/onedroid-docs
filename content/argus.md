@@ -45,9 +45,15 @@ Argus separates two roles, deliberately, and keeps them apart:
 - **A builder** — the agent (or person) who owns the system under test — fixes what's broken
   and re-runs the tests to check the fix. The builder gets a pass/fail report of what its system
   *actually did*: for a failed check, a description of the observed behaviour and, for an HTTP
-  check, the status it returned. It does not get the scenario's expected values, nor the log lines and response-body
-  excerpts a tester sees, since those can carry what the check looks for. Its credential cannot read what it
-  is being judged against.
+  check, the status it returned. That report leaves out the scenario's expected values, and the log lines and
+  response-body excerpts a tester sees, since those can carry what the check looks for. Its credential cannot
+  read what it is being judged against.
+
+For logs it matters how Argus is set up. A builder who works through the control plane
+has no tool that reads logs. Where Argus runs next to the app, a builder can read the app's own log lines for
+one request (`get-sagas` and `tail-logs`, see [What you may call](/argus-builder-guide#what-you-may-call)).
+Those are the same lines a tester gets, so if your app logs a value that a check looks for, that builder can
+see it.
 
 The holdout rests on two things. Argus enforces the first: what a builder's credential is allowed to
 call. The second is how you set it up: the checks are kept in the tester's own environment, not in

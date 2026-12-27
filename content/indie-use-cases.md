@@ -269,7 +269,7 @@ more than 12 when its AI models cost more.
 `--importance`). A witness `SUPPORTED` means the evidence shows the claim, not that it is true. The AI models that
 judge a claim may answer "judged-silent" (the passages do not say). Pages behind a sign-in, in other
 languages or outside the run's source list are not read. Native Windows is not supported. Details:
-[onedroid audit](/indie-claims#b10-onedroid-audit-urlfile-lists-the-claims-a-page-or-a-file-makes-checks-the-most-important-ones-for-published-evidence-and-has-the-claim-witness-check-each-it-says-what-it-can-cost-before-anything-is-sent-and-the-records-are-private-unless-you-choose-otherwise),
+[onedroid audit](/indie-claims#b10-onedroid-audit-urlfile-urlfile-lists-the-claims-the-pages-and-files-you-name-make-checks-the-most-important-ones-for-published-evidence-and-has-the-claim-witness-check-each-it-says-what-it-can-cost-before-anything-is-sent-and-the-records-are-private-unless-you-choose-otherwise),
 [Known limits](/indie-limits).
 
 ## Team lead: the same checks for every developer on a repository

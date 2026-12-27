@@ -320,5 +320,5 @@ PASS seal-chain: base tx 0xb36532ca75ff34355a628ca0c330eee97d87589a530915baa0e4f
 - [What the claim witness is](/claim-witness): the three answers, every method, signing, sealing, prices.
 - [What you can do](/claim-witness-use-cases): the same tools by role, including checking a single claim from
   any MCP agent.
-- [Indie claims](/indie-claims#b10-onedroid-audit-urlfile-lists-the-claims-a-page-or-a-file-makes-checks-the-most-important-ones-for-published-evidence-and-has-the-claim-witness-check-each-it-says-what-it-can-cost-before-anything-is-sent-and-the-records-are-private-unless-you-choose-otherwise):
+- [Indie claims](/indie-claims#b10-onedroid-audit-urlfile-urlfile-lists-the-claims-the-pages-and-files-you-name-make-checks-the-most-important-ones-for-published-evidence-and-has-the-claim-witness-check-each-it-says-what-it-can-cost-before-anything-is-sent-and-the-records-are-private-unless-you-choose-otherwise):
   `onedroid audit` in full: several sources, resuming, regrading.

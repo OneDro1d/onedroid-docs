@@ -303,6 +303,33 @@ files.set(
   ].join("\n")
 );
 
+// Every link to one of our own pages must resolve, and a #fragment must name a heading there. The
+// headings of indie-claims are whole sentences, so a reworded one moves its anchor and the reader
+// lands at the top of a very long page with no error. Read from the rendered HTML, so it checks
+// what is served.
+const unescape = (s) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+const fileOf = (p) => (p.slug ? `${p.slug}/index.html` : "index.html");
+const idsOf = new Map(
+  pages.map((p) => [
+    p.url,
+    new Set([...files.get(fileOf(p)).matchAll(/<[a-z0-9]+\b[^>]*?\sid="([^"]*)"/g)].map((m) => unescape(m[1]))),
+  ])
+);
+const deadLinks = [];
+for (const p of pages) {
+  for (const m of files.get(fileOf(p)).matchAll(/<a\b[^>]*?\shref="([^"]*)"/g)) {
+    const to = new URL(unescape(m[1]), SITE + p.url);
+    if (to.origin !== SITE) continue;
+    const path = to.pathname.replace(/(.)\/$/, "$1");
+    if (!idsOf.has(path)) {
+      if (!files.has(path.slice(1)) && !imagePaths.has(path)) deadLinks.push(`${p.rel}: ${m[1]} is not a page`);
+    } else if (to.hash.length > 1 && !idsOf.get(path).has(decodeURIComponent(to.hash.slice(1)))) {
+      deadLinks.push(`${p.rel}: ${m[1]} names no heading on ${path}`);
+    }
+  }
+}
+if (deadLinks.length) throw new Error(`dead links (${deadLinks.length}):\n  ${deadLinks.join("\n  ")}`);
+
 if (CHECK) {
   let stale = [];
   for (const [rel, body] of files) {

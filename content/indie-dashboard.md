@@ -101,6 +101,8 @@ The second command printed `421`. The first exited 2 with
 each run of `onedroid ui`; the page has no login, so anyone who can reach that port on the
 machine can read it ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/6570688/SECURITY.md), boundary 3).
 
+**Known fault in v0.6.39:** the button does not work in Chromium and Firefox. The page answers `refused: the request came from "null"`, and the session is not paused. Run `onedroid pause <session>` and `onedroid resume <session>` in a terminal instead.
+
 Source: `internal/ui/ui.go:46` (`Loopback`), `:50` (listen refuses), `:109-110` (421).
 Tests: `TestListenLoopbackOnly` (`internal/ui/ui_test.go:185`), `TestOtherHostRefused` (`:236`),
 `TestPauseNeedsThePageToken` (`:398`), `TestTokenIsPerRun` (`:471`), `TestPagesWriteNothing` (`:488`),

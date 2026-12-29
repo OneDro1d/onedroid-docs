@@ -285,6 +285,7 @@ Resumed cccccccc-3333-4333-8333-000000000003.
 ```
 
 The dashboard's session page has the same Pause and Resume button (UI2).
+**Known fault in v0.6.39:** the button does not work in Chromium and Firefox. The page answers `refused: the request came from "null"`, and the session is not paused. Use the two commands above.
 Source: `internal/recorder/guard.go:1265` (`Pause`), `:1283` (`Resume`), `:1365` (`pauseReason`).
 Tests: `TestPauseHoldsUntilResume` (`internal/recorder/guard_test.go:156`), `TestBrokenPauseFileStillPauses`.
 

@@ -13,6 +13,10 @@ witness checks one such claim against the evidence your agent sends, with a fixe
 returns a **signed record** of what it found. Your agent reaches it as an MCP server or as a plain
 HTTP API.
 
+**See it first, without an account:** a [2-minute video](https://youtu.be/ZS6IivEwylA), or
+[a real signed record](https://onedroid.ai/evidence/r/f75b8a2258bc4af10ad5b5115a8532c454be1a2ef8e3a8719bd107356a7c3967),
+explained in [step 1 of the walkthrough](/claim-witness-walkthrough#1-read-a-public-record-no-account).
+
 - [Walkthrough](/claim-witness-walkthrough): step by step, audit a public page with `onedroid audit`, read its
   signed records, and check one yourself on your own computer.
 - [Set up](/claim-witness-setup): account, credits, key, and connecting your agent. About 10 minutes.

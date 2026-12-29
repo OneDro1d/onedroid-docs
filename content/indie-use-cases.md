@@ -187,7 +187,7 @@ that I, or someone outside the team, can check without trusting the agent."
 
 **What Indie does about it.** You get one folder that holds a session's signed record and the claims the agent made at
 each turn end, exactly as written. Anyone can check that folder offline with the open `check.py`. Indie signs the
-record as it is written, so a changed byte shows.
+record as it is written, so a byte changed without the signing key shows.
 
 **How to do it.**
 
@@ -220,8 +220,9 @@ file in the bundle is changed afterwards, it ends with `FAIL` and exits 1.
 
 `check.py` checks an Indie bundle. It is not the claim witness verifier (`verify.py`), which checks one witness record.
 
-**Limits.** The signature proves the record was not changed after it was written. It does not prove who wrote it: the
-signing key is a file in your Indie home. An unsigned decision file is "a claim, not a decision". Evidence nobody can
+**Limits.** The signature shows a change made without the signing key, except an end that was cut off. It does not prove
+who wrote the record: the key is a file in your Indie home, so a program that runs as you, your agent included, could
+change the record and sign it again. An unsigned decision file is "a claim, not a decision". Evidence nobody can
 open is shown as "untestable", not as proven. Details: [Agent claims](/indie-claims),
 [Bundles and check.py](/indie-claims#b5-onedroid-claims-bundle-writes-the-block-your-witness-files-and-the-files-its-evidence-points-to-as-one-folder-in-the-onedroid-evidence-format-and-the-open-checkpy-checks-it-offline),
 [Known limits](/indie-limits).

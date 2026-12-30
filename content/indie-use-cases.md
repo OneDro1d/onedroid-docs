@@ -100,7 +100,7 @@ not back, unless it is only a sentence of the reply beside proven claims.
    |---|---|
    | 🟢 proven | the record backs it: the last test run exited as said, the cited file line exists |
    | 🔴 disproven | the record says otherwise: "tests pass" after a run that exited 1 |
-   | 🟠 unproven | checkable, but not backed: the cited command never ran as its own call, or the code changed after the tests passed |
+   | 🟠 unproven | checkable, but not backed: the cited command never ran as its own call, the test run ran no test, or the code changed after the tests passed |
    | ⚪ not checkable | an absence, a promise or a judgement |
 
 4. A turn with a 🔴 claim, or with a 🟠 claim the agent submitted, goes back to the agent with what would prove each claim. This
@@ -141,6 +141,7 @@ it. It is experimental, off by default, and costs credits.
    In this example the test command itself exited 0, for example behind `|| true`. When the cited test run fails, Indie
    marks such a claim 🔴 by itself. The two lines come from two checks. The 🟢 says the session record backs the claim. The witness line says the cited
    test output shows a failing test. In `fix` mode the claim goes back to the agent with the failing test names.
+   An answer counts only when the witness signed it for exactly this claim. Otherwise the line says "not checked", with the reason.
 7. To stop: `onedroid claims remote off`.
 
 **How you know it worked.** An agent that says "Done: all tests pass." after a failing `go test ./...` gets the turn
@@ -149,7 +150,7 @@ sentence as `NO ... [contradicted]`.
 
 **Limits.** With the claims ask turned off (`onedroid claims ask off`) no claims are asked for, except for a turn the claim witness will check, if you turned the witness on. The verdict judges only sentences it can check (tests
 pass, a command ran, committed, pushed). It does not list files changed by shell commands one by one. It notices code edited
-after a test run, also by `git checkout <file>`, but not a change made by a script, a formatter, `mv` or a sub-agent. The witness
+after a test run, also by `git checkout <file>`, but not a change made by a script, a formatter, `mv` or a sub-agent, nor another program put in the place of the test runner. The witness
 reads the bytes it is sent: a test log the agent made up is read like a real one. Details:
 [Agent claims](/indie-claims), [The claim witness check at the turn end](/indie-claims#b9-with-onedroid-claims-remote-showfix-on-indie-sends-each-claim-of-the-claims-block-to-the-onedroid-claim-witness-at-the-turn-end-and-shows-its-answer-supported-not-supported-or-cannot-witness-beside-indie39s-own-mark-with-fix-a-claim-the-witness-does-not-support-goes-back-to-the-agent-experimental),
 [Known limits](/indie-limits).
@@ -315,7 +316,9 @@ change.
 unchanged. Each developer's `onedroid doctor` prints `OK: every hook is installed and runs, ...`. At each turn end,
 each developer sees the claim marks in their own Claude Code.
 
-**Limits.** There is no shared dashboard: each developer's page shows only their own record. If a developer deletes
+**Limits.** There is no shared dashboard: each developer's page shows only their own record. Indie takes no settings of its own from a
+repository's Claude Code settings, but one line there (`disableAllHooks`) switches off every hook in Claude Code, Indie's too: `onedroid doctor`
+names a session that no hook recorded. If a developer deletes
 the binary without `onedroid uninstall --claude` first, Claude Code refuses every prompt and tool call on that machine.
 The team's AI cost per ticket is the one setting that lives in the repository: see the
 [engineering manager case](#engineering-manager-the-ai-token-cost-of-each-ticket). Details:
@@ -409,7 +412,9 @@ it. Any other credential Indie recognises raises an alert. You can block every c
 **How you know it worked.** The refused prompt never reaches the model. In `onedroid alerts` it shows as
 `deploy with [REDACTED:own-key:work-token]`, marked blocked. `onedroid keys list` shows the labels, never the values.
 
-**Limits.** A refused prompt's text is still in Claude Code's own transcript on disk. A credential in a tool result
+**Limits.** Indie is a guard, not a sandbox. The agent runs as your user, so a program or a script it writes can change Indie's files,
+read its signing key or lift a pause ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.41/SECURITY.md), boundary 1).
+A refused prompt's text is still in Claude Code's own transcript on disk. A credential in a tool result
 only raises an alert, because the command already ran. A credential shape the patterns do not know is not seen. A pause
 does not stop a command already running, or tools Claude Code runs on its own servers. Details:
 [Credentials](/indie-credentials), [Known limits](/indie-limits).

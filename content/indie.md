@@ -2,17 +2,17 @@
 title: OneDroid Indie: what it does, and how to check
 nav: What Indie is
 description: The free local recorder and checker for Claude Code sessions, as claims you can verify: each with the command to run, the output that proves it, and the source that implements it.
-section: OneDroid Indie
+section: Indie
 order: 45
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/6570688/docs/PRODUCT.md) in the OneDroid Indie repository (for release v0.6.39, text at commit `6570688`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.40/docs/PRODUCT.md) in the OneDroid Indie repository (release v0.6.40, commit `f864d00`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 What can I do with it? See [What you can do](/indie-use-cases).
 
 OneDroid Indie is one binary, `onedroid`, free under Apache-2.0.
 
-- It records every Claude Code session on your machine as a signed, append-only record.
+- It records every Claude Code session on your machine and signs that record: a change to it made without the signing key shows, except an end that was cut off. Your own account can read and replace that key, and so can an agent that runs as you (B7). The claims, verdicts, audits and token counts beside the record are not signed.
 - It reads what an agent said it did and compares it with what the record shows.
 - It writes the AI token cost of each ticket into your commit messages, if a repository opts in.
 - It watches prompts, tool calls and tool results for credentials, and can refuse them or pause a session.
@@ -250,7 +250,7 @@ Every command and its output: the .log files in this folder. To remove all of it
 ```
 
 It exits 0 when every check passed, 1 when one failed, and 2 when it could not run: without `sh` or `git` on the `PATH` it
-names the missing one and writes nothing. The scripts are those of [demo/](https://github.com/OneDro1d/onedroid-indie/blob/6570688/demo/README.md), held in the binary. The
+names the missing one and writes nothing. The scripts are those of [demo/](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.40/demo/README.md), held in the binary. The
 sessions are replayed (see "How to read this page"), so it shows what Indie does with a session, not that your Claude
 Code calls the hooks: `onedroid doctor` says that. Native Windows is refused; use WSL.
 
@@ -278,7 +278,7 @@ which hooks can refuse, and why they fail closed), `:181` (`cmd["onFailure"] = "
 Tests: `internal/cli/initclaims_test.go`, `internal/install` package tests.
 
 The other side: with the binary gone, Claude Code refuses every prompt and tool call until you
-run `onedroid uninstall --claude` ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/6570688/SECURITY.md), boundary 1).
+run `onedroid uninstall --claude` ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.40/SECURITY.md), boundary 1).
 `onedroid doctor` reports the missing binary. Not run here (it needs Claude Code to hit the
 missing hook): `TestScenarioMissingBinary`, `internal/cli/scenario_test.go:266`.
 
@@ -335,7 +335,7 @@ hooks that can refuse (`PreToolUse`, `UserPromptSubmit`) are installed to fail c
 `--claims-ask` is the developer's choice, kept in their own `config.json` (T5). It is also the default (B3); with
 `--no-claims-ask`, recording works and the agent is not asked for claims. A later plain `init --claude` keeps the choice.
 
-Source: `internal/cli/main.go:476-492` (the `--claude` branch), `internal/cli/blackbox.go:90-126` (`claudeInstall`),
+Source: `internal/cli/main.go:481-497` (the `--claude` branch), `internal/cli/blackbox.go:90-126` (`claudeInstall`),
 `:45-88` (`claimsSetup`), `internal/recorder/claude.go:23` (`ClaudeSettingsPath`), `internal/recorder/skillsinstall.go:42`
 (skills beside the settings file), `internal/recorder/store.go:40` (`Home`).
 Tests: `TestInitClaudeInstallsTheClaimsProcess` (`internal/cli/initclaims_test.go:23`).
@@ -393,7 +393,7 @@ The file opens with a warning of its own saying the same, then `enabled: true` a
 `.github/valor.yml` and `README.md`. The team decides to opt in; the warning is the cost: anyone who can read the
 repository can read each author's token counts in `git log` (C1).
 
-Source: `internal/cli/main.go:587-605`, `internal/install/optin.go:13` (`OptInFile`), `:18` (`AuthorWarning`),
+Source: `internal/cli/main.go:592-610`, `internal/install/optin.go:13` (`OptInFile`), `:18` (`AuthorWarning`),
 `:21` (`OptInTemplate`), `:207-215` (`WriteOptIn`, which never commits), `:55-57` (`OptedIn`: only what HEAD has counts).
 Tests: `TestOptInMustBeCommitted` (`internal/install/install_test.go:479`), `TestParseOptIn` (`:456`).
 
@@ -422,7 +422,7 @@ saying what to add instead; that case was not run here (`TestManagersDetected`, 
 
 Source: `internal/install/install.go:181-196` (`Local`: the hooks go in the clone's own `.git/hooks`), `:62`
 (the binary's absolute path), `:448-450` (the fallback), `internal/mark/mark.go:55` (the mark is in the clone's git
-folder), `internal/cli/main.go:543,563-586`.
+folder), `internal/cli/main.go:548,568-591`.
 Tests: `TestLocalInstallNeverBlocks` (`internal/install/install_test.go:111`), `TestLocalCallsValorAndChains` (`:155`).
 
 ### T5. What claims are asked for, whether a disproven claim is sent back, and how much text the record keeps are each developer's own choice, kept in that developer's home.
@@ -545,7 +545,7 @@ or a private instance's key from its operator, given with the instance's address
 
 Source: `internal/cli/claimsremote.go:42` (`keyEnv`), `:67-72` (`remoteURL`), `:76-94` (`remoteKey`), `:97-140` (`odkKey`,
 `privateInstanceKey`, `publicWitnessRefusal`, `onPublicWitnessHost`, `witnessHost`), `:286-330` (the status), `:366`
-(which keys are stored), `:383-442` (`remoteOn`, `--url`, the private key check), `internal/cli/remotecheck.go:384`,
+(which keys are stored), `:383-442` (`remoteOn`, `--url`, the private key check), `internal/cli/remotecheck.go:385`,
 `internal/cli/auditwitness.go:926` and `:949` (the witness step's key and address),
 `internal/claimcheck/claimcheck.go:171` and `:185-201` (`checkURL`), `internal/cli/egresscmd.go:26`,
 `internal/cli/remoteurl.go` (`claims remote url`).
@@ -573,8 +573,8 @@ The first is what the developer sees (🟢 proven, ⚪ not checkable: B0's table
 agent, which fixes the claims by itself, at most twice per prompt. A developer who set `claims fix off` (T5) sees the
 marks and nothing is sent back.
 
-Source: `internal/cli/auditstop.go:22` (`stopAudit`), `:103` (the `systemMessage`), `internal/cli/audit.go:125` (`auditTurn`).
-Tests: as B0 (`TestStopAuditMarksAndSendsBack`, `internal/cli/audit_test.go:122`).
+Source: `internal/cli/auditstop.go:22` (`stopAudit`), `:103` (the `systemMessage`), `internal/cli/audit.go:122` (`auditTurn`).
+Tests: as B0 (`TestStopAuditMarksAndSendsBack`, `internal/cli/audit_test.go:128`).
 
 ### T8. Each commit carries its own author's `Valor:` line, and `onedroid report` on the shared repository totals everyone's commits per ticket and per model, with the author in `--csv` and `--json`.
 
@@ -624,12 +624,12 @@ Tests: `TestScenarioAmend` and `TestScenarioReportCSV` (`internal/cli/scenario_t
 
 ```sh
 onedroid ui --port 8794
-curl -s -o /dev/null -w '%{http_code} %{content_type}\n' http://127.0.0.1:8794/
+curl -sL -c jar -o /dev/null -w '%{http_code} %{content_type}\n' '<the link it printed>'
 onedroid ui stop
 onedroid doctor
 ```
 
-Output (trimmed): `OneDroid Indie dashboard: http://127.0.0.1:8794/`, `200 text/html; charset=utf-8`,
+Output (trimmed): `OneDroid Indie dashboard: http://127.0.0.1:8794/?key=<key>`, `200 text/html; charset=utf-8`,
 `Stopped the dashboard at http://127.0.0.1:8794/`. `onedroid doctor` in each clone, after setup:
 
 ```
@@ -644,7 +644,7 @@ There is no shared dashboard: the page shows the record in that developer's `VAL
 shared view is `onedroid report` on the repository (T8). A developer whose recording stopped is told by `onedroid
 doctor`, which exits 1 (T10 shows its output after removal).
 
-Source: `internal/cli/uicmd.go:80` (`uiCmd`), `internal/cli/doctorcmd.go:16` (`doctorCmd`).
+Source: `internal/cli/uicmd.go:82` (`uiCmd`), `internal/cli/doctorcmd.go:16` (`doctorCmd`).
 Tests: `internal/cli/uicmd_test.go`, `TestDoctorCommand` (`internal/cli/doctorcmd_test.go:82`).
 
 ### T10. To remove it, each developer runs `onedroid uninstall --claude` before deleting the binary, then `onedroid init --uninstall` in each clone; the commits keep their `Valor:` lines.
@@ -670,7 +670,7 @@ P3), while the git hooks never block a commit. `.github/valor.yml` is the team's
 and commit that, to stop the lines for everyone.
 
 Source: `internal/cli/blackbox.go:128-161` (`claudeUninstall`), `:163-176` (`uninstallCmd`: `--claude` leaves git hooks),
-`internal/cli/main.go:532-539` (`init --uninstall`), `internal/recorder/claude.go:231-323` (`UninstallClaude`: a created file is removed).
+`internal/cli/main.go:537-544` (`init --uninstall`), `internal/recorder/claude.go:231-323` (`UninstallClaude`: a created file is removed).
 Tests: `TestUninstallClaudePurgeLeavesGitHooks` (`internal/cli/uninstallcmd_test.go:89`), `TestUninstallRemovesEverythingAndSaysWhat` (`:19`).
 
 **Not shown in this section.** A real Claude Code session (the sessions were replayed); any call to a claim witness (none

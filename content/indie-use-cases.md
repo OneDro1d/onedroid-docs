@@ -61,9 +61,10 @@ recording.
 
 **See what your agents did.** The record stays on your machine, private to your user.
 
-- `onedroid ui` prints `OneDroid Indie dashboard: http://127.0.0.1:<port>/`. The page has "Is it recording?",
-  "Credential alerts" and "Sessions", and refreshes itself. `onedroid ui stop` stops it. The page has no login. It
-  answers only on this computer (a loopback address such as 127.0.0.1), but on a shared machine anyone who can reach the port can read it while it runs.
+- `onedroid ui` prints a link, `OneDroid Indie dashboard: http://127.0.0.1:<port>/?key=<key>`. Open it: it signs that
+  browser in. The page has "Is it recording?", "Credential alerts" and "Sessions", and refreshes itself. `onedroid ui stop`
+  stops it. The page answers only on this computer (a loopback address such as 127.0.0.1), and only in a browser that has opened
+  the link. Whoever has the link can read the page from this machine while the dashboard runs.
 - `onedroid sessions` lists your recorded sessions. Use a session id from it wherever a step below says `<session>`.
 - `onedroid egress` shows what Indie itself sent, and where. On a new setup it prints `The kit opened no connections.`
 - How much prompt text the record keeps: `onedroid text short` (the default, the first 200 characters),
@@ -179,6 +180,12 @@ You can bring a file back as it was when that session started.
 repositories are not captured; `onedroid checkpoints` lists them. `VALOR_CHECKPOINT=off` turns snapshots off. Your
 index, HEAD, branches and stash are not touched. Details:
 [Worktree snapshots](/indie-credentials#d5-a-worktree-snapshot-is-taken-when-a-recorded-session-starts-and-onedroid-restore-brings-a-file-back-as-it-was).
+
+**If you used Indie before v0.6.40.** A changed or untracked file that not everybody can read is kept in
+`~/.valor/checkpoint-files/` now, which only you can open. Earlier versions put its content into the repository's `.git`, and
+the update does not delete it. To delete it, run the two commands in
+[Checkpoint and restore](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.40/docs/INSTALL-CODER.md#checkpoint-and-restore)
+in each repository where you had a recorded session. Those sessions can then no longer be restored.
 
 ## Product owner: a record of agent work that someone else can check
 
@@ -346,7 +353,7 @@ them at dated list prices.
    ```
 6. To count spend from before the opt-in: `onedroid init --backfill --days 30`. These are local estimates, shown apart
    from the commit lines.
-7. The same numbers are on the dashboard: run `onedroid ui` and open its Costs page (`/costs`).
+7. The same numbers are on the dashboard: run `onedroid ui`, open its link, then its Costs page (`/costs`).
 
 **How you know it worked.** The report ends with a line such as
 `Total: 27,500 tokens, $0.02 at list price (prices of 2026-11-23; not a bill).`

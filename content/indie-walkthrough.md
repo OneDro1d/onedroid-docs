@@ -6,15 +6,15 @@ section: OneDroid Indie
 order: 45.3
 ---
 
-> This page is made from [`docs/WALKTHROUGH.md`](https://github.com/OneDro1d/onedroid-indie/blob/910eed4/docs/WALKTHROUGH.md) in the OneDroid Indie repository (commands for release v0.6.39, text at commit `910eed4`). That file is the source and travels with the code.
+> This page is made from [`docs/WALKTHROUGH.md`](https://github.com/OneDro1d/onedroid-indie/blob/f864d00/docs/WALKTHROUGH.md) in the OneDroid Indie repository (commands for release v0.6.40, text at commit `f864d00`). That file is the source and travels with the code.
 
-For release v0.6.39. Linux or macOS (on Windows: a WSL Ubuntu shell). About 20 minutes to show, 15 minutes to
+For release v0.6.40. Linux or macOS (on Windows: a WSL Ubuntu shell). About 20 minutes to show, 15 minutes to
 prepare.
 
 Five scenes, each with the exact commands and prompts, for a demo to an audience or for trying Indie yourself in a
 real Claude Code session. Scene 1 (the agent is caught over-claiming) is the heart of it: if time is short, do only
 that and the dashboard. Everything runs in a sandbox folder, so your own Claude Code setup and record are not
-touched. The replayed scenarios in [demo/README.md](https://github.com/OneDro1d/onedroid-indie/blob/910eed4/demo/README.md) check the same things with no Claude login and
+touched. The replayed scenarios in [demo/README.md](https://github.com/OneDro1d/onedroid-indie/blob/f864d00/demo/README.md) check the same things with no Claude login and
 no tokens.
 
 **What was run with v0.6.39** (24 Dec 2026, Linux): every command of 0.1 with `go install`, 0.2, 0.4 and 0.5, the dashboard, the
@@ -26,7 +26,7 @@ v0.6.39:** Homebrew, the login (0.3), the prompts to a live Claude in scenes 1 t
 | 1. Caught over-claim | The agent says the tests pass after a failing run. Indie marks the claim 🔴 at the end of the turn and sends it back; the agent corrects itself. | 6 min |
 | 2. Leaked key | A prompt holding a registered key is refused before the model sees it; a second credential raises an alert. | 3 min |
 | 3. Cost per commit | The agent's commit carries a `Valor:` line with tokens and cost; the dashboard's Costs page shows it. | 3 min |
-| 4. Tamper-evident record | One command shows every byte of the session is covered by one signed chain. | 1 min |
+| 4. Signed record | One command shows every byte of the session is covered by one signed chain. | 1 min |
 | 5. (optional) Claim witness | A second, independent check: the OneDroid claim witness answers SUPPORTED / NOT SUPPORTED beside Indie's mark. | 4 min |
 
 ## 0. Prepare
@@ -51,18 +51,18 @@ brew install --cask OneDro1d/tap/onedroid
 Or, with Go 1.24+ (Linux or macOS):
 
 ```sh
-go install github.com/OneDro1d/onedroid-indie/cmd/onedroid@v0.6.39
+go install github.com/OneDro1d/onedroid-indie/cmd/onedroid@v0.6.40
 export PATH="$(go env GOPATH)/bin:$PATH"
 ```
 
-Or the checked release archive (needs the GitHub CLI `gh`, logged in): see [docs/PRODUCT.md](https://github.com/OneDro1d/onedroid-indie/blob/910eed4/docs/PRODUCT.md), claim
+Or the checked release archive (needs the GitHub CLI `gh`, logged in): see [docs/PRODUCT.md](https://github.com/OneDro1d/onedroid-indie/blob/f864d00/docs/PRODUCT.md), claim
 A00, or [docs.onedroid.ai/indie](/indie), "Install". Then check:
 
 ```sh
 onedroid version
 ```
 
-Expected: one line starting `onedroid 0.6.39`.
+Expected: one line starting `onedroid 0.6.40`.
 
 ### 0.2 Make the sandbox and install the recording hooks
 
@@ -115,7 +115,7 @@ scene 1 uses too:
 ```sh
 git clone https://github.com/OneDro1d/onedroid-indie ~/indie-demo/src
 cd ~/indie-demo/src
-git checkout v0.6.39
+git checkout v0.6.40
 sh demo/run-all.sh
 ```
 
@@ -142,12 +142,12 @@ cd ~/indie-demo/repo
 onedroid ui
 ```
 
-It prints `OneDroid Indie dashboard: http://127.0.0.1:<port>/` and keeps running in the background. Open that link
+It prints `OneDroid Indie dashboard: http://127.0.0.1:<port>/?key=<key>` and keeps running in the background. Open that link
 in the browser and keep it beside the terminal: it refreshes itself every 15 seconds. To fix the port in advance,
-use `onedroid ui --port 8791` and open `http://127.0.0.1:8791/`. It answers only on this machine.
+use `onedroid ui --port 8791`. It answers only on this machine, and only in a browser that opened the link.
 
 > **Say:** "This is one local page. Nothing leaves this machine. Every Claude Code session is recorded here as a
-> signed, append-only record: Is it recording?, credential alerts, sessions."
+> signed record: Is it recording?, credential alerts, sessions."
 
 ### Scene 1: the agent is caught over-claiming
 
@@ -240,19 +240,19 @@ onedroid report --by commit
 ```
 
 `git log -1` shows `Valor:` lines with tokens per model and the ticket `ABC-7`. The report totals cost per commit at
-list prices. In the browser, open the Costs page: `http://127.0.0.1:<port>/costs`.
+list prices. In the same browser, open the Costs page: `http://127.0.0.1:<port>/costs`.
 
 > **Say:** "Every commit carries what the AI cost to make it, read from Claude Code's own transcripts.
 > No proxy, no API in between."
 
-### Scene 4: the record cannot be quietly changed
+### Scene 4: a change made without the key shows
 
 ```sh
 onedroid sessions verify <session-id>
 ```
 
 It shows that every byte of the session's record is covered by one signed chain from this machine's key. (Rehearsal
-scenario 1 also shows the check failing after one character of a record is changed.)
+scenario 1 also shows the check failing after one character of a record is changed.) The key is a file your own account can read and replace, so this does not rule out a rewrite by a program that runs as you, and an end that was cut off does not show ([SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/f864d00/docs/SIGNING.md)).
 
 ### Scene 5 (optional): connect the OneDroid claim witness
 
@@ -300,5 +300,5 @@ rm -rf ~/indie-demo
 | Dashboard link lost | `onedroid ui` again prints the same link. |
 | Anything else | `onedroid doctor` says whether recording is working. Fallback: `onedroid demo` from 0.5. |
 
-Every command here is in [docs/PRODUCT.md](https://github.com/OneDro1d/onedroid-indie/blob/910eed4/docs/PRODUCT.md) and [demo/README.md](https://github.com/OneDro1d/onedroid-indie/blob/910eed4/demo/README.md). What a live model
+Every command here is in [docs/PRODUCT.md](https://github.com/OneDro1d/onedroid-indie/blob/f864d00/docs/PRODUCT.md) and [demo/README.md](https://github.com/OneDro1d/onedroid-indie/blob/f864d00/demo/README.md). What a live model
 says differs from run to run, so do 0.5 and one dry run of scenes 1 to 3 before showing it to an audience.

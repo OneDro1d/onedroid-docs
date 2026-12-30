@@ -6,7 +6,7 @@ section: OneDroid Indie
 order: 45
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.42/docs/PRODUCT.md) in the OneDroid Indie repository (release v0.6.42, commit `f593510`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.43/docs/PRODUCT.md) in the OneDroid Indie repository (release v0.6.43, commit `4832e47`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 What can I do with it? See [What you can do](/indie-use-cases).
 
@@ -250,7 +250,7 @@ Every command and its output: the .log files in this folder. To remove all of it
 ```
 
 It exits 0 when every check passed, 1 when one failed, and 2 when it could not run: without `sh` or `git` on the `PATH` it
-names the missing one and writes nothing. The scripts are those of [demo/](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.42/demo/README.md), held in the binary. The
+names the missing one and writes nothing. The scripts are those of [demo/](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.43/demo/README.md), held in the binary. The
 sessions are replayed (see "How to read this page"), so it shows what Indie does with a session, not that your Claude
 Code calls the hooks: `onedroid doctor` says that. Native Windows is refused; use WSL.
 
@@ -278,7 +278,7 @@ SubagentStart SubagentStop ConfigChange SessionEnd`; the two `grep -c` print `11
 command names the folder of your record (`--home`), and a hook takes back every variable it reads (`VALOR_*`, `ONEDROID_*`,
 `HOME`, `CLAUDE_CONFIG_DIR`, `GH_HOST`, `SSL_CERT_FILE`, `SSL_CERT_DIR`) that a project set. The session's start in the record
 names them: "this project's settings set VALOR_VERDICT: not followed". It also names variables that act before Indie runs, such as
-`PATH`: those stay ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.42/SECURITY.md), boundary 1).
+`PATH`: those stay ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.43/SECURITY.md), boundary 1).
 
 - **Your own value** comes back when it is in the `env` of your user settings (`~/.claude/settings.json`, or the one in your
   `CLAUDE_CONFIG_DIR`). One that you set in your shell holds in every project whose settings do not name that variable. In one that does,
@@ -309,7 +309,7 @@ which hooks can refuse, and why they fail closed), `:199` (`cmd["onFailure"] = "
 Tests: `internal/cli/initclaims_test.go`, `internal/install` package tests.
 
 The other side: with the binary gone, Claude Code refuses every prompt and tool call until you
-run `onedroid uninstall --claude` ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.42/SECURITY.md), boundary 1).
+run `onedroid uninstall --claude` ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.43/SECURITY.md), boundary 1).
 `onedroid doctor` reports the missing binary. Not run here (it needs Claude Code to hit the
 missing hook): `TestScenarioMissingBinary`, `internal/cli/scenario_test.go:266`.
 
@@ -366,9 +366,9 @@ hooks that can refuse (`PreToolUse`, `UserPromptSubmit`) are installed to fail c
 `--claims-ask` is the developer's choice, kept in their own `config.json` (T5). It is also the default (B3); with
 `--no-claims-ask`, recording works and the agent is not asked for claims. A later plain `init --claude` keeps the choice.
 
-Source: `internal/cli/main.go:497-513` (the `--claude` branch), `internal/cli/blackbox.go:91-127` (`claudeInstall`),
-`:46-89` (`claimsSetup`), `internal/recorder/claude.go:23` (`ClaudeSettingsPath`), `internal/recorder/skillsinstall.go:42`
-(skills beside the settings file), `internal/recorder/store.go:41` (`Home`).
+Source: `internal/cli/main.go:498-514` (the `--claude` branch), `internal/cli/blackbox.go:92-128` (`claudeInstall`),
+`:47-90` (`claimsSetup`), `internal/recorder/claude.go:23` (`ClaudeSettingsPath`), `internal/recorder/skillsinstall.go:42`
+(skills beside the settings file), `internal/recorder/store.go:42` (`Home`).
 Tests: `TestInitClaudeInstallsTheClaimsProcess` (`internal/cli/initclaims_test.go:23`).
 
 ### T2. Indie has no project-level Claude Code setup: `init --claude` writes only the user's settings, and a project that commits recording hooks of its own is warned that every event would be recorded twice.
@@ -394,7 +394,7 @@ WARNING: this project's own Claude Code settings also run recording hooks (<walk
 `onedroid doctor` checks the user's settings only: when none of Indie's hooks is there, its problem line adds "hooks in
 a project's own .claude/settings.json are not checked".
 
-Source: `internal/cli/blackbox.go:83-87` (the warning), `internal/recorder/skillsinstall.go:160-189`
+Source: `internal/cli/blackbox.go:84-88` (the warning), `internal/recorder/skillsinstall.go:160-189`
 (`ProjectRecordingHooks`: reads `.claude/settings.json` and `settings.local.json` of the folder), `internal/recorder/heartbeat.go:521`
 (the doctor line).
 Tests: `TestInitClaudeLeavesAForeignSkillAndWarnsOfDoubleHooks` (`internal/cli/initclaims_test.go:80`),
@@ -424,7 +424,7 @@ The file opens with a warning of its own saying the same, then `enabled: true` a
 `.github/valor.yml` and `README.md`. The team decides to opt in; the warning is the cost: anyone who can read the
 repository can read each author's token counts in `git log` (C1).
 
-Source: `internal/cli/main.go:608-626`, `internal/install/optin.go:13` (`OptInFile`), `:18` (`AuthorWarning`),
+Source: `internal/cli/main.go:609-627`, `internal/install/optin.go:13` (`OptInFile`), `:18` (`AuthorWarning`),
 `:21` (`OptInTemplate`), `:207-215` (`WriteOptIn`, which never commits), `:55-57` (`OptedIn`: only what HEAD has counts).
 Tests: `TestOptInMustBeCommitted` (`internal/install/install_test.go:479`), `TestParseOptIn` (`:456`).
 
@@ -453,7 +453,7 @@ saying what to add instead; that case was not run here (`TestManagersDetected`, 
 
 Source: `internal/install/install.go:181-196` (`Local`: the hooks go in the clone's own `.git/hooks`), `:62`
 (the binary's absolute path), `:448-450` (the fallback), `internal/mark/mark.go:55` (the mark is in the clone's git
-folder), `internal/cli/main.go:564,584-607`.
+folder), `internal/cli/main.go:565,585-608`.
 Tests: `TestLocalInstallNeverBlocks` (`internal/install/install_test.go:111`), `TestLocalCallsValorAndChains` (`:155`).
 
 ### T5. What claims are asked for, whether a disproven claim is sent back, and how much text the record keeps are each developer's own choice, kept in that developer's home.
@@ -623,7 +623,7 @@ The first is what the developer sees (🟢 proven, ⚪ not checkable: B0's table
 agent, which fixes the claims by itself, at most twice per prompt. A developer who set `claims fix off` (T5) sees the
 marks and nothing is sent back.
 
-Source: `internal/cli/auditstop.go:22` (`stopAudit`), `:103` (the `systemMessage`), `internal/cli/audit.go:122` (`auditTurn`).
+Source: `internal/cli/auditstop.go:22` (`stopAudit`), `:100` (the `systemMessage`), `internal/cli/audit.go:122` (`auditTurn`).
 Tests: as B0 (`TestStopAuditMarksAndSendsBack`, `internal/cli/audit_test.go:128`).
 
 ### T8. Each commit carries its own author's `Valor:` line, and `onedroid report` on the shared repository totals everyone's commits per ticket and per model, with the author in `--csv` and `--json`.
@@ -719,8 +719,8 @@ history. Order matters: with the hooks installed and the binary gone, Claude Cod
 P3), while the git hooks never block a commit. `.github/valor.yml` is the team's file: delete it, or set `enabled: false`,
 and commit that, to stop the lines for everyone.
 
-Source: `internal/cli/blackbox.go:129-163` (`claudeUninstall`), `:165-179` (`uninstallCmd`: `--claude` leaves git hooks),
-`internal/cli/main.go:553-560` (`init --uninstall`), `internal/recorder/claude.go:249-346` (`UninstallClaude`: a created file is removed).
+Source: `internal/cli/blackbox.go:130-164` (`claudeUninstall`), `:166-180` (`uninstallCmd`: `--claude` leaves git hooks),
+`internal/cli/main.go:554-561` (`init --uninstall`), `internal/recorder/claude.go:249-346` (`UninstallClaude`: a created file is removed).
 Tests: `TestUninstallClaudePurgeLeavesGitHooks` (`internal/cli/uninstallcmd_test.go:89`), `TestUninstallRemovesEverythingAndSaysWhat` (`:19`).
 
 **Not shown in this section.** A real Claude Code session (the sessions were replayed); any call to a claim witness (none

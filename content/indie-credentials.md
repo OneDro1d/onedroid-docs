@@ -6,7 +6,7 @@ section: OneDroid Indie
 order: 48.5
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.42/docs/PRODUCT.md) in the OneDroid Indie repository (release v0.6.42, commit `f593510`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.43/docs/PRODUCT.md) in the OneDroid Indie repository (release v0.6.43, commit `4832e47`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 4. Leaked-credentials monitor
 
@@ -299,17 +299,18 @@ Claude Code.
 |---|---|
 | `onedroid uninstall`, `onedroid init --claude --uninstall`; `onedroid init --claude --binary`, which has the hooks run another program | |
 | `onedroid init --claude` that would have the hooks keep another record (`VALOR_HOME`, `HOME`, or the session's own environment) | `CLAUDE_CONFIG_DIR=` directly in front, not behind `env`, names the settings of another Claude Code |
-| `onedroid resume`, `keys remove`, `keys add` with a label that has a key, `block --all off` | `VALOR_HOME=` directly in front names another record |
-| a command that deletes, moves, writes or closes something in OneDroid's own folder, for example with `rm`, `mv`, `cp`, `chmod`, `sed -i`, `find -delete` or a redirection | |
+| `onedroid resume`, `key rotate`, `keys remove`, `keys add` with a label that has a key, `block --all off` | `VALOR_HOME=` directly in front names another record |
+| a command of `onedroid` into which `xargs`, `parallel`, `find -exec` or `fd -x` puts words, also in the text of a `sh -c`, when these could make it one of the above, for example `… \| xargs onedroid key` | |
+| a command that deletes, moves, writes, makes or closes something in OneDroid's own folder, for example with `rm`, `mv`, `cp`, `mkdir`, `install -d`, `mkfifo`, `chmod`, `sed -i`, `find -delete` or a redirection | `mkdir -p` of the folder itself |
 
-A word counts as the shell hands it to the program: `\rm`, `r"m"`, `{rm,file}` and a line that a backslash carries on are read. So is every place of the line in which a command can run: a part after `||`, a function, `$(…)` also in a here-document, `<(…)`, the text of `bash -c`, `eval` and `trap`, and a program behind `env`, `sudo`, `timeout`, `xargs`, `find -exec` and the like. A redirection counts for any descriptor. For `xargs rm`, the files that the line itself names in front of the `|` count. Where a `cd` leads is taken as known only for what `&&` joins to it. Anywhere else it may have failed, so each folder until there counts. A `find` that deletes and begins above OneDroid's folder is refused when nothing in it keeps it from the files there. A line that is nested more than 50 deep, or is too long to read to its end, is refused. On macOS and Windows a file has one name in every spelling, so there `RM` counts as `rm`, and `~/.VALOR` as `~/.valor`.
+A word counts as the shell hands it to the program: `\rm`, `r"m"`, `{rm,file}` and a line that a backslash carries on are read. So is every place of the line in which a command can run: a part after `||`, a function, `$(…)` also in a here-document, `<(…)`, the text of `bash -c`, `eval` and `trap`, the commands of `parallel`, and a program behind `env`, `sudo`, `timeout`, `xargs`, `find -exec` and the like. A redirection counts for any descriptor. For `xargs rm`, the files that the line itself names in front of the `|` count. Where a `cd` leads is taken as known only for what `&&` joins to it. Anywhere else it may have failed, so each folder until there counts. A `find` that deletes and begins above OneDroid's folder is refused when nothing in it keeps it from the files there. A line that is nested more than 50 deep, or is too long to read to its end, is refused. On macOS and Windows a file has one name in every spelling, so there `RM` counts as `rm`, and `~/.VALOR` as `~/.valor`.
 Edit, Write and NotebookEdit are refused in OneDroid's own folder too. Reading there is allowed, also `find` with an `-exec` that only reads.
 
-**Limits:** this stops the direct way, not a hidden one, and the programs that can write a file are too many to know them all. A name that only the shell works out (`$x`, `{a..c}`, an alias, a pattern for the program's own name) is not read, and neither is a text that a shell gets on its input (`bash <<E`, `… | bash`) or a file name that `xargs` gets from a program or a file. A script or a program that the agent writes runs as your own user, and can delete the pause file and
+**Limits:** this stops the direct way, not a hidden one, and the programs that can write a file are too many to know them all. On native Windows, outside WSL, a command that changes something in OneDroid's own folder is not refused. A name that only the shell works out (`$x`, `{a..c}`, an alias, a pattern for the program's own name) is not read, and neither is where a `cd` leads after the line sets `HOME`, `CDPATH` or `OLDPWD`, a text that a shell or `parallel` gets on its input (`bash <<E`, `… | bash`) or a file name that `xargs` gets from a program or a file. A script or a program that the agent writes runs as your own user, and can delete the pause file and
 the record, or write a `resume` entry. Changes to Claude Code's settings files are not refused; `onedroid doctor` tells of a hook that is gone (D4).
 When the session's record is there and cannot be read, its calls are refused, since it is not known whether it is paused.
 Source: `internal/recorder/onlyaperson.go` (`heldInRecord`, `onlyAPerson`), `internal/verdict/underfolder.go` (`ChangesIn`). Tests: `TestAPauseOutlivesItsFile`,
-`TestOnlyAPersonLiftsTheGuard`, `TestTheGuardReadsWordsAsTheShellDoes`, `TestOnlyAPersonLiftsTheGuardOfAnotherEnvironment`, `TestARecordThatCannotBeReadIsNoResume` (`internal/recorder/onlyaperson_test.go`).
+`TestOnlyAPersonLiftsTheGuard`, `TestTheGuardReadsWordsAsTheShellDoes`, `TestTheGuardRefusesACommandWhoseWordsAreAdded`, `TestTheGuardRefusesToMakeAFolderInTheStore`, `TestOnlyAPersonLiftsTheGuardOfAnotherEnvironment`, `TestARecordThatCannotBeReadIsNoResume` (`internal/recorder/onlyaperson_test.go`).
 
 The prompt hook and the tool-call hook also refuse when they cannot do their check, because Claude Code takes a hook that
 prints nothing as a yes: input that cannot be read or is over 64 MiB, a `keys.json` or `config.json` that is there and cannot be
@@ -439,7 +440,7 @@ where a folder is more open now than it was, the file is not. If that list canno
 **Limits:** the group a file belonged to and access lists are not kept, so a file of another group that the group could read comes back
 readable by your own group. Of the folders above the worktree no bits are kept: when one was closed at the snapshot and is open at the restore, a file gets its own bits back, and more people can read it than before. The file that was there is moved aside by its path, and a symbolic link is made by its path; only the
 files and folders that restore writes are bound to the worktree while another program changes folders.
-Source: `internal/checkpoint/checkpoint.go:680` (`Find`), `internal/checkpoint/commitid.go`; `internal/gitx/owngit.go` (`OpenOwn`, `NewRef`).
+Source: `internal/checkpoint/checkpoint.go:685` (`Find`), `internal/checkpoint/commitid.go`; `internal/gitx/owngit.go` (`OpenOwn`, `NewRef`).
 Tests: `TestTheRepositoryRunsNoProgram` (`internal/checkpoint/noprogram_test.go`), `TestEveryKindOfRepositoryGetsItsCheckpoint`,
 `TestTheSettingsForFilesStillHold` (`internal/checkpoint/owngit_test.go`), `TestRestoresSessionStartState` (`internal/checkpoint/checkpoint_test.go:101`), `TestTakeLeavesTheRepositoryAlone`,
 `TestRestoreKeepsCurrentAndStaysInside`, `TestADamagedCheckpointLineIsListed`, `TestRestoreRefusesADamagedCheckpoint`, `TestRestoreNeverTakesALaterOneForTheStart` (`internal/cli/checkpointdamaged_test.go`), `TestThePageSaysThatACheckpointIsDamaged` (`internal/ui/checkpointdamaged_test.go`), `TestAPrivateFilesContentStaysOutOfTheRepository`,

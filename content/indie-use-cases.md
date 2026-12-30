@@ -86,7 +86,8 @@ Details: [Dashboard](/indie-dashboard), [Privacy](/indie-privacy).
 **The problem.** "Claude Code tells me the work is done and the tests pass. Then I find the tests fail, or a file it
 named is not there. I can't read every tool call to find out."
 
-**What Indie does about it.** A *turn* is one prompt and everything the agent does until it replies. At the end of
+**What Indie does about it.** A *turn* is one prompt and everything the agent does until it replies. A message that arrives while it
+works belongs to the same turn. At the end of
 every turn that changed something, Indie checks each claim the agent makes against the session record. You see one
 line per claim with a mark. A claim the record contradicts goes back to the agent automatically, to fix. So does a claim it does
 not back, unless it is only a sentence of the reply beside proven claims.
@@ -245,6 +246,11 @@ change the record and sign it again. An unsigned decision file is "a claim, not 
 open is shown as "untestable", not as proven. Details: [Agent claims](/indie-claims),
 [Bundles and check.py](/indie-claims#b5-onedroid-claims-bundle-writes-the-block-your-witness-files-and-the-files-its-evidence-points-to-as-one-folder-in-the-onedroid-evidence-format-and-the-open-checkpy-checks-it-offline),
 [Known limits](/indie-limits).
+
+**If somebody may have read the signing key,** end the program that read it. Then run `onedroid key rotate` in a terminal and type `rotate`.
+What the earlier key signed still verifies, and nothing new that a copy of it signs does. An agent's tool call that runs the command is refused.
+If your Indie is connected to a OneDroid Enterprise plane, run `onedroid disconnect` first. Whoever checks your pass lists or claim
+records needs the new public key: `onedroid key` prints it.
 
 ## Knowledge worker: check a report that is published on the web
 
@@ -421,7 +427,7 @@ it. Any other credential Indie recognises raises an alert. You can block every c
 `deploy with [REDACTED:own-key:work-token]`, marked blocked. `onedroid keys list` shows the labels, never the values.
 
 **Limits.** Indie is a guard, not a sandbox. The agent runs as your user, so a program or a script it writes can change Indie's files,
-read its signing key or lift a pause ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.42/SECURITY.md), boundary 1).
+read its signing key or lift a pause ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.43/SECURITY.md), boundary 1).
 A refused prompt's text is still in Claude Code's own transcript on disk. A credential in a tool result
 only raises an alert, because the command already ran. A credential shape the patterns do not know is not seen. A pause
 does not stop a command already running, or tools Claude Code runs on its own servers. Details:

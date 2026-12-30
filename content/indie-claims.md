@@ -6,7 +6,7 @@ section: OneDroid Indie
 order: 47
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.43/docs/PRODUCT.md) in the OneDroid Indie repository (release v0.6.43, commit `4832e47`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.44/docs/PRODUCT.md) in the OneDroid Indie repository (release v0.6.44, commit `f7a2a6b`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 2. Agent output as verifiable claims, with evidence
 
@@ -250,7 +250,7 @@ transcript only, an ordinary file that anything running as you can change. The h
 signed record while the session runs. So the transcript gives the text, and the record says whether it is the text of the call
 that ran:
 - The command and the output must be the ones the record holds, in a part of the record whose signatures verify
-  ([SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.43/docs/SIGNING.md)). Else the claim is unproven, and the verdict says which of them is not backed.
+  ([SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.44/docs/SIGNING.md)). Else the claim is unproven, and the verdict says which of them is not backed.
 - The record says whether a call failed, whatever the transcript shows: "tests pass" on a call it holds as failed is contradicted,
   and "the tests fail" on one it holds as a success is not supported.
 - Calls are taken in the record's order. A later call that the record holds must be in the transcript as it was: the same tool, the
@@ -301,7 +301,7 @@ and tests are under each point.
   `TestAGoCommandAfterTheChdirFlagIsTheSameStage`, `TestAPassClaimBeforeAGoChdirStageIsSupportedByTheOutput`
   (`internal/verdict/gochdir_stage_test.go`).
 - **A recorded `go -C <dir> <cmd>` matches a cited `go <cmd>`**, for example `go vet ./...` (`internal/shellcmd/loose.go:87`;
-  `internal/shellcmd/shellcmd.go:1071`). Only go's leading `-C` is taken off: `make -C` and `git -C` are unchanged.
+  `internal/shellcmd/shellcmd.go:1100`). Only go's leading `-C` is taken off: `make -C` and `git -C` are unchanged.
   Tests: `TestFindLooseSeesThroughGoChdir` (`internal/shellcmd/loose_test.go`), `TestFindSeesThroughGoChdir`
   (`internal/shellcmd/shellcmd_test.go`).
 - **Which flags mean "fewer tests than all" depends on the runner.** The lists are per runner (go, pytest, unittest,
@@ -440,7 +440,7 @@ and tests are under each point.
   (`internal/verdict/round13_hooksentence_test.go`).
 - **A placeholder in a cited command stands for one word (round 13).** In `npm --prefix <dir> test` the `<dir>` is a
   word the writer did not spell out, not a shell redirection. Each `<name>` word of a cited command is replaced on its
-  own (`internal/shellcmd/shellcmd.go:1030`, `internal/shellcmd/loose.go:71`) and matches exactly one recorded word
+  own (`internal/shellcmd/shellcmd.go:1059`, `internal/shellcmd/loose.go:71`) and matches exactly one recorded word
   that is not a flag (`internal/shellcmd/loose.go:101`); `<a> <b>` side by side need two words. A time clause before
   the subject ("After lunch, …") no longer reaches into a cited command (`internal/verdict/narrative.go:20`). Tests:
   `TestAPlaceholderInACitedCommandStandsForOneWord`, `TestAdjacentPlaceholdersEachNeedAWord`,
@@ -794,10 +794,9 @@ exits 1. With the ask on, a turn that changed something and ended without a bloc
 send-back is a Claude Code Stop-hook behaviour: not shown here, covered by `internal/cli/claimsask_session_test.go`
 and `internal/cli/initclaims_test.go`.
 
-**On by default since B12.** `onedroid init --claude` turns the ask on for every session and prints `Claims ask: on, for
-every session. ...`. `init --claude --no-claims-ask` or `onedroid claims ask off` turns it off. A choice made before is
+**On by default since B12.** `onedroid init --claude` turns the ask on for every session and prints `Claims ask: on. ...`. `init --claude --no-claims-ask` or `onedroid claims ask off` turns it off. A choice made before is
 kept: a home where `--no-claims-ask` or `claims ask off` was given stays off on a later plain init (`Claims ask: kept as
-you set it`), and a home that never chose gets the ask on. Source: `claimsSetup` (`internal/cli/blackbox.go:47`).
+you set it`), and a home that never chose gets the ask on. Source: `claimsSetup` (`internal/cli/blackbox.go:49`).
 
 **Off means off, with one exception you agreed to.** With the ask turned off no turn is asked, also one that made a
 release, a pull request, a deploy or a document (B12), unless the claim witness will check that turn: a key is stored, you
@@ -900,7 +899,7 @@ Without `--output` (and without the file in `--dir`) the same bundle is written 
 nobody can open is shown as untestable, not as proven.
 
 Needs Python 3 for `check.py`; the kit carries no copy of it and downloads nothing
-([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.43/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
+([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.44/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
 part alone, before any witness.
 Source: `internal/cli/bundlecmd.go:151` (`claimsBundle`), `internal/cli/snapshotcmd.go:42`, `:156` (`runCheckPy`),
 `claimrecord/bundle.go`.
@@ -938,17 +937,17 @@ Session aaaaaaaa-...: 8 signature line(s), key ssh-ed25519 AAAAC3Nz...
 ```
 
 When a check fails, it exits 1, lists each problem and ends with "Not verified".
-Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.43/docs/SIGNING.md). Tests: `TestSessionsVerifySaysOnlyWhatItProves` (`internal/cli/verifytext_test.go`), `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
+Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.44/docs/SIGNING.md). Tests: `TestSessionsVerifySaysOnlyWhatItProves` (`internal/cli/verifytext_test.go`), `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
 **Limit:** this is integrity, not authenticity: whoever can read `~/.valor/passlist.key` can sign as this machine.
 
-**When somebody may have read the key**, `onedroid key rotate` replaces it. It asks for the word `rotate` at a terminal (a script of your own needs `--yes`), and the guard refuses it to an agent. The earlier key is deleted. What it signed so far still verifies: a line in `~/.valor/signing-keys.jsonl`, signed with both keys, names the last signed line of each session and of the log of changes, and a line of the earlier key counts up to there and no further ([SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.43/docs/SIGNING.md)). A session that is running goes on and shows both keys. `onedroid key` lists the earlier ones. It and `onedroid doctor` name a list that was changed or is gone. An earlier key is refused as a witness of this home's work, as the present one is.
+**When somebody may have read the key**, `onedroid key rotate` replaces it. It asks for the word `rotate` at a terminal (a script of your own needs `--yes`), and the guard refuses it to an agent. The earlier key is deleted. What it signed so far still verifies: a line in `~/.valor/signing-keys.jsonl`, signed with both keys, names the last signed line of each session and of the log of changes, and a line of the earlier key counts up to there and no further ([SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.44/docs/SIGNING.md)). A session that is running goes on and shows both keys. `onedroid key` lists the earlier ones. It and `onedroid doctor` name a list that was changed or is gone. An earlier key is refused as a witness of this home's work, as the present one is.
 Source: `internal/recorder/signingkeys.go`. Tests: `TestWhatAnEarlierKeySignedStillVerifies`, `TestACopyOfAnEarlierKeySignsNothingMore`, `TestATouchedListOfKeysVouchesForNothing`, `TestAChangeOfTheKeyThatWasStoppedHalfway`, `TestHooksSignWhileTheKeyChanges`, `TestNothingInTheNextKeysPlaceHoldsUpARecord`, `TestADeletedListOfKeysIsNamed`, `TestEverOwnKey` (`internal/recorder/signingkeys_test.go`), `internal/cli/keyrotate_test.go`.
 **Limits of a new key:** a program that still runs as you reads the new key as it read the earlier one, so end it first. A home that is connected to a plane has to run `onedroid disconnect` first. Whoever checks your pass lists or claim records needs the new public key, and `sessions verify --key` takes one key, so it does not verify a session that two keys signed.
 
 ### B8. `onedroid test` runs the open basic pack (B1 to B10) against Claude Code in throwaway repositories and writes a signed pass list that `onedroid verify` checks offline. (not yet shown)
 
 **Not yet shown here:** `onedroid test` starts real Claude Code sessions and spends tokens (about $0.09 for one
-run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.43/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
+run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.44/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
 for this page. What is covered: `TestTestCommandWritesASignedList` (`internal/cli/testcmd_test.go:43`),
 `TestSignedListVerifies` and `TestTamperingIsCaught` (`internal/passlist/passlist_test.go:91`). A pass list is a
 smoke test, not a certificate: its signature proves it was not changed after signing, not that the checks ran

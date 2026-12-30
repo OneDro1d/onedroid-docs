@@ -75,7 +75,9 @@ terminal, compare the fingerprint it shows, and take the key. Nothing is sent to
 - `onedroid egress` shows what Indie itself sent, and where. On a new setup it prints `The kit opened no connections.`
 - How much prompt text the record keeps: `onedroid text short` (the default, the first 200 characters),
   `onedroid text full`, or `onedroid text hash` (only a sha256).
-- To remove Indie, run `onedroid uninstall --claude` before you delete the binary. `--purge` also deletes the record.
+- To remove Indie, run `onedroid uninstall --claude` before you delete the binary. `--purge` also deletes the record: it asks you to
+  type `purge` in a terminal, and a script of your own needs `--yes`. One signed line stays in `~/.valor/purges.jsonl`: when, how many
+  sessions, from where. You may delete it.
 
 Details: [Dashboard](/indie-dashboard), [Privacy](/indie-privacy).
 
@@ -185,14 +187,16 @@ You can bring a file back as it was when that session started.
 
 **Limits.** The snapshot is taken when the session starts, not at each turn. Files over 5 MiB, ignored files and nested
 repositories are not captured; `onedroid checkpoints` lists them. `VALOR_CHECKPOINT=off` in the `env` of your
-Claude Code user settings turns snapshots off; in a project's settings it does nothing. Your
-index, HEAD, branches and stash are not touched. Details:
+Claude Code user settings turns snapshots off; in a project's settings it does nothing. Snapshots do not expire on their own:
+`onedroid checkpoints prune --older 30d` deletes those of sessions last started more than 30 days ago, and with `--dry-run` it only
+says how many. Your index, HEAD, branches and stash are not touched. Details:
 [Worktree snapshots](/indie-credentials#d5-a-worktree-snapshot-is-taken-when-a-recorded-session-starts-and-onedroid-restore-brings-a-file-back-as-it-was).
 
-**If you used Indie before v0.6.40.** A changed or untracked file that not everybody can read is kept in
-`~/.valor/checkpoint-files/` now, which only you can open. Earlier versions put its content into the repository's `.git`, and
-the update does not delete it. To delete it, run the two commands in
-[Checkpoint and restore](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.40/docs/INSTALL-CODER.md#checkpoint-and-restore)
+**If you used Indie before v0.6.42.** Two kinds of changed or untracked files are kept in `~/.valor/checkpoint-files/` now, which only
+you can open: those that not everybody can read, and those that hold a credential Indie recognises or are named like one (`.env`).
+Before v0.6.42 the content of the second kind went into the repository's `.git`, and before v0.6.40 that of the first kind too. The
+update does not delete it. To delete it, run the two commands in
+[Checkpoint and restore](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.42/docs/INSTALL-CODER.md#checkpoint-and-restore)
 in each repository where you had a recorded session. Those sessions can then no longer be restored.
 
 ## Product owner: a record of agent work that someone else can check
@@ -391,11 +395,13 @@ it. Any other credential Indie recognises raises an alert. You can block every c
 2. From now on, a prompt with that key is refused with
    `This prompt was not sent: it carries your registered key "work-token" (rule own-key). Remove it and send again.`
    A tool call with it is denied the same way.
-3. See every other credential Indie saw in prompts, tool inputs and tool results:
+3. When Indie sees another credential and does not refuse it, it tells you in the session at once, each kind once in a session. The
+   agent does not get that message. See every credential Indie saw in prompts, tool inputs and tool results:
    ```sh
    onedroid alerts --open
    ```
    Mark each one: `onedroid alerts ack <id>`, `onedroid alerts fp <id>` (false positive) or `onedroid alerts reopen <id>`.
+   After `fp`, a later credential in the very same words, a real one too, is only in `onedroid alerts`.
 4. To refuse every known credential pattern, not only your own keys:
    ```sh
    onedroid block --all on
@@ -408,12 +414,14 @@ it. Any other credential Indie recognises raises an alert. You can block every c
    While paused, every tool call of that session is refused. The dashboard's session page has the same button.
    Lift the pause yourself, in a terminal of your own or after `!` in Claude Code: a tool call of the agent that runs
    `onedroid resume` is refused. A script the agent writes to do it is not seen.
+6. See what was changed in the guard, such as a setting, a registered key or the status of an alert: `onedroid changes`. Each line is signed, and the command
+   exits 1 when a signature does not hold.
 
 **How you know it worked.** The refused prompt never reaches the model. In `onedroid alerts` it shows as
 `deploy with [REDACTED:own-key:work-token]`, marked blocked. `onedroid keys list` shows the labels, never the values.
 
 **Limits.** Indie is a guard, not a sandbox. The agent runs as your user, so a program or a script it writes can change Indie's files,
-read its signing key or lift a pause ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.41/SECURITY.md), boundary 1).
+read its signing key or lift a pause ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.42/SECURITY.md), boundary 1).
 A refused prompt's text is still in Claude Code's own transcript on disk. A credential in a tool result
 only raises an alert, because the command already ran. A credential shape the patterns do not know is not seen. A pause
 does not stop a command already running, or tools Claude Code runs on its own servers. Details:

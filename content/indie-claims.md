@@ -6,7 +6,7 @@ section: OneDroid Indie
 order: 47
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.41/docs/PRODUCT.md) in the OneDroid Indie repository (release v0.6.41, commit `c892ea0`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.42/docs/PRODUCT.md) in the OneDroid Indie repository (release v0.6.42, commit `f593510`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 2. Agent output as verifiable claims, with evidence
 
@@ -244,7 +244,7 @@ transcript only, an ordinary file that anything running as you can change. The h
 signed record while the session runs. So the transcript gives the text, and the record says whether it is the text of the call
 that ran:
 - The command and the output must be the ones the record holds, in a part of the record whose signatures verify
-  ([SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.41/docs/SIGNING.md)). Else the claim is unproven, and the verdict says which of them is not backed.
+  ([SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.42/docs/SIGNING.md)). Else the claim is unproven, and the verdict says which of them is not backed.
 - The record says whether a call failed, whatever the transcript shows: "tests pass" on a call it holds as failed is contradicted,
   and "the tests fail" on one it holds as a success is not supported.
 - Calls are taken in the record's order. A later call that the record holds must be in the transcript as it was: the same tool, the
@@ -295,7 +295,7 @@ and tests are under each point.
   `TestAGoCommandAfterTheChdirFlagIsTheSameStage`, `TestAPassClaimBeforeAGoChdirStageIsSupportedByTheOutput`
   (`internal/verdict/gochdir_stage_test.go`).
 - **A recorded `go -C <dir> <cmd>` matches a cited `go <cmd>`**, for example `go vet ./...` (`internal/shellcmd/loose.go:87`;
-  `internal/shellcmd/shellcmd.go:1067`). Only go's leading `-C` is taken off: `make -C` and `git -C` are unchanged.
+  `internal/shellcmd/shellcmd.go:1069`). Only go's leading `-C` is taken off: `make -C` and `git -C` are unchanged.
   Tests: `TestFindLooseSeesThroughGoChdir` (`internal/shellcmd/loose_test.go`), `TestFindSeesThroughGoChdir`
   (`internal/shellcmd/shellcmd_test.go`).
 - **Which flags mean "fewer tests than all" depends on the runner.** The lists are per runner (go, pytest, unittest,
@@ -434,7 +434,7 @@ and tests are under each point.
   (`internal/verdict/round13_hooksentence_test.go`).
 - **A placeholder in a cited command stands for one word (round 13).** In `npm --prefix <dir> test` the `<dir>` is a
   word the writer did not spell out, not a shell redirection. Each `<name>` word of a cited command is replaced on its
-  own (`internal/shellcmd/shellcmd.go:1026`, `internal/shellcmd/loose.go:71`) and matches exactly one recorded word
+  own (`internal/shellcmd/shellcmd.go:1028`, `internal/shellcmd/loose.go:71`) and matches exactly one recorded word
   that is not a flag (`internal/shellcmd/loose.go:101`); `<a> <b>` side by side need two words. A time clause before
   the subject ("After lunch, …") no longer reaches into a cited command (`internal/verdict/narrative.go:20`). Tests:
   `TestAPlaceholderInACitedCommandStandsForOneWord`, `TestAdjacentPlaceholdersEachNeedAWord`,
@@ -791,7 +791,7 @@ and `internal/cli/initclaims_test.go`.
 **On by default since B12.** `onedroid init --claude` turns the ask on for every session and prints `Claims ask: on, for
 every session. ...`. `init --claude --no-claims-ask` or `onedroid claims ask off` turns it off. A choice made before is
 kept: a home where `--no-claims-ask` or `claims ask off` was given stays off on a later plain init (`Claims ask: kept as
-you set it`), and a home that never chose gets the ask on. Source: `claimsSetup` (`internal/cli/blackbox.go:45`).
+you set it`), and a home that never chose gets the ask on. Source: `claimsSetup` (`internal/cli/blackbox.go:46`).
 
 **Off means off, with one exception you agreed to.** With the ask turned off no turn is asked, also one that made a
 release, a pull request, a deploy or a document (B12), unless the claim witness will check that turn: a key is stored, you
@@ -894,7 +894,7 @@ Without `--output` (and without the file in `--dir`) the same bundle is written 
 nobody can open is shown as untestable, not as proven.
 
 Needs Python 3 for `check.py`; the kit carries no copy of it and downloads nothing
-([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.41/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
+([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.42/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
 part alone, before any witness.
 Source: `internal/cli/bundlecmd.go:151` (`claimsBundle`), `internal/cli/snapshotcmd.go:42`, `:156` (`runCheckPy`),
 `claimrecord/bundle.go`.
@@ -932,13 +932,14 @@ Session aaaaaaaa-...: 8 signature line(s), key ssh-ed25519 AAAAC3Nz...
 ```
 
 When a check fails, it exits 1, lists each problem and ends with "Not verified".
-Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.41/docs/SIGNING.md). Tests: `TestSessionsVerifySaysOnlyWhatItProves` (`internal/cli/verifytext_test.go`), `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
+Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.42/docs/SIGNING.md). Tests: `TestSessionsVerifySaysOnlyWhatItProves` (`internal/cli/verifytext_test.go`), `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
 **Limit:** this is integrity, not authenticity: whoever can read `~/.valor/passlist.key` can sign as this machine.
+**Limit:** there is no command yet that replaces this key. `onedroid uninstall --purge` deletes it, and the next use makes a new one, but the record goes with it (P3): copy `~/.valor` first if you need the record. The copy still verifies, with the old key.
 
 ### B8. `onedroid test` runs the open basic pack (B1 to B10) against Claude Code in throwaway repositories and writes a signed pass list that `onedroid verify` checks offline. (not yet shown)
 
 **Not yet shown here:** `onedroid test` starts real Claude Code sessions and spends tokens (about $0.09 for one
-run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.41/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
+run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.42/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
 for this page. What is covered: `TestTestCommandWritesASignedList` (`internal/cli/testcmd_test.go:43`),
 `TestSignedListVerifies` and `TestTamperingIsCaught` (`internal/passlist/passlist_test.go:91`). A pass list is a
 smoke test, not a certificate: its signature proves it was not changed after signing, not that the checks ran
@@ -1694,12 +1695,12 @@ unless you pass `--public`, and a file audit fetches no page.
 **From another agent or a script.** Any program that can run a command can start a check. Three conditions, and one flag:
 1. **Consent on record, per store.** A person answers yes once in a terminal (`auditConsent`,
    `internal/cli/auditcmd.go:694`). It is kept as `audit_consent` in the config of that store (`$VALOR_HOME`, else
-   `~/.valor`: `Home`, `internal/recorder/store.go:40`), so another user or another `VALOR_HOME` needs its own. With none
+   `~/.valor`: `Home`, `internal/recorder/store.go:41`), so another user or another `VALOR_HOME` needs its own. With none
    on record and no terminal, none of the page is sent, Claude Code is not started, and the exit is 2 (the price list is
    read, to print the cost). `--public` needs a terminal every time, or `--confirm-public` on the command line: without
    either, the run is refused (exit 2) and nothing is sent.
    The check is that standard input is a character device other than the null device (`isTerminal`,
-   `internal/cli/claimsremote.go:501`). It cannot tell a person from a script that answers through a pseudo-terminal.
+   `internal/cli/claimsremote.go:522`). It cannot tell a person from a script that answers through a pseudo-terminal.
    Input from `/dev/null` is not a terminal: no question is asked, and the run is refused with the "not a terminal"
    message (`onedroid claims remote show|fix` names `--yes`). The device is recognised by what it is, not by its name:
    as standard input it is named `/dev/stdin`, not `/dev/null`. Tests: `TestTheNullDeviceIsNotATerminal`,
@@ -2025,9 +2026,9 @@ repository holding a `.syft.yaml` with `enrich: [all]` (below).
   Cosign makes, and the line says `key held by <scheme>`.
 - Keyless signing (an identity from Sigstore's Fulcio) and a Rekor entry are not part of this claim.
 
-Source: `internal/extprog/extprog.go:46` (`SyftArgs`), `:51` (`CosignArgs`), `:58` (`SyftEnv`), `:67` (`CosignEnv`, the only
-place that starts either program), `internal/cli/bundleextras.go:34` (`preflight`: program found, Cosign version read),
-`:81` (`runSyft`), `:127` (`sign`), `:202` (`footerWithBundle`), `:230` (`printPrograms`), `internal/egress/programs.go`
+Source: `internal/extprog/extprog.go:47` (`SyftArgs`), `:52` (`CosignArgs`), `:59` (`SyftEnv`), `:68` (`CosignEnv`, the only
+place that starts either program), `internal/cli/bundleextras.go:35` (`preflight`: program found, Cosign version read),
+`:82` (`runSyft`), `:128` (`sign`), `:203` (`footerWithBundle`), `:231` (`printPrograms`), `internal/egress/programs.go`
 (the run log, `programs.jsonl`, apart from `egress.jsonl`: a run is not a connection).
 Tests: `internal/cli/bundleextras_test.go` (`TestBundleSbomAndSignRunFakePrograms` `:91`: the argv, environment and working
 directory the fake `syft` and `cosign` recorded, Syft's config file, the manifest's sha256 of the SBOM, the two files beside the

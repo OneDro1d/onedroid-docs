@@ -6,7 +6,7 @@ section: OneDroid Indie
 order: 49
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.41/docs/PRODUCT.md) in the OneDroid Indie repository (release v0.6.41, commit `c892ea0`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.42/docs/PRODUCT.md) in the OneDroid Indie repository (release v0.6.42, commit `f593510`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 5. What stays on your machine
 
@@ -89,9 +89,22 @@ result is kept as a hash and size. When Claude Code's `settings.json` (in `CLAUD
 a full, unredacted copy of it, secrets included, as `claude-settings.backup-<time>.json` in this folder (`-rw-------`),
 for uninstall to restore from; `onedroid uninstall --purge` (or `--claude --purge`) deletes it.
 The full list of files is in the README, "What stays on your machine".
-Source: `internal/recorder/guard.go:113-133` (`TextMode`, `SetTextMode`), `internal/cli/textcmd.go`.
+
+Source: `internal/recorder/guard.go:116-136` (`TextMode`, `SetTextMode`), `internal/cli/textcmd.go`.
 Tests: `TestTextModeFullRedactsAtAnyPosition`, `TestTextModeFullHidesOwnKeyPast200` (`internal/recorder`),
 `internal/cli/textmode_test.go`.
+
+**What a terminal shows is the text that is there.** The text in the record is other people's and the agent's: a prompt, a command, a reply. Some characters
+in it make a terminal act (an escape sequence, a carriage return) or show the text in another order than it has (U+202E). When onedroid prints to a
+terminal, each such character is printed as its code: `run <U+202E> txt.exe`. So is a character that nobody sees, by Unicode's own tables: a whole sentence in
+tag characters (U+E0020 to U+E007F) can stand unseen behind a prompt, and the agent reads it. So the flags of England, Scotland and Wales, which are built with
+tags, show codes too. What still passes unseen is what real text needs: the two joiners (U+200C, U+200D), and what picks the form of an emoji or of a
+Mongolian letter (U+FE0E, U+FE0F, U+180B to U+180D, U+180F). It holds for every command but `demo` and `audit`, which hand the terminal to another program, and
+`hook`, whose answer Claude Code reads, and for records of older versions too. The record keeps the text as it is, and so does everything you send into a
+pipe or a file, JSON too. JSON that is printed to a terminal has the codes. The dashboard is not changed: an escape sequence does nothing there, but a direction
+mark still turns the text of its own cell around, and a character that nobody sees stays unseen.
+Source: `internal/cli/plainterm.go`. Tests: `TestPlainTermShowsWhatATerminalActsOn` and `TestTextThatNobodySeesIsShown` (`internal/cli/plainterm_test.go`), `TestShowAtATerminalIsPlain`
+(`internal/cli/plainterm_linux_test.go`).
 
 ### P3. `onedroid uninstall --claude` removes exactly the hooks `init --claude` added; `--purge` also deletes the record.
 
@@ -111,13 +124,21 @@ The record already written stays in <scratch>/valor: onedroid uninstall --claude
 When `init --claude` saved a backup of an existing settings file (`claude-settings.backup-<time>.json`, P2), the
 last line instead says the backup stays there too and that `onedroid uninstall --claude --purge` deletes both.
 `--purge` was not run on this page. Tests: `internal/cli/uninstallcmd_test.go`, `internal/cli/uninstall_kitfiles_test.go`, `internal/install`.
+**A purge asks a person.** It says what goes and waits for the word `purge`, typed at a terminal. Without a terminal it refuses and changes
+nothing, hooks included; `--yes` is for a script of your own. An agent's own call of `onedroid uninstall` is refused (D3). Before anything is
+deleted, one signed line is written to `purges.jsonl`, and it stays: when, how many sessions, whether the command ran at a terminal and in Claude
+Code's environment. It holds nothing of a session. It is signed with the key that the purge deletes, so somebody with a copy of the record, or a
+plane that knows the key, can tell that it was this home. `onedroid changes` shows it. When the line cannot be written, the record stays. You may
+delete the file. Nothing in the home ever expires on its own.
+Source: `internal/cli/purgeasks.go`, `internal/recorder/purges.go`. Tests: `TestPurgeAsksAPerson`, `TestPurgeLeavesOneSignedLine`,
+`TestPurgeThatCannotBeLoggedKeepsTheRecord` (`internal/cli/purgeasks_test.go`).
 Left behind on purpose: the binary, a repository's `.git/valor/` and `refs/valor/checkpoints`, committed
-`.github/valor.yml` and the `Valor:` lines ([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.41/docs/INSTALL-CODER.md), "Uninstall").
+`.github/valor.yml` and the `Valor:` lines ([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.42/docs/INSTALL-CODER.md), "Uninstall").
 
 ### P4. Connecting to a OneDroid Enterprise plane is optional, off until you run `onedroid connect`, and then sends the session record there only. (not yet shown)
 
 Not shown here: it needs a plane. Tests: `internal/cli/connectcmd_test.go`, `internal/plane`. What is sent and
-when: [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.41/docs/INSTALL-CODER.md), "Connecting to OneDroid Enterprise". `onedroid runner` runs what that
+when: [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.42/docs/INSTALL-CODER.md), "Connecting to OneDroid Enterprise". `onedroid runner` runs what that
 plane sends, as you (SECURITY.md, boundary 2), and each request once. When the plane did not get a result, the runner
 sends it again and runs nothing. Tests: `internal/cli/runnercmd_test.go`, `internal/plane/taken_test.go`.
 

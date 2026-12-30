@@ -59,6 +59,12 @@ You should see `Added or moved to this binary: 11 recording hook(s)` with the 11
 when a hook was removed, the binary moved, or tool calls were missed. Run it whenever you are not sure Indie is still
 recording.
 
+**After you update from a version before v0.6.41,** run `onedroid init --claude` once more. It writes the folder of your record into the
+hooks' commands, so a project's settings cannot move it. Your choice about the claims ask stays as it was. Then run
+`onedroid ui stop` and `onedroid ui`, and open the new link. If you use a private Evidence instance, ask its operator for the key
+list (a file or an address) and its fingerprint. Then run `onedroid claims remote url https://... --keys <file or address>` in a
+terminal, compare the fingerprint it shows, and take the key. Nothing is sent to the instance before that.
+
 **See what your agents did.** The record stays on your machine, private to your user.
 
 - `onedroid ui` prints a link, `OneDroid Indie dashboard: http://127.0.0.1:<port>/?key=<key>`. Open it: it signs that
@@ -177,7 +183,8 @@ You can bring a file back as it was when that session started.
 **How you know it worked.** The file is back as it was when the session started.
 
 **Limits.** The snapshot is taken when the session starts, not at each turn. Files over 5 MiB, ignored files and nested
-repositories are not captured; `onedroid checkpoints` lists them. `VALOR_CHECKPOINT=off` turns snapshots off. Your
+repositories are not captured; `onedroid checkpoints` lists them. `VALOR_CHECKPOINT=off` in the `env` of your
+Claude Code user settings turns snapshots off; in a project's settings it does nothing. Your
 index, HEAD, branches and stash are not touched. Details:
 [Worktree snapshots](/indie-credentials#d5-a-worktree-snapshot-is-taken-when-a-recorded-session-starts-and-onedroid-restore-brings-a-file-back-as-it-was).
 
@@ -396,6 +403,8 @@ it. Any other credential Indie recognises raises an alert. You can block every c
    onedroid resume <session>
    ```
    While paused, every tool call of that session is refused. The dashboard's session page has the same button.
+   Lift the pause yourself, in a terminal of your own or after `!` in Claude Code: a tool call of the agent that runs
+   `onedroid resume` is refused. A script the agent writes to do it is not seen.
 
 **How you know it worked.** The refused prompt never reaches the model. In `onedroid alerts` it shows as
 `deploy with [REDACTED:own-key:work-token]`, marked blocked. `onedroid keys list` shows the labels, never the values.

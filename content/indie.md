@@ -2,11 +2,11 @@
 title: OneDroid Indie: what it does, and how to check
 nav: What Indie is
 description: The free local recorder and checker for Claude Code sessions, as claims you can verify: each with the command to run, the output that proves it, and the source that implements it.
-section: Indie
+section: OneDroid Indie
 order: 45
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.40/docs/PRODUCT.md) in the OneDroid Indie repository (release v0.6.40, commit `f864d00`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.41/docs/PRODUCT.md) in the OneDroid Indie repository (release v0.6.41, commit `c892ea0`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 What can I do with it? See [What you can do](/indie-use-cases).
 
@@ -250,7 +250,7 @@ Every command and its output: the .log files in this folder. To remove all of it
 ```
 
 It exits 0 when every check passed, 1 when one failed, and 2 when it could not run: without `sh` or `git` on the `PATH` it
-names the missing one and writes nothing. The scripts are those of [demo/](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.40/demo/README.md), held in the binary. The
+names the missing one and writes nothing. The scripts are those of [demo/](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.41/demo/README.md), held in the binary. The
 sessions are replayed (see "How to read this page"), so it shows what Indie does with a session, not that your Claude
 Code calls the hooks: `onedroid doctor` says that. Native Windows is refused; use WSL.
 
@@ -273,12 +273,43 @@ Output (trimmed): `Added or moved to this binary: 11 recording hook(s) in <scrat
 SubagentStart SubagentStop ConfigChange SessionEnd`; the two `grep -c` print `11` and `2`.
 `PreToolUse` and `UserPromptSubmit` carry `"onFailure": "block"`.
 
-Source: `internal/recorder/hook.go:33` (`ClaudeEvents`, the list), `internal/recorder/claude.go:128-132` (`failClosed`:
-which hooks can refuse, and why they fail closed), `:181` (`cmd["onFailure"] = "block"`).
+**The hooks follow your settings, not a project's.** Claude Code gives the `env` of a project's `.claude/settings.json` and
+`settings.local.json` to every hook, also to the ones in your own settings. Those files come with a repository. So each hook's
+command names the folder of your record (`--home`), and a hook takes back every variable it reads (`VALOR_*`, `ONEDROID_*`,
+`HOME`, `CLAUDE_CONFIG_DIR`, `GH_HOST`, `SSL_CERT_FILE`, `SSL_CERT_DIR`) that a project set. The session's start in the record
+names them: "this project's settings set VALOR_VERDICT: not followed". It also names variables that act before Indie runs, such as
+`PATH`: those stay ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.41/SECURITY.md), boundary 1).
+
+- **Your own value** comes back when it is in the `env` of your user settings (`~/.claude/settings.json`, or the one in your
+  `CLAUDE_CONFIG_DIR`). One that you set in your shell holds in every project whose settings do not name that variable. In one that does,
+  Claude Code has already replaced it, and the hook uses neither: so put such a switch into your user settings.
+- **Which files are the project's:** the two in the folder the session was started in, and the `settings.local.json` at the
+  repository's root (for a second worktree, the main one's). That is what Claude Code 2.1.358 gives to hooks.
+- **A settings file that Indie cannot read** counts as one that sets everything in this list, but `HOME` and `CLAUDE_CONFIG_DIR`, since Claude Code can
+  read some that Indie cannot. The session's start says "cannot read" with its path.
+- **A variable that the project's file no longer names** (another branch, a corrected file) stays taken back until you start a new session: Claude Code goes on
+  giving hooks the old value until its process ends, also after `/clear`. Indie keeps the names it has seen, never a value, in `sessions/<id>.projectenv`.
+  A session that is not a new start (`/clear`, a resume) takes over the names seen in the same repository in the last 30 days. A change of the settings
+  during a session is named in the record as well.
+
+A command written before 0.6.41 names no folder: where a project then moves the record, the prompt and tool-call hooks refuse and ask you to run
+`onedroid init --claude` once more; `onedroid doctor` says so too.
+
+**A project can switch every hook off**, yours too, with `"disableAllHooks": true` in its settings. That is Claude Code's own
+switch, and Indie cannot run then. `onedroid doctor` (and the dashboard's "Is it recording?") names each session among the 40 newest
+that Claude Code ran and no hook recorded (its transcript shows no Indie hook at a turn's end), with the settings file that did it when it is still there. To keep the hooks on whatever a
+project says, put them into Claude Code's managed settings, which needs an administrator of the machine:
+https://code.claude.com/docs/en/managed-settings.
+Source: `internal/recorder/projectenv.go` (`HookSetup`), `internal/recorder/projectnamed.go` (`addNamed`, `keepNamed`), `internal/recorder/unrecorded.go` (`checkUnrecorded`). Tests: `TestDoctorNamesASessionNoHookRecorded`, `TestAProjectDoesNotMoveTheRecord`,
+`TestAProjectDoesNotSwitchTheChecksOff`, `TestThePersonsOwnEnvironmentIsFollowed` (`internal/cli/projectenv_test.go`), `TestWhatAProjectNamesIsTakenBackInEveryForm`,
+`TestWhichFoldersAreTheProjects`, `TestThePersonsOwnValueComesBack` (`internal/recorder/projectenv_test.go`), `TestANameTheProjectDroppedIsStillTakenBack` (`internal/recorder/projectnamed_test.go`).
+
+Source: `internal/recorder/hook.go:33` (`ClaudeEvents`, the list), `internal/recorder/claude.go:146-150` (`failClosed`:
+which hooks can refuse, and why they fail closed), `:199` (`cmd["onFailure"] = "block"`).
 Tests: `internal/cli/initclaims_test.go`, `internal/install` package tests.
 
 The other side: with the binary gone, Claude Code refuses every prompt and tool call until you
-run `onedroid uninstall --claude` ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.40/SECURITY.md), boundary 1).
+run `onedroid uninstall --claude` ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.41/SECURITY.md), boundary 1).
 `onedroid doctor` reports the missing binary. Not run here (it needs Claude Code to hit the
 missing hook): `TestScenarioMissingBinary`, `internal/cli/scenario_test.go:266`.
 
@@ -335,7 +366,7 @@ hooks that can refuse (`PreToolUse`, `UserPromptSubmit`) are installed to fail c
 `--claims-ask` is the developer's choice, kept in their own `config.json` (T5). It is also the default (B3); with
 `--no-claims-ask`, recording works and the agent is not asked for claims. A later plain `init --claude` keeps the choice.
 
-Source: `internal/cli/main.go:481-497` (the `--claude` branch), `internal/cli/blackbox.go:90-126` (`claudeInstall`),
+Source: `internal/cli/main.go:492-508` (the `--claude` branch), `internal/cli/blackbox.go:90-126` (`claudeInstall`),
 `:45-88` (`claimsSetup`), `internal/recorder/claude.go:23` (`ClaudeSettingsPath`), `internal/recorder/skillsinstall.go:42`
 (skills beside the settings file), `internal/recorder/store.go:40` (`Home`).
 Tests: `TestInitClaudeInstallsTheClaimsProcess` (`internal/cli/initclaims_test.go:23`).
@@ -364,7 +395,7 @@ WARNING: this project's own Claude Code settings also run recording hooks (<walk
 a project's own .claude/settings.json are not checked".
 
 Source: `internal/cli/blackbox.go:82-86` (the warning), `internal/recorder/skillsinstall.go:160-189`
-(`ProjectRecordingHooks`: reads `.claude/settings.json` and `settings.local.json` of the folder), `internal/recorder/heartbeat.go:513`
+(`ProjectRecordingHooks`: reads `.claude/settings.json` and `settings.local.json` of the folder), `internal/recorder/heartbeat.go:516`
 (the doctor line).
 Tests: `TestInitClaudeLeavesAForeignSkillAndWarnsOfDoubleHooks` (`internal/cli/initclaims_test.go:80`),
 `internal/cli/uninstall_kitfiles_test.go:120,139`.
@@ -393,7 +424,7 @@ The file opens with a warning of its own saying the same, then `enabled: true` a
 `.github/valor.yml` and `README.md`. The team decides to opt in; the warning is the cost: anyone who can read the
 repository can read each author's token counts in `git log` (C1).
 
-Source: `internal/cli/main.go:592-610`, `internal/install/optin.go:13` (`OptInFile`), `:18` (`AuthorWarning`),
+Source: `internal/cli/main.go:603-621`, `internal/install/optin.go:13` (`OptInFile`), `:18` (`AuthorWarning`),
 `:21` (`OptInTemplate`), `:207-215` (`WriteOptIn`, which never commits), `:55-57` (`OptedIn`: only what HEAD has counts).
 Tests: `TestOptInMustBeCommitted` (`internal/install/install_test.go:479`), `TestParseOptIn` (`:456`).
 
@@ -422,7 +453,7 @@ saying what to add instead; that case was not run here (`TestManagersDetected`, 
 
 Source: `internal/install/install.go:181-196` (`Local`: the hooks go in the clone's own `.git/hooks`), `:62`
 (the binary's absolute path), `:448-450` (the fallback), `internal/mark/mark.go:55` (the mark is in the clone's git
-folder), `internal/cli/main.go:548,568-591`.
+folder), `internal/cli/main.go:559,579-602`.
 Tests: `TestLocalInstallNeverBlocks` (`internal/install/install_test.go:111`), `TestLocalCallsValorAndChains` (`:155`).
 
 ### T5. What claims are asked for, whether a disproven claim is sent back, and how much text the record keeps are each developer's own choice, kept in that developer's home.
@@ -489,9 +520,28 @@ claims remote off`. No claim was sent in this walk: the check was turned on only
 turn ended while it was on.
 
 What `--url` accepts: `https://host/path`, with no user name, no query and no fragment, or `http://` to a loopback
-address only (`localhost`, any `127.x.x.x`, `::1`; `localhost` in lower case, `internal/claimcheck/claimcheck.go:194`). It is checked when you give it, and kept in `config.json` (empty when it is the
-default). Indie does not check that the host is a OneDroid witness; it sends to whatever `https` address you gave, with the
-key you stored, so name only a host you run or trust. A bad address changes nothing. The consent text always points
+address only (`localhost`, any `127.x.x.x`, `::1`; `localhost` in lower case, `internal/claimcheck/claimcheck.go:203`). It is checked when you give it, and kept in `config.json` (empty when it is the
+default). A bad address changes nothing.
+
+**A witness that is not one of OneDroid's own has to be taken by a person, once.** Indie holds the signing keys of
+`evidence.onedroid.ai` and `evidence-dev.onedroid.ai`. For any other host, `claims remote url`, `show`, `fix` and `releases` ask
+at a terminal: they read the witness's key list from its host (`/api/witness/keys`; your key does not go with it), show what the
+witness calls itself and, on a line of its own, the fingerprint of its keys, and take them when you type `y`. Compare the fingerprint
+with what the operator gave you: whoever holds that key decides what counts as witnessed on this machine. A name with anything but
+letters, digits and `. _ : -`, over 60 characters, or of one of OneDroid's own witnesses is refused. Without a terminal they
+refuse with exit 1, also with `--yes`, and change nothing. **What this does not stop:** a script that answers through a
+pseudo-terminal, and a program that runs as you and writes the file in `claims-remote/keys/`, where the keys are kept. Nothing is sent to a
+witness whose keys are not known, by any command. A private Evidence instance publishes its list only at its own address, not beside the claims address. Give the list
+there, or a file of it from its operator, with `--keys`; this also replaces the keys after the operator changed them:
+
+```sh
+onedroid claims remote url http://localhost:8081/mcp --keys http://localhost:8082/.well-known/witness.json
+```
+
+An address given to `--keys` follows the rules of `--url`: `https://`, or `http://` to this machine only. (The outputs in this section are from before this rule: `https://witness.example.internal/mcp --yes` is refused now
+until its keys were taken.)
+
+Name only a host you run or trust. The consent text always points
 to the public price list (`https://evidence.onedroid.ai/api/witness/price`), whatever the address: the prices of a private
 instance are its operator's.
 
@@ -533,7 +583,7 @@ onedroid claims remote show: this key belongs to a private Evidence instance (it
 
 `claims remote url` saves the address and changes nothing else: the mode, `--only`, `--rounds` and a session's own setting
 stay. While the check is off it asks nothing, because nothing is sent. While it is on, for the home or for a session,
-it prints the consent text with the new address and needs a yes (`--yes`, or typed). Followed like this,
+it prints the consent text with the new address and needs a yes (`--yes`, or typed; a new witness's key only typed). Followed like this,
 `onedroid claims remote releases --only deploy` is refused, then the address is saved, and the same command then works as written.
 
 The third printed the consent text naming `https://witness.example.internal/mcp` and `Claims remote check: show
@@ -545,17 +595,17 @@ or a private instance's key from its operator, given with the instance's address
 
 Source: `internal/cli/claimsremote.go:42` (`keyEnv`), `:67-72` (`remoteURL`), `:76-94` (`remoteKey`), `:97-140` (`odkKey`,
 `privateInstanceKey`, `publicWitnessRefusal`, `onPublicWitnessHost`, `witnessHost`), `:286-330` (the status), `:366`
-(which keys are stored), `:383-442` (`remoteOn`, `--url`, the private key check), `internal/cli/remotecheck.go:385`,
-`internal/cli/auditwitness.go:926` and `:949` (the witness step's key and address),
-`internal/claimcheck/claimcheck.go:171` and `:185-201` (`checkURL`), `internal/cli/egresscmd.go:26`,
-`internal/cli/remoteurl.go` (`claims remote url`).
-Tests: `TestTheAddressMustBeHTTPSOrThisMachine` (`internal/claimcheck/claimcheck_test.go:303`),
-`TestRemoteKeyIsStoredPrivatelyAndNeverPrinted` (`internal/cli/claimsremote_test.go:289`),
-`TestRemoteShowAndFixNeedAKeyAndConsent` (`:347`), `TestRemoteEgressNamesTheWitnessOnlyWhenOn` (`:965`),
+(which keys are stored), `:383-442` (`remoteOn`, `--url`, the private key check), `internal/cli/remotecheck.go:388`,
+`internal/cli/auditwitness.go:945` and `:968` (the witness step's key and address),
+`internal/claimcheck/claimcheck.go:177` and `:194-210` (`checkURL`), `internal/cli/egresscmd.go:26`,
+`internal/cli/remoteurl.go` (`claims remote url`), `internal/cli/witnesskeys.go` (`acceptWitness`), `internal/claimcheck/keys.go`.
+Tests: `TestAnUnknownWitnessIsTakenByAPersonOnly`, `TestACachedAnswerIsReadFromItsSignedRecord` (`internal/cli/witnesskeys_test.go`), `TestTheAddressMustBeHTTPSOrThisMachine` (`internal/claimcheck/claimcheck_test.go:325`),
+`TestRemoteKeyIsStoredPrivatelyAndNeverPrinted` (`internal/cli/claimsremote_test.go:342`),
+`TestRemoteShowAndFixNeedAKeyAndConsent` (`:400`), `TestRemoteEgressNamesTheWitnessOnlyWhenOn` (`:1020`),
 `TestAPrivateKeyIsRefusedOnEverySpellingOfThePublicAddress`, `TestTurnEndCheckStaysOffForAPrivateKeyOnThePublicAddress`,
 `TestAuditWitnessSendsNoPrivateKeyToThePublicAddress`, `TestRemoteKeyTakesAPrivateInstanceKey`,
 `TestAPrivateKeyNeedsItsInstancesAddress` and `TestNoKeyMessageNamesThePrivateInstanceRoute`
-(`internal/cli/privatekey_test.go:36`, `:62`, `:99`, `:131`, `:163`, `:200`); `TestTheRefusalsCommandChangesOnlyTheAddress`,
+(`internal/cli/privatekey_test.go:36`, `:62`, `:100`, `:132`, `:164`, `:203`); `TestTheRefusalsCommandChangesOnlyTheAddress`,
 `TestTheAddressNeedsConsentOnlyWhileACheckIsOn` and `TestTheAddressCommandRefuses` (`internal/cli/remoteurl_test.go`).
 
 ### T7. At the end of a turn that changed something, each developer sees one line per claim with a mark, in their own Claude Code, and a disproven or unproven claim goes back to their agent.
@@ -670,7 +720,7 @@ P3), while the git hooks never block a commit. `.github/valor.yml` is the team's
 and commit that, to stop the lines for everyone.
 
 Source: `internal/cli/blackbox.go:128-161` (`claudeUninstall`), `:163-176` (`uninstallCmd`: `--claude` leaves git hooks),
-`internal/cli/main.go:537-544` (`init --uninstall`), `internal/recorder/claude.go:231-323` (`UninstallClaude`: a created file is removed).
+`internal/cli/main.go:548-555` (`init --uninstall`), `internal/recorder/claude.go:249-341` (`UninstallClaude`: a created file is removed).
 Tests: `TestUninstallClaudePurgeLeavesGitHooks` (`internal/cli/uninstallcmd_test.go:89`), `TestUninstallRemovesEverythingAndSaysWhat` (`:19`).
 
 **Not shown in this section.** A real Claude Code session (the sessions were replayed); any call to a claim witness (none

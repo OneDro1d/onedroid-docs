@@ -2,11 +2,11 @@
 title: Indie privacy: what stays on your machine
 nav: Privacy
 description: What onedroid keeps, where, who can read it and what can leave the machine, each claim with its check.
-section: Indie
+section: OneDroid Indie
 order: 49
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.40/docs/PRODUCT.md) in the OneDroid Indie repository (release v0.6.40, commit `f864d00`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.41/docs/PRODUCT.md) in the OneDroid Indie repository (release v0.6.41, commit `c892ea0`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 5. What stays on your machine
 
@@ -112,13 +112,14 @@ When `init --claude` saved a backup of an existing settings file (`claude-settin
 last line instead says the backup stays there too and that `onedroid uninstall --claude --purge` deletes both.
 `--purge` was not run on this page. Tests: `internal/cli/uninstallcmd_test.go`, `internal/cli/uninstall_kitfiles_test.go`, `internal/install`.
 Left behind on purpose: the binary, a repository's `.git/valor/` and `refs/valor/checkpoints`, committed
-`.github/valor.yml` and the `Valor:` lines ([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.40/docs/INSTALL-CODER.md), "Uninstall").
+`.github/valor.yml` and the `Valor:` lines ([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.41/docs/INSTALL-CODER.md), "Uninstall").
 
 ### P4. Connecting to a OneDroid Enterprise plane is optional, off until you run `onedroid connect`, and then sends the session record there only. (not yet shown)
 
 Not shown here: it needs a plane. Tests: `internal/cli/connectcmd_test.go`, `internal/plane`. What is sent and
-when: [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.40/docs/INSTALL-CODER.md), "Connecting to OneDroid Enterprise". `onedroid runner` runs what that
-plane sends, as you (SECURITY.md, boundary 2).
+when: [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.41/docs/INSTALL-CODER.md), "Connecting to OneDroid Enterprise". `onedroid runner` runs what that
+plane sends, as you (SECURITY.md, boundary 2), and each request once. When the plane did not get a result, the runner
+sends it again and runs nothing. Tests: `internal/cli/runnercmd_test.go`, `internal/plane/taken_test.go`.
 
 
 ### P5. `onedroid scope check` compares a recorded session with an approved scope.

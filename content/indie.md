@@ -6,7 +6,7 @@ section: OneDroid Indie
 order: 45
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.45/docs/PRODUCT.md) in the OneDroid Indie repository (release v0.6.45, commit `578b770`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.46/docs/PRODUCT.md) in the OneDroid Indie repository (release v0.6.46, commit `f22466a`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 What can I do with it? See [What you can do](/indie-use-cases).
 
@@ -250,7 +250,7 @@ Every command and its output: the .log files in this folder. To remove all of it
 ```
 
 It exits 0 when every check passed, 1 when one failed, and 2 when it could not run: without `sh` or `git` on the `PATH` it
-names the missing one and writes nothing. The scripts are those of [demo/](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.45/demo/README.md), held in the binary. The
+names the missing one and writes nothing. The scripts are those of [demo/](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.46/demo/README.md), held in the binary. The
 sessions are replayed (see "How to read this page"), so it shows what Indie does with a session, not that your Claude
 Code calls the hooks: `onedroid doctor` says that. Native Windows is refused; use WSL.
 
@@ -288,7 +288,7 @@ Source: `internal/cli/initsaid.go`. Tests: `TestInitSaysInShortWhatAPersonMustKn
 command names the folder of your record (`--home`), and a hook takes back every variable it reads (`VALOR_*`, `ONEDROID_*`,
 `HOME`, `CLAUDE_CONFIG_DIR`, `GH_HOST`, `SSL_CERT_FILE`, `SSL_CERT_DIR`) that a project set. The session's start in the record
 names them: "this project's settings set VALOR_VERDICT: not followed". It also names variables that act before Indie runs, such as
-`PATH`: those stay ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.45/SECURITY.md), boundary 1).
+`PATH`: those stay ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.46/SECURITY.md), boundary 1).
 
 - **Your own value** comes back when it is in the `env` of your user settings (`~/.claude/settings.json`, or the one in your
   `CLAUDE_CONFIG_DIR`). One that you set in your shell holds in every project whose settings do not name that variable. In one that does,
@@ -319,7 +319,7 @@ which hooks can refuse, and why they fail closed), `:200` (`cmd["onFailure"] = "
 Tests: `internal/cli/initclaims_test.go`, `internal/install` package tests.
 
 The other side: with the binary gone, Claude Code refuses every prompt and tool call until you
-run `onedroid uninstall --claude` ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.45/SECURITY.md), boundary 1).
+run `onedroid uninstall --claude` ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.46/SECURITY.md), boundary 1).
 `onedroid doctor` reports the missing binary. Not run here (it needs Claude Code to hit the
 missing hook): `TestScenarioMissingBinary`, `internal/cli/scenario_test.go:266`.
 

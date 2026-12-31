@@ -6,7 +6,7 @@ section: OneDroid Indie
 order: 49
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.44/docs/PRODUCT.md) in the OneDroid Indie repository (release v0.6.44, commit `f7a2a6b`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.45/docs/PRODUCT.md) in the OneDroid Indie repository (release v0.6.45, commit `578b770`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 5. What stays on your machine
 
@@ -136,12 +136,12 @@ delete the file. Nothing in the home ever expires on its own.
 Source: `internal/cli/purgeasks.go`, `internal/recorder/purges.go`. Tests: `TestPurgeAsksAPerson`, `TestPurgeLeavesOneSignedLine`,
 `TestPurgeThatCannotBeLoggedKeepsTheRecord` (`internal/cli/purgeasks_test.go`).
 Left behind on purpose: the binary, a repository's `.git/valor/` and `refs/valor/checkpoints`, committed
-`.github/valor.yml` and the `Valor:` lines ([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.44/docs/INSTALL-CODER.md), "Uninstall").
+`.github/valor.yml` and the `Valor:` lines ([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.45/docs/INSTALL-CODER.md), "Uninstall").
 
 ### P4. Connecting to a OneDroid Enterprise plane is optional, off until you run `onedroid connect`, and then sends the session record there only. (not yet shown)
 
 Not shown here: it needs a plane. Tests: `internal/cli/connectcmd_test.go`, `internal/plane`. What is sent and
-when: [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.44/docs/INSTALL-CODER.md), "Connecting to OneDroid Enterprise". `onedroid runner` runs what that
+when: [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.45/docs/INSTALL-CODER.md), "Connecting to OneDroid Enterprise". `onedroid runner` runs what that
 plane sends, as you (SECURITY.md, boundary 2), and each request once. When the plane did not get a result, the runner
 sends it again and runs nothing. Tests: `internal/cli/runnercmd_test.go`, `internal/plane/taken_test.go`.
 

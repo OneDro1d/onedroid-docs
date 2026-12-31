@@ -74,7 +74,7 @@ brew install --cask OneDro1d/tap/onedroid          # macOS
 ```
 
 ```bash
-go install github.com/OneDro1d/onedroid-indie/cmd/onedroid@v0.6.27   # Go 1.24 or newer
+go install github.com/OneDro1d/onedroid-indie/cmd/onedroid@latest   # Go 1.24 or newer
 export PATH="$(go env GOPATH)/bin:$PATH"
 ```
 
@@ -84,7 +84,7 @@ Then check:
 onedroid version
 ```
 
-It prints one line starting `onedroid 0.6.27` (or newer).
+It prints one line starting `onedroid 0.6.` and the number of the release.
 
 ### 2.3 Give the command your key, without showing it
 

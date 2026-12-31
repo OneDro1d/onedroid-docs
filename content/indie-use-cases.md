@@ -427,7 +427,7 @@ it. Any other credential Indie recognises raises an alert. You can block every c
 `deploy with [REDACTED:own-key:work-token]`, marked blocked. `onedroid keys list` shows the labels, never the values.
 
 **Limits.** Indie is a guard, not a sandbox. The agent runs as your user, so a program or a script it writes can change Indie's files,
-read its signing key or lift a pause ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.47/SECURITY.md), boundary 1).
+read its signing key or lift a pause ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.48/SECURITY.md), boundary 1).
 A refused prompt's text is still in Claude Code's own transcript on disk. A credential in a tool result
 only raises an alert, because the command already ran. A credential shape the patterns do not know is not seen. A pause
 does not stop a command already running, or tools Claude Code runs on its own servers. Details:

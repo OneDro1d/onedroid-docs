@@ -134,7 +134,8 @@ Without it the answer is `422 consent-required`, and nothing is charged. A priva
 consent.
 
 Look through the evidence yourself before you confirm. In the words of a public claim and in the names and addresses
-of its evidence, the witness looks for keys, e-mail addresses and phone, account, card and national ID numbers. It does
+of its evidence, the witness looks for keys, e-mail addresses, phone, account and card numbers, and US social security
+numbers. It does
 not look for people's names or home addresses, and it does not check what is inside a file or on a web page. An
 evidence file you keep with a public record, and the saved copy of a page observed in public, can be opened by anyone.
 

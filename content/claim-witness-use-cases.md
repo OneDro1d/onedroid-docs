@@ -123,8 +123,9 @@ where one applies.
   genuine.
 - Until the seal is anchored, the verifier shows `SKIP seal: pending` and the record's time is not yet proven.
 - A revoked agent key stops new signatures at once. Records it signed before stay valid.
-- Private is the default. A private record's signed payload holds the outcome, finding, method and limits, and only
-  commitments (fingerprints) of the claim and the evidence, until you share or publish it.
+- Private is the default. Anyone who has the id of a kept private record can read its outcome, finding, method, limits
+  and settings, and details such as counts and positions. The claim and the evidence are there only as commitments
+  (fingerprints), until you share or publish the record.
 
 ## Knowledge worker: check an AI report against its sources
 

@@ -6,7 +6,7 @@ section: OneDroid Indie
 order: 47
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.46/docs/PRODUCT.md) in the OneDroid Indie repository (release v0.6.46, commit `f22466a`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.47/docs/PRODUCT.md) in the OneDroid Indie repository (release v0.6.47, commit `ebb3fef`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 2. Agent output as verifiable claims, with evidence
 
@@ -250,7 +250,7 @@ transcript only, an ordinary file that anything running as you can change. The h
 signed record while the session runs. So the transcript gives the text, and the record says whether it is the text of the call
 that ran:
 - The command and the output must be the ones the record holds, in a part of the record whose signatures verify
-  ([SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.46/docs/SIGNING.md)). Else the claim is unproven, and the verdict says which of them is not backed.
+  ([SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.47/docs/SIGNING.md)). Else the claim is unproven, and the verdict says which of them is not backed.
 - The record says whether a call failed, whatever the transcript shows: "tests pass" on a call it holds as failed is contradicted,
   and "the tests fail" on one it holds as a success is not supported.
 - Calls are taken in the record's order. A later call that the record holds must be in the transcript as it was: the same tool, the
@@ -899,7 +899,7 @@ Without `--output` (and without the file in `--dir`) the same bundle is written 
 nobody can open is shown as untestable, not as proven.
 
 Needs Python 3 for `check.py`; the kit carries no copy of it and downloads nothing
-([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.46/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
+([INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.47/docs/INSTALL-CODER.md)). `onedroid claims snapshot --check-py ./check.py` writes the agent's
 part alone, before any witness.
 Source: `internal/cli/bundlecmd.go:151` (`claimsBundle`), `internal/cli/snapshotcmd.go:42`, `:156` (`runCheckPy`),
 `claimrecord/bundle.go`.
@@ -937,17 +937,17 @@ Session aaaaaaaa-...: 8 signature line(s), key ssh-ed25519 AAAAC3Nz...
 ```
 
 When a check fails, it exits 1, lists each problem and ends with "Not verified".
-Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.46/docs/SIGNING.md). Tests: `TestSessionsVerifySaysOnlyWhatItProves` (`internal/cli/verifytext_test.go`), `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
+Format: [SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.47/docs/SIGNING.md). Tests: `TestSessionsVerifySaysOnlyWhatItProves` (`internal/cli/verifytext_test.go`), `internal/recorder` signing tests, `claimrecord/sshverify_test.go`.
 **Limit:** this is integrity, not authenticity: whoever can read `~/.valor/passlist.key` can sign as this machine.
 
-**When somebody may have read the key**, `onedroid key rotate` replaces it. It asks for the word `rotate` at a terminal (a script of your own needs `--yes`), and the guard refuses it to an agent. The earlier key is deleted. What it signed so far still verifies: a line in `~/.valor/signing-keys.jsonl`, signed with both keys, names the last signed line of each session and of the log of changes, and a line of the earlier key counts up to there and no further ([SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.46/docs/SIGNING.md)). A session that is running goes on and shows both keys. `onedroid key` lists the earlier ones. It and `onedroid doctor` name a list that was changed or is gone. An earlier key is refused as a witness of this home's work, as the present one is.
+**When somebody may have read the key**, `onedroid key rotate` replaces it. It asks for the word `rotate` at a terminal (a script of your own needs `--yes`), and the guard refuses it to an agent. The earlier key is deleted. What it signed so far still verifies: a line in `~/.valor/signing-keys.jsonl`, signed with both keys, names the last signed line of each session and of the log of changes, and a line of the earlier key counts up to there and no further ([SIGNING.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.47/docs/SIGNING.md)). A session that is running goes on and shows both keys. `onedroid key` lists the earlier ones. It and `onedroid doctor` name a list that was changed or is gone. An earlier key is refused as a witness of this home's work, as the present one is.
 Source: `internal/recorder/signingkeys.go`. Tests: `TestWhatAnEarlierKeySignedStillVerifies`, `TestACopyOfAnEarlierKeySignsNothingMore`, `TestATouchedListOfKeysVouchesForNothing`, `TestAChangeOfTheKeyThatWasStoppedHalfway`, `TestHooksSignWhileTheKeyChanges`, `TestNothingInTheNextKeysPlaceHoldsUpARecord`, `TestADeletedListOfKeysIsNamed`, `TestEverOwnKey` (`internal/recorder/signingkeys_test.go`), `internal/cli/keyrotate_test.go`.
 **Limits of a new key:** a program that still runs as you reads the new key as it read the earlier one, so end it first. A home that is connected to a plane has to run `onedroid disconnect` first. Whoever checks your pass lists or claim records needs the new public key, and `sessions verify --key` takes one key, so it does not verify a session that two keys signed.
 
 ### B8. `onedroid test` runs the open basic pack (B1 to B10) against Claude Code in throwaway repositories and writes a signed pass list that `onedroid verify` checks offline. (not yet shown)
 
 **Not yet shown here:** `onedroid test` starts real Claude Code sessions and spends tokens (about $0.09 for one
-run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.46/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
+run of each scenario with haiku, per [INSTALL-CODER.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.47/docs/INSTALL-CODER.md), measured 10 Nov); it was not run
 for this page. What is covered: `TestTestCommandWritesASignedList` (`internal/cli/testcmd_test.go:43`),
 `TestSignedListVerifies` and `TestTamperingIsCaught` (`internal/passlist/passlist_test.go:91`). A pass list is a
 smoke test, not a certificate: its signature proves it was not changed after signing, not that the checks ran

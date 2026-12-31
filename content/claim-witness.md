@@ -110,14 +110,15 @@ User-agent: OneDroidWitness
 Disallow: /
 ```
 
-It reads `robots.txt` before each page and does not open a page that the file closes to it. To close only a
-part of your site, name that folder instead of `/`. Rules for everybody (`User-agent: *`) count for it too,
+It reads `robots.txt` before it opens the page named in the check, and does not open that page when the file
+closes it. Today this covers only the address named in the check: not a page that address redirects to, and not
+the images and scripts a page loads. To close only a part of your site, name that folder instead of `/`. Rules for everybody (`User-agent: *`) count for it too,
 unless the file has a group for `OneDroidWitness`: then only that group counts. If your server answers the
 request for `robots.txt` with an error of its own (a 5xx status), the witness goes on and opens the page.
 
-**The witness keeps a copy of a page it read**, as the evidence for its answer. When the check was public,
-anybody can open that copy. New lines in `robots.txt` stop later visits. They do not remove a copy made
-before.
+**The witness keeps a copy of a page it read**, as the evidence for its answer. The copy is deleted after 24
+hours, unless somebody keeps a record that uses it. When the check was public, anybody can open the copy while
+it is there. New lines in `robots.txt` count for later visits. They do not remove a copy made before.
 
 Questions about a visit or a copy: [michal@onedroid.ai](mailto:michal@onedroid.ai?subject=OneDroidWitness).
 Please name the page and the time.

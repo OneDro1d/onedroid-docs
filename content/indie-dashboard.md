@@ -6,7 +6,7 @@ section: OneDroid Indie
 order: 46
 ---
 
-> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.47/docs/PRODUCT.md) in the OneDroid Indie repository (release v0.6.47, commit `ebb3fef`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
+> These pages are made from [`docs/PRODUCT.md`](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.48/docs/PRODUCT.md) in the OneDroid Indie repository (release v0.6.48, commit `1be5157`). That file is the source and travels with the code; the pages are regenerated from it on each Indie release.
 
 ## 1. Local dashboard of sessions and tests (`onedroid ui`)
 
@@ -111,7 +111,7 @@ key, because Claude Code keeps that text: it opens in a browser that has opened 
 
 **Limits:** a program that runs as you can read `ui.json`, as it can read the record itself. A browser sends a cookie to
 every port of an address, so another web server on this machine's loopback address gets this one too if you open it in
-the same browser while the dashboard runs ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.47/SECURITY.md), boundary 3).
+the same browser while the dashboard runs ([SECURITY.md](https://github.com/OneDro1d/onedroid-indie/blob/v0.6.48/SECURITY.md), boundary 3).
 
 Source: `internal/ui/ui.go:47` (`Loopback`), `:59` (listen refuses), `:384-385` (421).
 The sign-in: `internal/ui/signin.go` (`signedIn`); tests `TestNothingWithoutTheKey` and `TestTheLinkSignsTheBrowserIn`

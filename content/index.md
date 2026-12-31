@@ -6,8 +6,8 @@ section: Start here
 order: 1
 ---
 
-OneDroid builds AI agents you can check and hold to account: turnkey agents such as
-[OneDroid Exec](https://onedroid.ai/exec), made to order, and the parts inside them, each a product of its own.
+OneDroid gives AI agents away as open-source kits you install and run yourself, and
+[tests AI agents](https://onedroid.ai/#agent-test) as an independent third party. The parts inside the agents are products of their own.
 These docs are the manuals for those parts. Use any of them in your own agents. Each part keeps one of the three
 promises every OneDroid agent makes:
 
@@ -17,7 +17,8 @@ promises every OneDroid agent makes:
 | **Checked before it's called done** | [The claim witness (OneDroid Evidence)](/claim-witness), [OneDroid Indie](/indie-claims), [OneDroid Argus](/argus), and the [Dark Factory](/dark-factory) method. |
 | **Answerable to a named person** | [OneDroid Synapse](/synapse): one governed connection to your tools, with an activity log its admins can read. |
 
-OneDroid Exec has no manual here: it is fitted to each company during a pilot.
+[OneDroid Exec](https://onedroid.ai/exec) has no manual here yet: it is not out. What you can install today is
+[OneDroid Indie](/indie) and the [Dark Factory kits](/dark-factory-kits).
 
 ## Start from your problem
 

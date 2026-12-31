@@ -133,6 +133,12 @@ information, or information I am legally allowed to publish."
 Without it the answer is `422 consent-required`, and nothing is charged. A private record needs no
 consent.
 
+Look through the evidence yourself before you confirm. In the words of a public claim and in the names and addresses
+of its evidence, the witness looks for keys, e-mail addresses, phone, account and card numbers, and US social security
+numbers. It does
+not look for people's names or home addresses, and it does not check what is inside a file or on a web page. An
+evidence file you keep with a public record, and the saved copy of a page observed in public, can be opened by anyone.
+
 To keep the evidence files too, pass `keep_evidence_days` (1 to 3,650) with the files to `claim_keep`.
 
 ## Verify a record offline
@@ -221,7 +227,7 @@ A refusal is not a record and charges nothing.
 | `409 idempotency-conflict` | Same idempotency key, different check | Use a new key for a new check |
 | `422 provider-not-allowed` | Judged private check without `allow_provider` | Add `"allow_provider": true` if the evidence may go to model providers |
 | `422 invalid-evidence` | A file is missing a field, for example `sha256` over HTTP | Read `detail` |
-| `422 personal-data` | A public check holds personal data | Make it private |
+| `422 personal-data` | The claim's words, or a file name or address in it, hold personal data | Make it private |
 | `422 media-not-allowed` | A public check holds an image or a PDF | Make it private |
 | `422 consent-required` | A public check, observation or keep without your consent | See [Public records need your consent](#public-records-need-your-consent) |
 | `429` with `Retry-After` | Too many requests a minute, or too many credits this hour | Wait that many seconds, resend with the same idempotency key |

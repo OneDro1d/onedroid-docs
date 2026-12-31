@@ -87,9 +87,11 @@ every method with its slots, parameters and limits.
   gets the same answer. After that, a record you did not keep is only in the witness's signing log.
   Your agent holds the record. To keep it with OneDroid (to share it or list it later), call
   `claim_keep`. Evidence files are kept only if you ask for that as well.
-- **Private by default.** A private record's signed payload holds the outcome, finding, reason,
-  method and limits, and only commitments (fingerprints) of the claim and the evidence. You can share
-  it with a link, or publish it later. Search covers kept public records.
+- **Private by default.** Anyone who has the id of a kept private record can read its signed payload.
+  It holds the outcome, finding, reason, method, limits and time, the settings of the check, and
+  details such as counts, positions and fixed words. The claim and the evidence are in it only as
+  commitments (fingerprints). You can share the full record with a link, or publish it later. Search
+  covers kept public records.
 
 ## Price
 

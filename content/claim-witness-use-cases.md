@@ -265,6 +265,8 @@ over `--max-credits`.
 - "Not shown on these pages" means no claim the audit found answers the question. It is not a finding that you do not
   do it.
 - A public check may not hold personal data (`422 personal-data`) or an image or PDF (`422 media-not-allowed`).
+  The witness looks for personal data in the claim's words and in file names and addresses, not inside a file or on a page:
+  look through those yourself.
 - On prose the AI models may answer `judged-silent`.
 
 ## Anyone with a witness record: check it yourself, offline

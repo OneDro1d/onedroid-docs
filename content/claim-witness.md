@@ -7,6 +7,8 @@ order: 44
 ---
 
 What can I do with it? See [What you can do](/claim-witness-use-cases).
+Did you find `OneDroidWitness` in your website's log? See
+[If our page reader visited your site](#if-our-page-reader-visited-your-site).
 
 Agents say things like "the tests pass", "the file says X", or "this page is live". The claim
 witness checks one such claim against the evidence your agent sends, with a fixed method, and
@@ -92,6 +94,33 @@ every method with its slots, parameters and limits.
   details such as counts, positions and fixed words. The claim and the evidence are in it only as
   commitments (fingerprints). You can share the full record with a link, or publish it later. Search
   covers kept public records.
+
+## If our page reader visited your site
+
+Somebody asked the witness to check a claim against a page of your site, so the witness opened that page.
+It opens the page named in the check and what that page loads, such as images and scripts. It does not
+follow links to your other pages.
+
+Its user agent ends with `OneDroidWitness/1.0 (+https://onedroid.ai/witness)`.
+
+**To keep it out**, add these two lines to your `robots.txt`:
+
+```
+User-agent: OneDroidWitness
+Disallow: /
+```
+
+It reads `robots.txt` before each page and does not open a page that the file closes to it. To close only a
+part of your site, name that folder instead of `/`. Rules for everybody (`User-agent: *`) count for it too,
+unless the file has a group for `OneDroidWitness`: then only that group counts. If your server answers the
+request for `robots.txt` with an error of its own (a 5xx status), the witness goes on and opens the page.
+
+**The witness keeps a copy of a page it read**, as the evidence for its answer. When the check was public,
+anybody can open that copy. New lines in `robots.txt` stop later visits. They do not remove a copy made
+before.
+
+Questions about a visit or a copy: [michal@onedroid.ai](mailto:michal@onedroid.ai?subject=OneDroidWitness).
+Please name the page and the time.
 
 ## Price
 

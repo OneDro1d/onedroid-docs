@@ -1636,6 +1636,51 @@ feature. You decide. One check can name many things, and one thing can be named 
 - **Older CLIs.** An `argus` CLI older than v0.3.77 refuses the line as an undefined Metadata key, so
   `argus validate-scenario` and `argus doctor` fail on such a check until you update the CLI.
 
+### What the API answered, on a passed `http` step (v0.3.79 or later)
+
+A passed check used to say only that its claims held. From v0.3.79 the author's report also says what the
+application answered, so someone who reviews the result can quote it.
+
+- **`body_excerpt` on a pass.** A passed chain `http` step carries the first 2 KB of the response body. A step that
+  misses its status claim keeps its excerpt as before.
+- **`claim_matches`.** For each body `contains` claim that held, the claim as written and about 200 characters on
+  each side of its first match. The window is cut from the whole body, so a match after the first 2 KB is still
+  shown.
+- **Redacted first.** Before any cut, values shaped like secrets (tokens, keys) and every value the run saved are
+  replaced. A saved value in a claim appears as its `${saved.<var>}` placeholder.
+- **Author-only.** `author_get_report` has both fields. `author_get_report_limited`, the product view and a builder
+  have neither. A comparison run writes neither: it records the answers as digests.
+- **A large download.** A step reads at most 1 MiB of a response. A body claim on a longer answer cannot be checked,
+  and the step ends `error`. From v0.3.80 its error says the body is over the limit (before, it read "SUT
+  unreachable"). Assert `status=` (and `elapsed`) only on a large download.
+
+### What each step requested (v0.3.80 or later)
+
+From v0.3.80 the author's report also says what each chain step asked for. A reviewer can then tie a claim, such as
+"GET …/price answers 200 without an API key", to the step that checked it, using the report alone.
+
+- **`request` on an `http` step:** `method`; `url` as sent, after `${…}` expansion; `auth`; `header_names`.
+- **`auth`** says how a credential was sent: `none`, `bearer`, `basic`, `header:<name>` or `query:<name>`. It never
+  holds the credential itself.
+- **On other steps:** an `mcp` step has `method` `tools/call` and `target`, the tool name. A `db` step has `method`
+  `query` and `target` `postgres://host:port/database`, with no user, password or query.
+- **Redacted first.** In `url` the `user:pass@` part is dropped. The value of a query parameter whose name looks
+  secret (token, key, sig, password, session and the like) becomes `[REDACTED:secret-name]`. Every value the run
+  saved goes back to its `${saved.<var>}` placeholder. Header values are never recorded, only their names.
+- **The url keeps its path (v0.3.81 or later).** Scheme, host and path show as sent, redacted piece by piece:
+  - a path segment or query value that is only hex, 32 characters or more, in one case (a record id, a sha256, a
+    git commit) shows as it is;
+  - a token-shaped path segment (a webhook token, a bot token, a sign-in link token) reads `[redacted]`;
+  - a credential the scenario declares is replaced wherever it appears. A key written as 32+ hex characters in a
+    path shows unless it is declared, so declare such keys.
+
+  In v0.3.80 a long hex id in the path cut the url to the host.
+- **More key names (v0.3.81 or later).** `auth` counts any header or query name containing `key` (for example
+  `Ocp-Apim-Subscription-Key`), and `pwd`, `jwt`, `sid`, `session`, `cookie` and the like. Standard names that never
+  carry a credential, such as `Idempotency-Key`, are left out. Those names' query values are hidden in `url` too.
+- **Author-only.** `author_get_report` has it. `author_get_report_limited`, the product view and a builder do not:
+  the request is the check itself.
+
 ## Monitor schedules
 
 Once a hand-run is green — or every red in it is one you've read and decided to keep — turn on

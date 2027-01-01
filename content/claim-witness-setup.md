@@ -1,7 +1,7 @@
 ---
 title: Claim witness setup — account, credits, key, and your agent
 nav: Set up
-description: Step by step from no account to your agent's first signed check, over MCP (Claude Code or any MCP client) or plain HTTP.
+description: Step by step from no account to your agent's first signed check, over MCP (Claude Code, Codex, Gemini CLI or any MCP client) or plain HTTP.
 section: OneDroid Evidence (claim witness)
 order: 44.3
 ---
@@ -70,6 +70,40 @@ export ONEDROID_CLAIM_KEY='odk_…'   # your key, from step 3
 
 Start Claude Code in that folder and approve the `onedroid-claims` server when it asks.
 
+### Codex
+
+Put the key in the same environment variable, then add the server to `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.onedroid-claims]
+url = "https://evidence.onedroid.ai/mcp"
+bearer_token_env_var = "ONEDROID_CLAIM_KEY"
+```
+
+Codex reads the key from the variable you name. It does not expand `${…}` in a header, so the
+example for Claude Code does not work here. If the variable is missing, Codex lists no tools from
+this server.
+
+### Gemini CLI
+
+Put the key in the same environment variable, then add the server to `~/.gemini/settings.json`:
+
+```json
+{
+  "mcpServers": {
+    "onedroid-claims": {
+      "httpUrl": "https://evidence.onedroid.ai/mcp",
+      "headers": { "Authorization": "Bearer ${ONEDROID_CLAIM_KEY}" }
+    }
+  }
+}
+```
+
+`gemini mcp list` shows whether it connects. It says `Connected` without a key too, and `Disabled`
+in a folder you have not told Gemini CLI to trust.
+
+Both examples connected on 1 January 2027, with Codex 0.180.0 and Gemini CLI 0.74.1.
+
 ### Any other MCP client
 
 | Setting | Value |
@@ -125,6 +159,7 @@ If instead you see:
 | --- | --- |
 | `401 unauthorized: this tool needs a OneDroid API key` | The header is missing or the variable is empty: `echo ${#ONEDROID_CLAIM_KEY}` must print a number above 0 in the shell that started your agent. |
 | Only four tools listed, no `claim_check` | The key did not reach the server, or it is an older key made for a retired service: press **Switch** next to it on the API keys page, or make a new key. (Over plain HTTP the second case is `403 {"error":"scope","needs":"claim"}`.) |
+| No tools at all from this server, in Codex | The variable in `bearer_token_env_var` is not set in the shell that started Codex. |
 | `402 insufficient_credits` | Step 2. |
 
 Next: [Daily use](/claim-witness-daily-use).

@@ -79,6 +79,9 @@ every method with its slots, parameters and limits.
 ## Signed, sealed, and kept only if you ask
 
 - **Signed at once.** Every check returns a record signed by the witness key, in the in-toto/DSSE format.
+  The signed text names its own type, such as `https://onedroid.ai/witness/claim/v1` for a checked claim and
+  `https://onedroid.ai/witness/observation/v1` for a page the witness read. These are names for programs. To
+  check a record yourself, see [Verify a record offline](/claim-witness-daily-use#verify-a-record-offline).
 - **Sealed in batches, about once an hour.** The record's fingerprint goes into a batch. A batch
   closes when it holds 100,000 records or its oldest record is 3,600 seconds old. The witness's key
   list names a Base sealer from 4 December 2026 and a Base Sepolia sealer for older records. Until the
@@ -119,6 +122,14 @@ request for `robots.txt` with an error of its own (a 5xx status), the witness go
 **The witness keeps a copy of a page it read**, as the evidence for its answer. The copy is deleted after 24
 hours, unless somebody keeps a record that uses it. When the check was public, anybody can open the copy while
 it is there. New lines in `robots.txt` count for later visits. They do not remove a copy made before.
+
+**If you see `ArgusClaims` instead**, somebody ran [`onedroid audit`](/claim-witness-walkthrough) on their own computer.
+It lists the claims of a page and looks for published evidence, so it may open more than one page of your site.
+Its user agent is `Mozilla/5.0 (compatible; ArgusClaims/1.0; +https://onedroid.ai/evidence/method)`. To keep it
+out, name `ArgusClaims` in the same two lines. It asks `robots.txt` about every address it opens, redirects
+included, and opens nothing on your site while the request for `robots.txt` fails with a 5xx status. What it read
+is saved on that person's computer. The text goes to the AI models that grade the claims and, if the person agrees,
+to the witness, which may then visit your page under its own name.
 
 Questions about a visit or a copy: [michal@onedroid.ai](mailto:michal@onedroid.ai?subject=OneDroidWitness).
 Please name the page and the time.

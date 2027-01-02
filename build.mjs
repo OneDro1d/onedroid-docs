@@ -156,7 +156,7 @@ const CSS = `
 :root{--bg:#0f1012;--fg:#e8e6e3;--muted:#a5a29d;--line:#2a2c30;--accent:#e8e6e3;--code:#16181b}
 @media(prefers-color-scheme:light){:root{--bg:#fbfaf9;--fg:#1a1a1a;--muted:#5c5a57;--line:#e3e0dc;--accent:#111;--code:#f3f1ee}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
 a{color:inherit;text-decoration:underline;text-underline-offset:.2em;text-decoration-color:var(--muted)}
 a:hover{text-decoration-color:var(--fg)}
 .wrap{max-width:1120px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:56px}

@@ -114,8 +114,9 @@ Disallow: /
 ```
 
 It reads `robots.txt` before it opens the page named in the check, and does not open that page when the file
-closes it. Today this covers only the address named in the check: not a page that address redirects to, and not
-the images and scripts a page loads. To close only a part of your site, name that folder instead of `/`. Rules for everybody (`User-agent: *`) count for it too,
+closes it. It asks again for every address that page leads to, by a redirect or by a script, and opens none that
+is closed. The record names the address the page ended up at. The images and scripts a page loads are not
+covered. To close only a part of your site, name that folder instead of `/`. Rules for everybody (`User-agent: *`) count for it too,
 unless the file has a group for `OneDroidWitness`: then only that group counts. If your server answers the
 request for `robots.txt` with an error of its own (a 5xx status), the witness goes on and opens the page.
 
